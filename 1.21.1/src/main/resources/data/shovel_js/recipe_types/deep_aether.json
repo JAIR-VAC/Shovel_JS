@@ -26,24 +26,6 @@
         "type": "int",
         "default": "100",
         "label": "Tiempo (ticks)"
-      },
-      {
-        "key": "effect",
-        "type": "string",
-        "default": "",
-        "label": "Efecto del Moa Fodder (opcional)"
-      },
-      {
-        "key": "amplifier",
-        "type": "int",
-        "default": "",
-        "label": "Amplificador del efecto (opcional)"
-      },
-      {
-        "key": "duration",
-        "type": "int",
-        "default": "",
-        "label": "Duracion del efecto (ticks, opcional)"
       }
     ],
     "slotLayout": {
@@ -101,10 +83,7 @@
         "$slot:input_3:ingredient"
       ],
       "output": "$slot:result:item_stack",
-      "processing_time": "$field:processing_time",
-      "effect": "$field:effect",
-      "amplifier": "$field:amplifier",
-      "duration": "$field:duration"
+      "processing_time": "$field:processing_time"
     }
   },
   {

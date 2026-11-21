@@ -4,6 +4,14 @@
     "displayName": "Twilight Forest - Crumble Horn",
     "modId": "twilightforest",
     "stationItem": "twilightforest:crumble_horn",
+    "extraFields": [
+      {
+        "key": "chance",
+        "type": "float",
+        "default": "0.2",
+        "label": "Probabilidad de desmoronar (0 a 1)"
+      }
+    ],
     "slotLayout": {
       "unified": true,
       "slots": [
@@ -44,7 +52,8 @@
     },
     "rawJson": {
       "from": "$slot:input:item_id",
-      "to": "$slot:result:item_id"
+      "to": "$slot:result:item_id",
+      "chance": "$field:chance"
     }
   },
   {

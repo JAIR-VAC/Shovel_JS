@@ -37,7 +37,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:pulverizer",
+    "stationItem": "thermal:machine_pulverizer",
     "rawJson": {
       "ingredients": "$inputs:thermal_ingredient",
       "result": "$outputs:thermal_output"
@@ -88,7 +88,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:smelter",
+    "stationItem": "thermal:machine_smelter",
     "rawJson": {
       "ingredients": "$inputs:thermal_ingredient",
       "result": "$outputs:thermal_output"
@@ -132,7 +132,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:sawmill",
+    "stationItem": "thermal:machine_sawmill",
     "rawJson": {
       "ingredients": "$inputs:thermal_ingredient",
       "result": "$outputs:thermal_output"
@@ -176,7 +176,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:centrifuge",
+    "stationItem": "thermal:machine_centrifuge",
     "rawJson": {
       "ingredients": "$inputs:thermal_ingredient",
       "result": "$outputs:thermal_output"
@@ -227,7 +227,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:press",
+    "stationItem": "thermal:machine_press",
     "rawJson": {
       "ingredients": "$inputs:thermal_ingredient",
       "result": "$outputs:thermal_output"
@@ -280,7 +280,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:insolator",
+    "stationItem": "thermal:machine_insolator",
     "rawJson": {
       "ingredients": "$inputs:thermal_ingredient",
       "result": "$outputs:thermal_output",
@@ -325,7 +325,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:furnace",
+    "stationItem": "thermal:machine_furnace",
     "rawJson": {
       "ingredients": "$inputs:thermal_ingredient",
       "result": "$outputs:thermal_output"
@@ -357,7 +357,7 @@
       "extraFieldCallTemplates": {},
       "preferOverRawJson": true
     },
-    "stationItem": "thermal:crucible",
+    "stationItem": "thermal:machine_crucible",
     "rawJson": {
       "ingredient": "$input:thermal_ingredient",
       "result": [
@@ -417,7 +417,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:chiller",
+    "stationItem": "thermal:machine_chiller",
     "rawJson": {
       "ingredients": [
         "$field:fluidInputId:thermal_fluid:fluidInputAmount",
@@ -465,7 +465,7 @@
       "extraFieldCallTemplates": {},
       "preferOverRawJson": true
     },
-    "stationItem": "thermal:refinery",
+    "stationItem": "thermal:machine_refinery",
     "rawJson": {
       "ingredient": "$field:fluidInputId:thermal_fluid:fluidInputAmount",
       "result": [
@@ -512,7 +512,7 @@
       "extraFieldCallTemplates": {},
       "preferOverRawJson": true
     },
-    "stationItem": "thermal:brewer",
+    "stationItem": "thermal:machine_brewer",
     "rawJson": {
       "ingredients": [
         "$field:fluidInputId:thermal_fluid:fluidInputAmount",
@@ -575,7 +575,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "thermal:bottler",
+    "stationItem": "thermal:machine_bottler",
     "rawJson": {
       "ingredients": [
         "$inputs:thermal_ingredient",
@@ -588,7 +588,7 @@
     "recipeSerializer": "thermal:pulverizer_catalyst",
     "displayName": "Thermal Series - Pulverizer Catalyst",
     "modId": "thermal",
-    "stationItem": "thermal:pulverizer",
+    "stationItem": "thermal:machine_pulverizer",
     "extraFields": [
       {
         "key": "primaryMod",

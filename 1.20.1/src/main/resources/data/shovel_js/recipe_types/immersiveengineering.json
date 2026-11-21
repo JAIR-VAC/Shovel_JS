@@ -52,7 +52,7 @@
         "direction": "right"
       }
     },
-    "stationItem": "immersiveengineering:alloy_kiln",
+    "stationItem": "immersiveengineering:alloy_smelter",
     "rawJson": {
       "input0": "$inputAt:0:ie_ingredient",
       "input1": "$inputAt:1:ie_ingredient",

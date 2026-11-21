@@ -3,7 +3,7 @@
     "recipeSerializer": "botanypots:crop",
     "displayName": "Botany Pots - Crop",
     "modId": "botanypots",
-    "stationItem": "botanypots:botany_pot",
+    "stationItem": "botanypots:terracotta_botany_pot",
     "extraFields": [
       {
         "key": "categories",
@@ -74,7 +74,7 @@
     "recipeSerializer": "botanypots:soil",
     "displayName": "Botany Pots - Soil",
     "modId": "botanypots",
-    "stationItem": "botanypots:botany_pot",
+    "stationItem": "botanypots:terracotta_botany_pot",
     "extraFields": [
       {
         "key": "soilItem",
@@ -124,7 +124,7 @@
     "recipeSerializer": "botanypots:fertilizer",
     "displayName": "Botany Pots - Fertilizer",
     "modId": "botanypots",
-    "stationItem": "botanypots:botany_pot",
+    "stationItem": "botanypots:terracotta_botany_pot",
     "extraFields": [
       {
         "key": "fertilizerItem",

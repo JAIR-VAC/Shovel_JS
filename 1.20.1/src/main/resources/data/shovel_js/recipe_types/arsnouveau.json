@@ -412,6 +412,7 @@
       }
     },
     "rawJson": {
+      "id": "$recipeId",
       "input": "$slot:input:item_id",
       "result": "$slot:result:item_id"
     }
@@ -438,6 +439,7 @@
       }
     ],
     "rawJson": {
+      "id": "$recipeId",
       "augment": "$field:augment",
       "highlight": "$field:highlight"
     },
@@ -524,6 +526,7 @@
       }
     ],
     "rawJson": {
+      "id": "$recipeId",
       "entity": "$input:entity_id",
       "loot_conditions": "$field:loot_conditions||[]",
       "loot_table": "$field:loot_table"
