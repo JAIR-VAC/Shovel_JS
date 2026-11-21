@@ -169,6 +169,25 @@ class MissingModTypesNativeFormatTest {
     }
 
     @Test
+    void arsBuddingConversionCarriesRequiredId() {
+        RecipeData r = machine("ars_nouveau:budding_conversion");
+        r.machineInputs.add(item(new ItemStack(Items.AMETHYST_BLOCK)));
+        r.machineOutputs.add(item(new ItemStack(Items.BUDDING_AMETHYST)));
+        assertJson("{\"type\":\"ars_nouveau:budding_conversion\",\"id\":\"shovel_js:native_test\","
+                + "\"input\":\"minecraft:amethyst_block\",\"result\":\"minecraft:budding_amethyst\"}", exported(r));
+    }
+
+    @Test
+    void arsScryAndDispelCarryRequiredId() {
+        for (String type : List.of("ars_nouveau:scry_ritual", "ars_nouveau:dispel_entity")) {
+            RecipeData r = machine(type);
+            r.machineInputs.add(item(new ItemStack(Items.ZOMBIE_SPAWN_EGG)));
+            r.customExtraJson = "{\"loot_table\": \"minecraft:entities/zombie\"}";
+            assertEquals("shovel_js:native_test", exported(r).get("id").getAsString(), type);
+        }
+    }
+
+    @Test
     void inputOnlyMachineRecipeValidates() {
         RecipeData r = machine("tconstruct:table_filling");
         r.machineInputs.add(item(new ItemStack(Items.BUCKET)));

@@ -131,6 +131,10 @@ public class MachineRecipeEditScreen extends Screen {
 
     private EditBox recipeIdBox, categoryBox, extraJsonBox;
 
+    /** Ranuras y campos que el formato nativo del mod exige y faltan; se marcan en rojo después de un guardado rechazado. */
+    private java.util.Set<String> problemSlots = java.util.Set.of();
+    private java.util.Set<String> problemFields = java.util.Set.of();
+
     private enum RitualCenterMode { NONE, EXTRA_FIELD, INPUT_SLOT }
 
     private static final int RITUAL_CANVAS_H = 140;
@@ -319,8 +323,36 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     private void refresh() {
+        recheckNativeProblems();
         if (hosted) init(hostedX, hostedY, hostedW, hostedH);
         else init();
+    }
+
+    /** Lo que le falta al borrador para el formato nativo del mod, o null si el tipo no usa plantilla nativa. */
+    private com.kve.common.kubejs.RawJsonTemplate.Result nativeCheck(RecipeData d) {
+        if (activeDescriptor == null || !activeDescriptor.hasRawJson()) return null;
+        try {
+            return com.kve.common.kubejs.RawJsonTemplate.render(d, activeDescriptor);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Solo después de un guardado rechazado: así las marcas desaparecen a medida que se completan. */
+    private void recheckNativeProblems() {
+        if (problemSlots.isEmpty() && problemFields.isEmpty()) return;
+        var res = nativeCheck(buildDraftRecipeData());
+        problemSlots = res == null ? java.util.Set.of() : res.missingSlots;
+        problemFields = res == null ? java.util.Set.of() : res.missingFields;
+    }
+
+    private String problemFieldsTemplate() {
+        StringBuilder sb = new StringBuilder();
+        for (String k : problemFields) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append('"').append(k).append("\": ...");
+        }
+        return sb.toString();
     }
 
     private void buildWidgets() {
@@ -400,8 +432,11 @@ public class MachineRecipeEditScreen extends Screen {
         extraJsonBox = new KveScaledEditBox(font, extraJsonX, extraJsonY, extraJsonW, 12, Component.literal("Extra JSON"));
         extraJsonBox.setMaxLength(500);
         extraJsonBox.setValue(draftExtraJson);
-        extraJsonBox.setHint(Component.literal("\"processingTime\": 100 (opcional)"));
-        extraJsonBox.setResponder(s -> draftExtraJson = s);
+        extraJsonBox.setHint(Lang.c("gui.kve.machine.extra_json_hint"));
+        extraJsonBox.setResponder(s -> { draftExtraJson = s; recheckNativeProblems(); });
+        if (!problemFields.isEmpty()) {
+            extraJsonBox.setHint(Component.literal(problemFieldsTemplate()));
+        }
         addRenderableWidget(extraJsonBox);
 
         if (ritualMode) {
@@ -1028,6 +1063,17 @@ public class MachineRecipeEditScreen extends Screen {
         List<String> problems = KubeJSExporter.validateRecipe(d);
         if (!problems.isEmpty()) { flash(String.join(" ", problems)); return; }
 
+        var nat = nativeCheck(d);
+        if (nat != null && !nat.ok()) {
+            problemSlots = nat.missingSlots;
+            problemFields = nat.missingFields;
+            flash(Lang.get("gui.kve.machine.native_missing", activeDescriptor.effectiveDisplayName(), String.join(", ", nat.missing)));
+            if (extraJsonBox != null && !problemFields.isEmpty()) extraJsonBox.setHint(Component.literal(problemFieldsTemplate()));
+            return;
+        }
+        problemSlots = java.util.Set.of();
+        problemFields = java.util.Set.of();
+
         // solo es renombrar si la receta original es una de las tuyas (las de mods se reemplazan via pendingRemovalId)
         RecipeData renamedOriginal = editing == null || editing.recipeId == null || editing.recipeId.equals(d.recipeId) ? null
                 : KubeJSExporter.getAddedRecipes().stream().filter(r -> r.recipeId.equals(editing.recipeId)).findFirst().orElse(null);
@@ -1318,6 +1364,9 @@ public class MachineRecipeEditScreen extends Screen {
         }
 
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);
+        if (!problemFields.isEmpty() && extraJsonBox != null && extraJsonBox.visible) {
+            drawProblemOutline(g, extraJsonBox.getX(), extraJsonBox.getY(), extraJsonBox.getWidth(), extraJsonBox.getHeight());
+        }
 
         if (ritualMode) {
             drawRitualHoverTooltip(g, mx, my);
@@ -1386,7 +1435,7 @@ public class MachineRecipeEditScreen extends Screen {
         if (!stack.isEmpty()) {
             try {
                 SafeItemRender.render(g, stack, ix, iy);
-                g.renderItemDecorations(font, stack, ix, iy, null);
+                com.kve.client.gui.SafeItemRender.decorations(g, font, stack, ix, iy);
             } catch (Throwable ignored) {
                 g.fill(ix, iy, ix + 16, iy + 16, KveGuiStyle.th(0xFF334455));
             }
@@ -1410,7 +1459,7 @@ public class MachineRecipeEditScreen extends Screen {
         if (!stack.isEmpty()) {
             try {
                 SafeItemRender.render(g, stack, ix, iy);
-                g.renderItemDecorations(font, stack, ix, iy, null);
+                com.kve.client.gui.SafeItemRender.decorations(g, font, stack, ix, iy);
             } catch (Throwable ignored) {
                 g.fill(ix, iy, ix + 16, iy + 16, KveGuiStyle.th(0xFF334455));
             }
@@ -1496,7 +1545,7 @@ public class MachineRecipeEditScreen extends Screen {
             KveGuiStyle.drawSlotGlowRect(g, r[0], r[1], SLOT, SLOT, hov, 0xFF8A7A4A);
             ItemStack st = resolveItemFromId(di.item);
             if (!st.isEmpty()) {
-                try { g.renderItem(st, r[0] + 1, r[1] + 1); } catch (Throwable ignored) {}
+                com.kve.client.gui.SafeItemRender.render(g, st, r[0] + 1, r[1] + 1);
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 200);
                 g.fill(r[0] + 1, r[1] + 1, r[0] + SLOT - 1, r[1] + SLOT - 1, hov ? 0x20000000 : 0x55101418);
@@ -1798,6 +1847,7 @@ public class MachineRecipeEditScreen extends Screen {
             } else {
                 drawAddSlot(g, sx, sy, hov, tankHOf(d), d.required);
             }
+            if (problemSlots.contains(d.id)) drawProblemOutline(g, sx, sy, tankHOf(d) > 0 ? TANK_W : SLOT, sh);
             i++;
         }
 
@@ -1806,6 +1856,7 @@ public class MachineRecipeEditScreen extends Screen {
                 int sx = slotScreenX(repeatableDef.x), sy = slotScreenY(sectionTop, repeatableDef.y);
                 boolean hov = mx >= sx && mx < sx + SLOT && my >= sy && my < sy + SLOT;
                 drawAddSlot(g, sx, sy, hov, tankHOf(repeatableDef), repeatableDef.required && slots.size() <= fixedCount);
+                if (problemSlots.contains(repeatableDef.id)) drawProblemOutline(g, sx, sy, SLOT, SLOT);
             } else {
                 int extra = slots.size() - fixedCount;
                 for (int k = 0; k <= extra; k++) {
@@ -1827,6 +1878,11 @@ public class MachineRecipeEditScreen extends Screen {
                 drawFilledSlot(g, slots.get(k), sx, sy, hov, 0);
             }
         }
+    }
+
+    private static void drawProblemOutline(GuiGraphics g, int x, int y, int w, int h) {
+        g.renderOutline(x - 2, y - 2, w + 4, h + 4, KveGuiStyle.TEXT_ERROR);
+        g.renderOutline(x - 1, y - 1, w + 2, h + 2, KveGuiStyle.TEXT_ERROR);
     }
 
     private void drawAddSlot(GuiGraphics g, int x, int y, boolean hov, int tankH) {
@@ -2246,6 +2302,7 @@ public class MachineRecipeEditScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
+        if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (consumeAddonWarningClick(mx, my)) return true;
         if (inputScrollBar != null && inputScrollBar.mouseClicked(mx, my, btn)) return true;
         if (outputScrollBar != null && outputScrollBar.mouseClicked(mx, my, btn)) return true;

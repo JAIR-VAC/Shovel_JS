@@ -252,7 +252,7 @@ public class ProfessionPickerScreen extends Screen {
             float size = Math.max(preview.getBbWidth(), preview.getBbHeight());
             int scale = (int) Math.min(45f, Math.max(14f, 40f / Math.max(1f, size)));
             try {
-                InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, cy, scale, cx - mx, cy - 50 - my, preview);
+                SafeRender.entity(g, cx, cy, scale, cx - mx, cy - 50 - my, preview);
             } catch (Throwable ignored) {
             }
         } else {

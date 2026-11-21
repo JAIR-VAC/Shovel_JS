@@ -1,6 +1,5 @@
 package com.kve.client.gui;
 
-import com.kve.CraftEditorMod;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.Item;
@@ -24,10 +23,13 @@ public final class SafeItemRender {
         if (stack == null || stack.isEmpty()) return true;
         String id = idOf(stack);
         if (BROKEN.contains(id)) { drawMarker(g, x, y); return false; }
+        var mark = SafeRender.mark(g);
         try {
             g.renderItem(stack, x, y);
             return true;
         } catch (Throwable t) {
+            if (!SafeRender.recoverable(t)) throw t;
+            SafeRender.recover(g, mark);
             fail(id, t);
             drawMarker(g, x, y);
             return false;
@@ -39,9 +41,12 @@ public final class SafeItemRender {
         if (stack == null || stack.isEmpty()) return;
         String id = idOf(stack);
         if (BROKEN.contains(id)) return;
+        var mark = SafeRender.mark(g);
         try {
             g.renderItemDecorations(font, stack, x, y, null);
         } catch (Throwable t) {
+            if (!SafeRender.recoverable(t)) throw t;
+            SafeRender.recover(g, mark);
             fail(id, t);
         }
     }
@@ -62,11 +67,7 @@ public final class SafeItemRender {
     public static void clearForTests() { BROKEN.clear(); }
 
     private static void fail(String id, Throwable t) {
-        if (!BROKEN.add(id)) return;
-        String mod = id.contains(":") ? id.substring(0, id.indexOf(':')) : "?";
-        CraftEditorMod.LOGGER.error("[Shovel JS] El item '{}' (mod '{}') no se pudo dibujar y se muestra como marcador. "
-                + "Si el crash o el error viene de ahi, el culpable es el mod '{}', no Shovel JS. Causa: {}",
-                id, mod, mod, t.toString());
+        SafeRender.markBroken(BROKEN, id, "item", t);
     }
 
     private static void drawMarker(GuiGraphics g, int x, int y) {

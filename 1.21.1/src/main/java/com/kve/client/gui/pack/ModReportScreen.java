@@ -3,6 +3,7 @@ package com.kve.client.gui.pack;
 import com.kve.client.gui.KveGuiStyle;
 
 import com.kve.common.Lang;
+import com.kve.common.recipetype.RecipeTypeCompatCheck;
 import com.kve.common.search.PackDiagnostics;
 import com.kve.common.search.ProjectReferences;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,6 +14,8 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 
@@ -43,7 +46,9 @@ public class ModReportScreen extends Screen {
         super(Component.literal(Lang.get("gui.kve.modreport.title")));
         this.parent = parent;
         this.refs = ProjectReferences.collect();
-        mods.addAll(PackDiagnostics.namespaceCounts(refs).entrySet());
+        Map<String, Integer> counts = new LinkedHashMap<>(PackDiagnostics.namespaceCounts(refs));
+        for (RecipeTypeCompatCheck.Issue i : RecipeTypeCompatCheck.run()) counts.putIfAbsent(i.modId(), 0);
+        mods.addAll(counts.entrySet());
         rebuildRows();
     }
 
@@ -51,6 +56,11 @@ public class ModReportScreen extends Screen {
         rows.clear();
         rowScroll = 0;
         if (mods.isEmpty()) return;
+        List<RecipeTypeCompatCheck.Issue> issues = RecipeTypeCompatCheck.forMod(mods.get(selected).getKey());
+        if (!issues.isEmpty()) {
+            rows.add(Lang.get("gui.kve.modreport.compat_header", issues.size()));
+            rows.addAll(issues);
+        }
         PackDiagnostics.forNamespace(refs, mods.get(selected).getKey()).forEach((domain, list) -> {
             rows.add(PackDiagnosticsScreen.domainLabel(domain) + " (" + list.size() + ")");
             rows.addAll(list);
@@ -70,12 +80,16 @@ public class ModReportScreen extends Screen {
         if (mods.isEmpty()) return;
         List<String> out = new ArrayList<>();
         out.add(Lang.get("gui.kve.modreport.copy_header", mods.get(selected).getKey()));
-        for (Object o : rows) out.add(o instanceof String s ? "\n" + s : "  " + line((ProjectReferences.Ref) o));
+        for (Object o : rows) out.add(o instanceof String s ? "\n" + s : "  " + line(o));
         minecraft.keyboardHandler.setClipboard(String.join("\n", out));
         flash = Lang.get("gui.kve.modreport.copied");
     }
 
-    private static String line(ProjectReferences.Ref r) {
+    private static String line(Object o) {
+        if (o instanceof RecipeTypeCompatCheck.Issue i) {
+            return Lang.get("gui.kve.modreport.compat." + i.problem().name().toLowerCase(Locale.ROOT), i.detail());
+        }
+        ProjectReferences.Ref r = (ProjectReferences.Ref) o;
         return r.entryId() + " · " + r.field() + ": " + r.id();
     }
 
@@ -97,7 +111,8 @@ public class ModReportScreen extends Screen {
             boolean hov = mx >= x && mx < x + LIST_W && my >= ry && my < ry + ROW_H;
             if (idx == selected || hov) g.fill(x - 2, ry, x + LIST_W, ry + ROW_H, idx == selected ? KveGuiStyle.th(0xFF2A5E9A) : KveGuiStyle.BORDER_FIELD);
             boolean loaded = ModList.get() == null || "minecraft".equals(m.getKey()) || ModList.get().isLoaded(m.getKey());
-            KveGuiStyle.drawTextSafe(g, m.getKey() + " (" + m.getValue() + ")", x, ry + 2, LIST_W - 4,
+            String mark = RecipeTypeCompatCheck.forMod(m.getKey()).isEmpty() ? "" : "! ";
+            KveGuiStyle.drawTextSafe(g, mark + m.getKey() + " (" + m.getValue() + ")", x, ry + 2, LIST_W - 4,
                     loaded ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_WARN);
         }
 
@@ -108,7 +123,8 @@ public class ModReportScreen extends Screen {
             Object o = rows.get(i + rowScroll);
             int ry = ly + i * ROW_H;
             if (o instanceof String header) KveGuiStyle.drawTextSafe(g, header, rx, ry + 2, rw - 4, KveGuiStyle.ACCENT_GOLD);
-            else KveGuiStyle.drawTextSafe(g, "  " + line((ProjectReferences.Ref) o), rx, ry + 2, rw - 4, KveGuiStyle.TEXT_LABEL);
+            else KveGuiStyle.drawTextSafe(g, "  " + line(o), rx, ry + 2, rw - 4,
+                    o instanceof RecipeTypeCompatCheck.Issue ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_LABEL);
         }
         if (!flash.isEmpty()) KveGuiStyle.drawTextSafe(g, flash, rx, ly + ROWS * ROW_H + 4, rw, KveGuiStyle.TEXT_OK);
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);

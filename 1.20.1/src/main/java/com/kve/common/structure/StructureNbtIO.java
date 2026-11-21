@@ -32,32 +32,14 @@ public final class StructureNbtIO {
 
     private static final int FALLBACK_DATA_VERSION = 3465;
 
-    /**
-     * Resolves the on-disk path for a structure id, matching I/O
-     * section: {@code kubejs/data/<ns>/structures/<path>.nbt}. Relative to
-     * the game's working directory, same convention already used by
-     * {@code CraftEditorState} elsewhere in this mod.
-     */
+
     public static Path resolvePath(ResourceLocation id) {
         Path root = Paths.get("kubejs", "data");
         return com.kve.common.security.KvePathGuard.resolveResource(
                 root, id.getNamespace(), id.getPath(), ".nbt", "structures");
     }
 
-    /**
-     * Builds the same "size/palette/blocks/entities/DataVersion" tag shape
-     * {@link #save} writes to disk, WITHOUT touching the filesystem or
-     * calling {@link StructureVoxelGrid#normalizeOrigin()} - callers that
-     * need a normalized origin (like {@code save} itself) must do that
-     * first. Pulled out of {@code save} so the "generar en el mundo"
-     * world-build flow ({@code StructureWorldGenerateRequestPacket}) can
-     * serialize the CURRENT in-editor grid (including edits not yet
-     * Applied to disk) to send over the network for the server to place
-     * as real blocks - it needs exactly this tag shape since
-     * {@code StructureWorldIO#place} reads it with the same
-     * {@code NbtUtils.readBlockState()}/palette-index logic {@link #fromTag()}
-     * already uses locally.
-     */
+
     public static CompoundTag toTag(StructureVoxelGrid grid) {
         int[] size = grid.computeSize();
         if (size == null) size = new int[]{0, 0, 0};

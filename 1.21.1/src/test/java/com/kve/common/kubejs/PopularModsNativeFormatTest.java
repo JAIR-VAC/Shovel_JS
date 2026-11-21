@@ -97,19 +97,25 @@ class PopularModsNativeFormatTest {
     }
 
     @Test
-    void twilightCrumbleHornUsesBareBlockIds() {
+    void twilightCrumbleHornIsDataMapNotRecipe() {
         RecipeData r = machine("twilightforest:crumble_horn");
         r.machineInputs.add(item(new ItemStack(Items.STONE_BRICKS)));
         r.machineOutputs.add(item(new ItemStack(Items.CRACKED_STONE_BRICKS)));
-        assertJson("{\"type\":\"twilightforest:crumble_horn\",\"from\":\"minecraft:stone_bricks\",\"to\":\"minecraft:cracked_stone_bricks\"}", exported(r));
+        String js = KubeJSExporter.previewRecipeJS(r);
+        assertFalse(js.contains("event.custom("), js);
+        assertEquals(JsonParser.parseString("{\"values\":{\"minecraft:stone_bricks\":{\"crumble_to\":\"minecraft:cracked_stone_bricks\",\"crumble_chance\":0.2}}}"),
+                TwilightDataMapExporter.buildJson(TwilightDataMapExporter.CRUMBLE, List.of(r)));
     }
 
     @Test
-    void twilightTransformationPowderMatchesJar() {
+    void twilightTransformationPowderIsDataMapNotRecipe() {
         RecipeData r = machine("twilightforest:transformation_powder");
         r.machineInputs.add(item(new ItemStack(Items.COW_SPAWN_EGG)));
         r.machineOutputs.add(item(new ItemStack(Items.SHEEP_SPAWN_EGG)));
-        assertJson("{\"type\":\"twilightforest:transformation_powder\",\"from\":\"minecraft:cow\",\"to\":\"minecraft:sheep\",\"reversible\":true}", exported(r));
+        String js = KubeJSExporter.previewRecipeJS(r);
+        assertFalse(js.contains("event.custom("), js);
+        assertEquals(JsonParser.parseString("{\"values\":{\"minecraft:cow\":{\"transform_to\":\"minecraft:sheep\"},\"minecraft:sheep\":{\"transform_to\":\"minecraft:cow\"}}}"),
+                TwilightDataMapExporter.buildJson(TwilightDataMapExporter.TRANSFORM, List.of(r)));
     }
 
     @Test

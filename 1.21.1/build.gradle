@@ -98,6 +98,7 @@ dependencies {
     compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation "dev.latvian.mods:rhino:${rhino_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

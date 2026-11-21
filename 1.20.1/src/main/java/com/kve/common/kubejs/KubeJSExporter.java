@@ -103,14 +103,24 @@ public class KubeJSExporter {
         return t.contains("smithing") || "create:mechanical_crafting".equals(t) || "twilightforest:uncrafting".equals(t);
     }
 
+    /** Mensaje de validación en el idioma del juego; fuera del juego (tests) queda el inglés. */
+    private static String validationMsg(String key, String fallback, Object... args) {
+        try {
+            String s = com.kve.common.Lang.get("gui.kve.recipe.validate." + key, args);
+            if (s != null && !s.equals("gui.kve.recipe.validate." + key)) return s;
+        } catch (Throwable ignored) {
+        }
+        return args.length == 0 ? fallback : String.format(java.util.Locale.ROOT, fallback, args);
+    }
+
     public static List<String> validateRecipe(RecipeData d) {
         List<String> errors = new ArrayList<>();
-        if (d == null) { errors.add("Recipe data is null."); return errors; }
+        if (d == null) { errors.add(validationMsg("null", "Recipe data is null.")); return errors; }
 
         if (d.recipeId == null || d.recipeId.isBlank())
-            errors.add("Recipe ID is empty.");
+            errors.add(validationMsg("id_empty", "Recipe ID is empty."));
         else if (!d.recipeId.matches("[a-z0-9_./-]+"))
-            errors.add("Recipe ID contains characters not valid in a KubeJS/resource id.");
+            errors.add(validationMsg("id_chars", "Recipe ID contains characters not valid in a KubeJS/resource id."));
 
         boolean isCombo = d.type == RecipeData.RecipeType.EC_COMBINATION;
         boolean isCustom = d.type == RecipeData.RecipeType.CUSTOM_JSON;
@@ -118,24 +128,24 @@ public class KubeJSExporter {
 
         if (isCustom || isMachine) {
             if (d.customTypeId == null || d.customTypeId.isBlank())
-                errors.add("No recipe type chosen for this custom/mod recipe.");
+                errors.add(validationMsg("no_type", "No recipe type chosen for this custom/mod recipe."));
         } else if (d.output == null || d.output.isEmpty()) {
-            errors.add("No output item set.");
+            errors.add(validationMsg("no_output", "No output item set."));
         }
 
         if (isMachine) {
             boolean anyInput = d.machineInputs != null && d.machineInputs.stream().anyMatch(KubeJSExporter::isValidMachineSlot);
             boolean anyOutput = d.machineOutputs != null && d.machineOutputs.stream().anyMatch(KubeJSExporter::isValidMachineSlot);
             var desc = com.kve.common.recipetype.RecipeTypeDescriptorRegistry.find(d.customTypeId);
-            if (!anyInput && !desc.map(x -> x.noIngredients).orElse(false)) errors.add("Machine recipe has no valid input slots.");
-            if (!anyOutput && !desc.map(x -> x.noOutput).orElse(false)) errors.add("Machine recipe has no valid output slots.");
+            if (!anyInput && !desc.map(x -> x.noIngredients).orElse(false)) errors.add(validationMsg("machine_no_input", "Machine recipe has no valid input slots."));
+            if (!anyOutput && !desc.map(x -> x.noOutput).orElse(false)) errors.add(validationMsg("machine_no_output", "Machine recipe has no valid output slots."));
         } else if (isCombo) {
             if (d.combinationCenter == null || d.combinationCenter.isEmpty())
-                errors.add("Combination recipe has no center item.");
+                errors.add(validationMsg("combo_no_center", "Combination recipe has no center item."));
             boolean anyPedestal = d.combinationPedestals != null
                     && d.combinationPedestals.stream().anyMatch(s -> s != null && !s.isEmpty());
             if (!anyPedestal)
-                errors.add("Combination recipe has no pedestal items.");
+                errors.add(validationMsg("combo_no_pedestal", "Combination recipe has no pedestal items."));
         } else {
             boolean isPositionalCustom = isCustom && isPositionalCustomType(d.customTypeId);
             boolean shapeless = d.type == RecipeData.RecipeType.VANILLA_SHAPELESS
@@ -149,14 +159,14 @@ public class KubeJSExporter {
             } else if (shapeless) {
                 boolean any = d.shapelessIngredients != null
                         && d.shapelessIngredients.stream().anyMatch(s -> s != null && !s.isEmpty());
-                if (!any) errors.add("No ingredients set.");
+                if (!any) errors.add(validationMsg("no_ingredients", "No ingredients set."));
             } else {
                 if (d.gridWidth <= 0 || d.gridHeight <= 0) {
-                    errors.add("Invalid grid size.");
+                    errors.add(validationMsg("grid_size", "Invalid grid size."));
                 } else {
                     boolean any = d.ingredients != null
                             && d.ingredients.stream().anyMatch(s -> s != null && !s.isEmpty());
-                    if (!any) errors.add("Shaped grid has no ingredients.");
+                    if (!any) errors.add(validationMsg("shaped_empty", "Shaped grid has no ingredients."));
                 }
             }
         }
@@ -166,9 +176,9 @@ public class KubeJSExporter {
                     ? d.customExtraJson.trim() : "{" + d.customExtraJson.trim() + "}";
             try {
                 JsonElement el = JsonParser.parseString(toParse);
-                if (!el.isJsonObject()) errors.add("'Extra JSON' must be a JSON object.");
+                if (!el.isJsonObject()) errors.add(validationMsg("extra_not_object", "'Extra JSON' must be a JSON object."));
             } catch (JsonSyntaxException ex) {
-                errors.add("'Extra JSON' is not valid JSON: " + ex.getMessage());
+                errors.add(validationMsg("extra_invalid", "'Extra JSON' is not valid JSON: %s", ex.getMessage()));
             }
         }
 

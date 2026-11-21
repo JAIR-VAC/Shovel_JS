@@ -422,7 +422,7 @@ public class SequencedAssemblyStepsScreen extends Screen {
             int ry = stepsRowsY + i * ROW_H;
             ItemStack stationStack = resolveStationItem(row.type);
             if (!stationStack.isEmpty()) {
-                try { g.renderItem(stationStack, L + 6, ry - 1); } catch (Throwable ignored) {}
+                com.kve.client.gui.SafeItemRender.render(g, stationStack, L + 6, ry - 1);
             }
             KveGuiStyle.drawTextSafe(g, stepLabel(row.type), L + 24, ry + 2, 44, 0xFFDDDDDD);
             if (row.type.equals("spout")) {

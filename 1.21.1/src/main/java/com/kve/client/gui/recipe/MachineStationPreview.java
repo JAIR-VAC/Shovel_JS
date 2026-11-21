@@ -109,7 +109,7 @@ public final class MachineStationPreview {
         g.pose().pushPose();
         g.pose().translate(x + w / 2f - 8 * scale, y + h / 2f - 8 * scale, 0);
         g.pose().scale(scale, scale, 1f);
-        try { g.renderItem(new net.minecraft.world.item.ItemStack(item), 0, 0); } catch (Throwable ignored) {}
+        com.kve.client.gui.SafeItemRender.render(g, new net.minecraft.world.item.ItemStack(item), 0, 0);
         g.pose().popPose();
         return true;
     }

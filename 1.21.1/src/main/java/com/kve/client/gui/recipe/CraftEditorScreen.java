@@ -1513,7 +1513,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
                 || (KVEConfig.isExtendedCraftingActive() && isEcTableType());
         int iy = T + (extraRow ? 82 : 50);
         g.fill(ix - 2, iy - 2, ix + 18, iy + 18, KveGuiStyle.BG_FIELD);
-        try { g.renderItem(station, ix, iy); } catch (Throwable ignored) {}
+        com.kve.client.gui.SafeItemRender.render(g, station, ix, iy);
         String name = station.getHoverName().getString();
         KveGuiStyle.drawTextSafe(g, name, ix - 20, iy + 20, 56, KveGuiStyle.TEXT_MUTED);
     }

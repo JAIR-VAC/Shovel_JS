@@ -72,12 +72,12 @@ class RecipeAuditFixesTest {
 
     @Test
     void addonOnlyTypeWithoutTheAddonExplainsInsteadOfExportingBrokenJson() {
-        RecipeData r = machine("thermal:press");
+        RecipeData r = machine("totemic:totem_carving");
         r.machineInputs.add(item(new ItemStack(Items.IRON_INGOT)));
         r.machineOutputs.add(item(new ItemStack(Items.IRON_BLOCK)));
         String js = KubeJSExporter.previewRecipeJS(r);
         assertTrue(js.contains("NO EXPORTADO"), js);
-        assertTrue(js.contains("kubejs-thermal"), js);
+        assertTrue(js.contains("kubejs-totemic"), js);
         assertFalse(js.contains("event.custom("), js);
     }
 

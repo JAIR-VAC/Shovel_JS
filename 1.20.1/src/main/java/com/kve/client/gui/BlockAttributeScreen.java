@@ -104,7 +104,8 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
     private int hostedW = 0;
     private int hostedH = 0;
 
-    private int effH() { return hosted ? Math.max(200, hostedH) : GUI_H; }
+    /** Suelta, la ventana se achica a la pantalla: la escala Auto solo garantiza 340 de alto. */
+    private int effH() { return hosted ? Math.max(200, hostedH) : Math.min(GUI_H, Math.max(200, height - 8)); }
 
     private int effW() { return hosted ? Math.max(400, hostedW) : GUI_W; }
 
@@ -189,7 +190,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
         if (KveStudioShell.reclaimIfHosted(this, ownerTab != null ? ownerTab : this, returnScreen)) return;
         hosted = false;
         L = (width  - GUI_W) / 2;
-        T = (height - GUI_H) / 2;
+        T = Math.max(0, (height - effH()) / 2);
         buildAll();
     }
 
@@ -1012,9 +1013,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                 g.fill(sx, sy, sx + 16, sy + 16, KveGuiStyle.th(0xFF080C18));
                 ItemStack icon = iconFor(block);
                 if (icon != null) {
-                    try { g.renderItem(icon, sx, sy); } catch (Throwable ignored) {
-                        g.fill(sx + 4, sy + 4, sx + 12, sy + 12, KveGuiStyle.th(0xFF334455));
-                    }
+                    com.kve.client.gui.SafeItemRender.render(g, icon, sx, sy);
                 } else {
                     g.fill(sx + 4, sy + 4, sx + 12, sy + 12, KveGuiStyle.th(0xFF445566));
                 }
@@ -1089,7 +1088,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                 g.pose().pushPose();
                 g.pose().translate(rx, ry, 0);
                 g.pose().scale((float) iconScale, (float) iconScale, 1f);
-                try { g.renderItem(icon, 0, 0); } catch (Throwable ignored) {}
+                com.kve.client.gui.SafeItemRender.render(g, icon, 0, 0);
                 g.pose().popPose();
             }
 
@@ -1135,7 +1134,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                         isSel ? KveGuiStyle.BORDER_FIELD : exists ? KveGuiStyle.BG_FIELD : 0xFF2A1500);
 
                 if (rowIcon != null) {
-                    try { g.renderItem(rowIcon, rx, iy - 1); } catch (Throwable ignored) {}
+                    com.kve.client.gui.SafeItemRender.render(g, rowIcon, rx, iy - 1);
                 } else {
                     g.fill(rx + 2, iy + 1, rx + 14, iy + 13, exists ? KveGuiStyle.th(0xFF334455) : 0xFF442200);
                     if (!exists) KveGuiStyle.drawTextSafe(g, "?", rx + 5, iy + 2, 8, 0xFFFF8844);
@@ -1178,7 +1177,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                 g.pose().pushPose();
                 g.pose().translate(rx, ry - 2, 0);
                 g.pose().scale(0.75f, 0.75f, 1f);
-                try { g.renderItem(icon, 0, 0); } catch (Throwable ignored) {}
+                com.kve.client.gui.SafeItemRender.render(g, icon, 0, 0);
                 g.pose().popPose();
             }
 

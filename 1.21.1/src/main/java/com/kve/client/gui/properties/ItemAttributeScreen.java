@@ -214,7 +214,8 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
     private int infoButtonsTopY = 0;
     private int infoButtonsBottomY = 0;
 
-    private int effH() { return hosted ? Math.max(200, hostedH) : GUI_H; }
+    /** Suelta, la ventana se achica a la pantalla: la escala Auto solo garantiza 340 de alto. */
+    private int effH() { return hosted ? Math.max(200, hostedH) : Math.min(GUI_H, Math.max(200, height - 8)); }
 
     private int effW() { return hosted ? Math.max(400, hostedW) : GUI_W; }
 
@@ -308,7 +309,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
         if (KveStudioShell.reclaimIfHosted(this, ownerTab != null ? ownerTab : this, returnScreen)) return;
         hosted = false;
         L = (width  - GUI_W) / 2;
-        T = (height - GUI_H) / 2;
+        T = Math.max(0, (height - effH()) / 2);
         buildAll();
     }
 
@@ -1617,9 +1618,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                 if (sel)      g.fill(sx - 1, sy - 1, sx + 17, sy + 17, KveGuiStyle.th(0xFF2A5E9A));
                 else if (hov) g.fill(sx - 1, sy - 1, sx + 17, sy + 17, KveGuiStyle.BORDER_FIELD);
                 g.fill(sx, sy, sx + 16, sy + 16, KveGuiStyle.th(0xFF080C18));
-                try { g.renderItem(RegistryIndex.stack(item), sx, sy); } catch (Throwable ignored) {
-                    g.fill(sx + 4, sy + 4, sx + 12, sy + 12, KveGuiStyle.th(0xFF334455));
-                }
+                com.kve.client.gui.SafeItemRender.render(g, RegistryIndex.stack(item), sx, sy);
                 if (nav.isCursor(idx)) {
                     g.hLine(sx - 1, sx + 16, sy - 1, KveGuiStyle.ACCENT_GOLD);
                     g.hLine(sx - 1, sx + 16, sy + 16, KveGuiStyle.ACCENT_GOLD);
@@ -1804,7 +1803,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
             g.pose().pushPose();
             g.pose().translate(rx, ry, 0);
             g.pose().scale((float) iconScale, (float) iconScale, 1f);
-            try { g.renderItem(RegistryIndex.stack(selectedItem), 0, 0); } catch (Throwable ignored) {}
+            com.kve.client.gui.SafeItemRender.render(g, RegistryIndex.stack(selectedItem), 0, 0);
             g.pose().popPose();
 
             String name = KveGuiStyle.truncate(font, RegistryIndex.name(selectedItem), labelW);
@@ -1850,7 +1849,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                         isSel ? KveGuiStyle.BORDER_FIELD : exists ? KveGuiStyle.BG_FIELD : 0xFF2A1500);
 
                 if (exists) {
-                    try { g.renderItem(RegistryIndex.stack(rowItem), rx, iy - 1); } catch (Throwable ignored) {}
+                    com.kve.client.gui.SafeItemRender.render(g, RegistryIndex.stack(rowItem), rx, iy - 1);
                 } else {
 
                     g.fill(rx + 2, iy + 1, rx + 14, iy + 13, 0xFF442200);

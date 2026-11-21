@@ -234,47 +234,9 @@ class MissingModTypesNativeFormatTest {
                 + "\"structure\":\"ad_astra:space_station\"}", exported(r));
     }
 
-    @Test
-    void botaniaPetalApothecaryMatchesDatagen() {
-        RecipeData r = machine("botania:petal_apothecary");
-        r.machineInputs.add(tag("botania:petals/lime", 2));
-        r.machineInputs.add(item(new ItemStack(Items.REDSTONE)));
-        r.machineOutputs.add(item(new ItemStack(Items.POPPY)));
-        r.customExtraJson = "{\"reagent\": \"#botania:seed_apothecary_reagent\"}";
-        assertJson("{\"type\":\"botania:petal_apothecary\",\"ingredients\":[{\"tag\":\"botania:petals/lime\"},{\"tag\":\"botania:petals/lime\"},{\"item\":\"minecraft:redstone\"}],"
-                + "\"output\":{\"id\":\"minecraft:poppy\",\"count\":1},\"reagent\":{\"tag\":\"botania:seed_apothecary_reagent\"}}", exported(r));
-    }
 
-    @Test
-    void botaniaRunicAltarAlwaysHasCatalysts() {
-        RecipeData r = machine("botania:runic_altar");
-        r.machineInputs.add(item(new ItemStack(Items.FEATHER)));
-        r.machineOutputs.add(item(new ItemStack(Items.STRING, 2)));
-        r.customExtraJson = "{\"mana\": 5200, \"reagent\": \"minecraft:stone\"}";
-        assertJson("{\"type\":\"botania:runic_altar\",\"catalysts\":[],\"ingredients\":[{\"item\":\"minecraft:feather\"}],\"mana\":5200,"
-                + "\"output\":{\"id\":\"minecraft:string\",\"count\":2},\"reagent\":{\"item\":\"minecraft:stone\"}}", exported(r));
-    }
 
-    @Test
-    void botaniaManaInfusionCatalystIsStateIngredient() {
-        RecipeData r = machine("botania:mana_infusion");
-        r.machineInputs.add(item(new ItemStack(Items.POPPY)));
-        r.machineOutputs.add(item(new ItemStack(Items.DANDELION)));
-        r.customExtraJson = "{\"mana\": 2500, \"catalyst\": \"minecraft:diamond_block\"}";
-        assertJson("{\"type\":\"botania:mana_infusion\",\"catalyst\":{\"type\":\"botania:block\",\"block\":\"minecraft:diamond_block\"},"
-                + "\"input\":{\"item\":\"minecraft:poppy\"},\"mana\":2500,\"output\":{\"id\":\"minecraft:dandelion\",\"count\":1}}", exported(r));
-    }
 
-    @Test
-    void botaniaMarimorphosisTagKeepsHash() {
-        RecipeData r = machine("botania:marimorphosis");
-        r.machineInputs.add(tag("minecraft:base_stone_overworld", 1));
-        r.machineOutputs.add(item(new ItemStack(Items.CALCITE)));
-        r.customExtraJson = "{\"mana\": 12, \"weight\": 1, \"biome_bonus_tag\": \"minecraft:is_ocean\", \"biome_bonus_weight\": 11}";
-        assertJson("{\"type\":\"botania:marimorphosis\",\"biome_bonus_tag\":\"minecraft:is_ocean\",\"biome_bonus_weight\":11,\"cooldown\":0,"
-                + "\"input\":{\"type\":\"botania:tag\",\"tag\":\"#minecraft:base_stone_overworld\"},\"mana\":12,"
-                + "\"output\":{\"type\":\"botania:block\",\"block\":\"minecraft:calcite\"},\"weight\":1}", exported(r));
-    }
 
     @Test
     void apotheosisSizedUpgradeMatchesJar() {

@@ -50,6 +50,14 @@ public final class CustomItemExporter {
         if (d.isTool()) {
             sb.append("  event.create('").append(path).append("', '").append(d.itemType).append("')\n");
             sb.append("    .tier('").append(d.toolTier == null || d.toolTier.isEmpty() ? "iron" : d.toolTier).append("')\n");
+            if (d.attackDamage != 0f)
+                sb.append("    .attackDamageBaseline(").append(KveNumbers.padded4(d.attackDamage)).append(")\n");
+            if (d.attackSpeed != 0f)
+                sb.append("    .speedBaseline(").append(KveNumbers.padded4(d.attackSpeed)).append(")\n");
+        } else if (d.isArmor()) {
+            String mat = d.armorMaterial == null || d.armorMaterial.isEmpty() ? "iron" : d.armorMaterial;
+            sb.append("  event.create('").append(path).append("', '").append(d.itemType).append("')\n");
+            sb.append("    .material('minecraft:").append(mat).append("')\n");
         } else {
             sb.append("  event.create('").append(path).append("')\n");
         }
@@ -66,6 +74,8 @@ public final class CustomItemExporter {
             sb.append("    .glow(true)\n");
         if (d.burnTime > 0)
             sb.append("    .burnTime(").append(d.burnTime).append(")\n");
+        if (d.containerItem != null && !d.containerItem.isBlank())
+            sb.append("    .containerItem('").append(js(d.containerItem.trim())).append("')\n");
         if (d.tooltip != null && !d.tooltip.isBlank())
             sb.append("    .tooltip('").append(js(d.tooltip.trim())).append("')\n");
         List<String> tags = d.tagList();
@@ -79,6 +89,9 @@ public final class CustomItemExporter {
               .append(".saturation(").append(KveNumbers.padded4(Math.max(0f, d.foodSaturation))).append(")");
             if (d.foodAlwaysEdible) sb.append(".alwaysEdible()");
             if (d.foodFast) sb.append(".fastToEat()");
+            if (d.foodEffect != null && !d.foodEffect.isBlank())
+                sb.append(".effect('").append(js(d.foodEffect.trim())).append("', ").append(Math.max(1, d.foodEffectSeconds) * 20)
+                  .append(", ").append(Math.max(0, d.foodEffectLevel - 1)).append(", 1.0)");
             sb.append(")\n");
         }
         sb.append("})\n");

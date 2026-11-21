@@ -15,7 +15,11 @@ public final class CustomItemDraft {
     public static final String[] RARITIES = {"", "COMMON", "UNCOMMON", "RARE", "EPIC"};
 
     /** Tipos de KubeJS que ofrece el creador: "basic" es un item normal; el resto son herramientas con material. */
-    public static final String[] TYPES = {"basic", "sword", "pickaxe", "axe", "shovel", "hoe"};
+    public static final String[] TYPES = {"basic", "sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"};
+    private static final java.util.Set<String> TOOL_TYPES = java.util.Set.of("sword", "pickaxe", "axe", "shovel", "hoe");
+    private static final java.util.Set<String> ARMOR_TYPES = java.util.Set.of("helmet", "chestplate", "leggings", "boots");
+    /** Materiales de armadura de vanilla; la armadura puesta usa la textura de ese material. */
+    public static final String[] ARMOR_MATERIALS = {"leather", "chainmail", "iron", "gold", "diamond", "turtle", "netherite"};
     /** Materiales de herramienta de vanilla (el nombre que entiende {@code .tier('...')}). */
     public static final String[] TIERS = {"wood", "stone", "iron", "gold", "diamond", "netherite"};
 
@@ -31,6 +35,12 @@ public final class CustomItemDraft {
     public final Map<String, KubeJSItemAttrExporter.AttrMod> attributeModifiers = new LinkedHashMap<>();
     public String itemType = "basic";
     public String toolTier = "iron";
+    public String armorMaterial = "iron";
+    /** Daño y velocidad de ataque base de la herramienta; 0 = los del tipo de herramienta. */
+    public float  attackDamage = 0f;
+    public float  attackSpeed = 0f;
+    /** Item que queda en la mesa al usarlo en un crafteo (como el balde vacío); vacío = ninguno. */
+    public String containerItem = "";
     /** Brillo de encantado sin encantamientos. */
     public boolean glow = false;
     /** Ticks que dura como combustible en un horno; 0 = no es combustible. 200 = un objeto. */
@@ -44,6 +54,11 @@ public final class CustomItemDraft {
     public float  foodSaturation = 0.3f;
     public boolean foodAlwaysEdible = false;
     public boolean foodFast = false;
+    /** Efecto al comer; vacío = ninguno. */
+    public String foodEffect = "";
+    public int    foodEffectSeconds = 10;
+    /** Nivel visible (1 = nivel I); el amplificador del juego es nivel - 1. */
+    public int    foodEffectLevel = 1;
     public boolean exported = false;
     public long   createdAt = System.currentTimeMillis();
     public long   updatedAt = System.currentTimeMillis();
@@ -63,6 +78,10 @@ public final class CustomItemDraft {
         c.attributeModifiers.putAll(attributeModifiers);
         c.itemType = itemType;
         c.toolTier = toolTier;
+        c.armorMaterial = armorMaterial;
+        c.attackDamage = attackDamage;
+        c.attackSpeed = attackSpeed;
+        c.containerItem = containerItem;
         c.glow = glow;
         c.burnTime = burnTime;
         c.tooltip = tooltip;
@@ -72,6 +91,9 @@ public final class CustomItemDraft {
         c.foodSaturation = foodSaturation;
         c.foodAlwaysEdible = foodAlwaysEdible;
         c.foodFast = foodFast;
+        c.foodEffect = foodEffect;
+        c.foodEffectSeconds = foodEffectSeconds;
+        c.foodEffectLevel = foodEffectLevel;
         c.exported = exported;
         c.createdAt = createdAt;
         c.updatedAt = updatedAt;
@@ -82,7 +104,12 @@ public final class CustomItemDraft {
         return rarityIdx > 0 && rarityIdx < RARITIES.length ? RARITIES[rarityIdx] : "";
     }
 
-    public boolean isTool() { return itemType != null && !itemType.isEmpty() && !"basic".equals(itemType); }
+    public boolean isTool() { return itemType != null && TOOL_TYPES.contains(itemType); }
+
+    public boolean isArmor() { return itemType != null && ARMOR_TYPES.contains(itemType); }
+
+    /** Herramientas y armaduras no se apilan. */
+    public boolean isEquipment() { return isTool() || isArmor(); }
 
     /** Tags ya separados y sin espacios; descarta los vacios y el '#' inicial. */
     public List<String> tagList() { return splitTags(tags); }
@@ -130,6 +157,16 @@ public final class CustomItemDraft {
         }
         if (food && (foodHunger < 0 || foodHunger > 20 || foodSaturation < 0f)) {
             errors.add(msg("gui.kve.itemcreator.food_range"));
+        }
+        if (containerItem != null && !containerItem.isBlank() && net.minecraft.resources.ResourceLocation.tryParse(containerItem.trim()) == null) {
+            errors.add(msg("gui.kve.itemcreator.container_invalid"));
+        }
+        if (food && foodEffect != null && !foodEffect.isBlank()) {
+            if (net.minecraft.resources.ResourceLocation.tryParse(foodEffect.trim()) == null) {
+                errors.add(msg("gui.kve.itemcreator.food_effect_invalid"));
+            } else if (foodEffectSeconds < 1 || foodEffectLevel < 1 || foodEffectLevel > 255) {
+                errors.add(msg("gui.kve.itemcreator.food_effect_range"));
+            }
         }
         for (String t : tagList()) {
             if (net.minecraft.resources.ResourceLocation.tryParse(t) == null) {

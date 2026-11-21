@@ -779,7 +779,7 @@ public class NbtEditorScreen extends Screen {
         g.pose().translate(slotX + slotSize / 2f - iconRenderSize / 2f,
                             slotY + slotSize / 2f - iconRenderSize / 2f, 0);
         g.pose().scale(3f, 3f, 1f);
-        try { g.renderItem(workingStack, 0, 0); } catch (Throwable ignored) {}
+        com.kve.client.gui.SafeItemRender.render(g, workingStack, 0, 0);
         g.pose().popPose();
 
         String name = workingStack.getHoverName().getString();

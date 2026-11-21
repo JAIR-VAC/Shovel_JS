@@ -174,7 +174,7 @@ public class TradeTemplateListScreen extends Screen {
             for (int i = 0; i < icons; i++) {
                 ItemStack s = outputIcon(offers.get(i));
                 if (!s.isEmpty()) {
-                    try { g.renderItem(s, iconsX + i * 18, ry + 2); } catch (Throwable ignored) {}
+                    com.kve.client.gui.SafeItemRender.render(g, s, iconsX + i * 18, ry + 2);
                 }
             }
             int textW = iconsX - rx - 8;

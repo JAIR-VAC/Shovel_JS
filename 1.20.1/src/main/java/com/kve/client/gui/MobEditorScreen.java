@@ -2048,7 +2048,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         try {
             var e = et.create(minecraft.level);
             if (e instanceof LivingEntity le) return le;
-        } catch (Exception ignored) {}
+        } catch (Exception | LinkageError ignored) {}
         return null;
     }
 
@@ -2504,7 +2504,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
             try {
                 float offX = (float)(cx - mx);
                 float offY = (float)(cy - 50 - my);
-                InventoryScreen.renderEntityInInventoryFollowsMouse(
+                SafeRender.entity(
                         g, cx, cy, (int) entityScale, offX, offY, previewEntity);
             } catch (Exception e) {
                 KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.mob.render_error"), cx, ry + rh / 2, 0xFF664444);

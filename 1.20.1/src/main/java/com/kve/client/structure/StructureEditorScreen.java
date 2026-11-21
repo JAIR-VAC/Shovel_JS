@@ -1448,7 +1448,7 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
             g.pose().translate(sx + 1, sy + 1, 0);
             g.pose().scale(iconScale, iconScale, 1f);
             net.minecraft.world.item.ItemStack icon = RegistryIndex.blockIcon(b);
-            try { g.renderItem(icon.isEmpty() ? new net.minecraft.world.item.ItemStack(b.asItem()) : icon, 0, 0); } catch (Throwable ignored) {}
+            com.kve.client.gui.SafeItemRender.render(g, icon.isEmpty() ? new net.minecraft.world.item.ItemStack(b.asItem()) : icon, 0, 0);
             g.pose().popPose();
         }
         if (paletteScroll != null) paletteScroll.render(g);

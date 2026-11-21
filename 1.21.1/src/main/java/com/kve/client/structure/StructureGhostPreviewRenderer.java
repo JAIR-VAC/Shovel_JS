@@ -195,7 +195,7 @@ public final class StructureGhostPreviewRenderer {
             try {
                 VoxelShape shape = state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
                 nonFull = !Block.isShapeFullBlock(shape);
-            } catch (Exception ex) {
+            } catch (Exception | LinkageError ex) {
                 nonFull = true;
             }
             currentCellNonFull[0] = nonFull;
@@ -209,7 +209,7 @@ public final class StructureGhostPreviewRenderer {
             local.translate(p.getX(), p.getY(), p.getZ());
             try {
                 dispatcher.renderSingleBlock(state, local, singleSink, fullbright, OverlayTexture.NO_OVERLAY);
-            } catch (Exception ex) {
+            } catch (Exception | LinkageError ex) {
                 // One broken/mod block model must never take down the whole
                 // bake - but it must also not just disappear silently. Log it
                 // (state + position, so it's actually diagnosable next time)
@@ -296,7 +296,7 @@ public final class StructureGhostPreviewRenderer {
             try {
                 poseStack.translate(cell.localPos().getX(), cell.localPos().getY(), cell.localPos().getZ());
                 renderer.render(cell.be(), partialTick, poseStack, buffers, fullbright, OverlayTexture.NO_OVERLAY);
-            } catch (Exception ex) {
+            } catch (Exception | LinkageError ex) {
                 // un renderer de mod roto nunca debe tirar abajo el resto del holograma
             } finally {
                 poseStack.popPose();

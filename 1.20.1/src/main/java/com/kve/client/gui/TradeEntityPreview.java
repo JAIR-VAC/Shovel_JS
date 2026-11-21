@@ -42,7 +42,7 @@ public final class TradeEntityPreview {
         int feetY = y + h - 2;
         g.enableScissor(x, y, x + w, y + h);
         try {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, feetY, scale, -18f, -4f, entity);
+            SafeRender.entity(g, cx, feetY, scale, -18f, -4f, entity);
         } catch (Throwable ignored) {
         } finally {
             g.disableScissor();

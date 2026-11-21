@@ -191,7 +191,7 @@ public final class StructureSceneRenderer {
                 } else {
                     dispatcher.renderSingleBlock(state, cellPose, singleSink, fullbright, OverlayTexture.NO_OVERLAY);
                 }
-            } catch (Exception ex) {
+            } catch (Exception | LinkageError ex) {
                 // Mismo fallback de 2 pasos que el render() en vivo ya
                 // usaba antes de este bake existir (Compat Oculus/
                 // Embeddium B) - intentar el ItemStack del bloque primero,
@@ -258,7 +258,7 @@ public final class StructureSceneRenderer {
             try {
                 BlockEntity be = eb.newBlockEntity(BlockPos.ZERO, s);
                 return be != null && Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(be) != null;
-            } catch (Exception ex) {
+            } catch (Exception | LinkageError ex) {
                 return false;
             }
         });
@@ -273,7 +273,7 @@ public final class StructureSceneRenderer {
         BlockEntity be;
         try {
             be = eb.newBlockEntity(pos, state);
-        } catch (Exception ex) {
+        } catch (Exception | LinkageError ex) {
             return null;
         }
         if (be == null) return null;
@@ -281,13 +281,13 @@ public final class StructureSceneRenderer {
         if (nbt != null) {
             try {
                 be.loadWithComponents(nbt, com.kve.common.util.ItemExtraDataCodec.registryAccess());
-            } catch (Exception ex) {
+            } catch (Exception | LinkageError ex) {
             }
         }
         if (mc.level != null) {
             try {
                 be.setLevel(mc.level);
-            } catch (Exception ex) {
+            } catch (Exception | LinkageError ex) {
                 // Some block entities assume their level is the one they're actually
                 // placed in; render without one rather than crash the preview over it.
             }
@@ -443,7 +443,7 @@ public final class StructureSceneRenderer {
                                 bePose.last().pose().mul(viewMatrix);
                                 bePose.translate(p.getX(), p.getY(), p.getZ());
                                 renderer.render(be, partialTick, bePose, buffers, fullbright, OverlayTexture.NO_OVERLAY);
-                            } catch (Exception ex) {
+                            } catch (Exception | LinkageError ex) {
                                 // one broken/mod block-entity renderer must never take down the whole preview
                             }
                         }
@@ -561,7 +561,7 @@ public final class StructureSceneRenderer {
                     OverlayTexture.NO_OVERLAY, poseStack, buffers, mc.level, 0);
             poseStack.popPose();
             return true;
-        } catch (Exception ex) {
+        } catch (Exception | LinkageError ex) {
             return false;
         }
     }

@@ -110,7 +110,7 @@ public class StructureMaterialsScreen extends Screen {
             int ry = y + i * ROW_H;
             if (i % 2 == 1) g.fill(x - 2, ry - 1, L + GUI_W - KveGuiStyle.PAD + 2, ry + ROW_H - 1, KveGuiStyle.BG_FIELD);
             ItemStack icon = RegistryIndex.blockIcon(e.getKey());
-            try { g.renderItem(icon.isEmpty() ? new ItemStack(e.getKey().asItem()) : icon, x, ry); } catch (Throwable ignored) {}
+            com.kve.client.gui.SafeItemRender.render(g, icon.isEmpty() ? new ItemStack(e.getKey().asItem()) : icon, x, ry);
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(e.getKey());
             String name = e.getKey().getName().getString();
             String count = "x" + e.getValue();

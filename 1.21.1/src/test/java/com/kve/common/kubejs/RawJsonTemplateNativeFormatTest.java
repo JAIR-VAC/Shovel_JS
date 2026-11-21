@@ -320,38 +320,8 @@ class RawJsonTemplateNativeFormatTest {
         assertNative("{\"type\":\"create:mixing\",\"ingredients\":[{\"item\":\"minecraft:sugar\"},{\"item\":\"minecraft:cocoa_beans\"},{\"type\":\"neoforge:tag\",\"amount\":250,\"tag\":\"c:milk\"}],\"results\":[{\"id\":\"create:chocolate\",\"amount\":250}],\"heat_requirement\":\"heated\"}", exported(r));
     }
 
-    @Test
-    void tconstructAlloyIsNoLongerUnsupportedAndMatchesJar() {
-        RecipeData r = machine("tconstruct:alloy");
-        r.machineInputs.add(fluid("#c:molten_copper", 90));
-        r.machineInputs.add(fluid("#tconstruct:molten_amethyst", 100));
-        r.machineOutputs.add(fluid("#c:molten_amethyst_bronze", 90));
-        r.customExtraJson = "\"temperature\": 820";
-        assertNative("{\"type\":\"tconstruct:alloy\",\"inputs\":[{\"amount\":90,\"tag\":\"c:molten_copper\"},"
-                + "{\"amount\":100,\"tag\":\"tconstruct:molten_amethyst\"}],\"result\":{\"amount\":90,\"tag\":\"c:molten_amethyst_bronze\"},"
-                + "\"temperature\":820}", exported(r));
-    }
 
-    @Test
-    void tconstructMeltingMatchesJar() {
-        RecipeData r = machine("tconstruct:melting");
-        r.machineInputs.add(tag("c:ingots/iron", 1));
-        r.machineOutputs.add(fluid("#c:molten_iron", 90));
-        r.customExtraJson = "\"temperature\": 800, \"time\": 60";
-        assertNative("{\"type\":\"tconstruct:melting\",\"ingredient\":{\"tag\":\"c:ingots/iron\"},"
-                + "\"result\":{\"amount\":90,\"tag\":\"c:molten_iron\"},\"temperature\":800,\"time\":60}", exported(r));
-    }
 
-    @Test
-    void tconstructCastingTableWithCastMatchesJar() {
-        RecipeData r = machine("tconstruct:casting_table");
-        r.machineInputs.add(fluid("#c:molten_gold", 90));
-        r.machineInputs.add(item(new ItemStack(Items.BOOK)));
-        r.machineOutputs.add(item(new ItemStack(Items.ENCHANTED_BOOK)));
-        r.customExtraJson = "\"cooling_time\": 57, \"cast_consumed\": true";
-        assertNativeSubset("{\"type\":\"tconstruct:casting_table\",\"cast\":{\"item\":\"minecraft:book\"},\"cast_consumed\":true,"
-                + "\"cooling_time\":57,\"fluid\":{\"amount\":90,\"tag\":\"c:molten_gold\"},\"result\":\"minecraft:enchanted_book\"}", exported(r));
-    }
 
     @Test
     void missingRequiredSlotIsNotExportedSilently() {

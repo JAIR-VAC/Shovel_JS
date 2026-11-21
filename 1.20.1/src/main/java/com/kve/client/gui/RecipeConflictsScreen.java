@@ -198,14 +198,14 @@ public class RecipeConflictsScreen extends Screen {
                     g.pose().pushPose();
                     g.pose().translate(ix, ry + 2, 0);
                     g.pose().scale(0.8f, 0.8f, 1f);
-                    try { g.renderItem(s, 0, 0); } catch (Throwable ignored) {}
+                    com.kve.client.gui.SafeItemRender.render(g, s, 0, 0);
                     g.pose().popPose();
                     ix += 14;
                 }
             } else if (o instanceof CraftingRecipe rec) {
                 ItemStack out = ItemStack.EMPTY;
                 try { out = rec.getResultItem(registryAccess); } catch (Throwable ignored) {}
-                try { g.renderItem(out, x + 4, ry + 1); g.renderItemDecorations(font, out, x + 4, ry + 1); } catch (Throwable ignored) {}
+                com.kve.client.gui.SafeItemRender.render(g, out, x + 4, ry + 1); com.kve.client.gui.SafeItemRender.decorations(g, font, out, x + 4, ry + 1);
                 boolean removed = KubeJSExporter.getRemovedRecipes().contains(rec.getId().toString());
                 String name = out.isEmpty() ? "?" : out.getHoverName().getString();
                 int textW = buttonX(0) - (x + 24) - 4;

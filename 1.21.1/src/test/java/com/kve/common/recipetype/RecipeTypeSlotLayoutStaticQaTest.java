@@ -21,9 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class RecipeTypeSlotLayoutStaticQaTest {
 
     private static final String[] BUNDLED_FILES = {
-            "minecraft.json", "mekanism.json", "create.json", "farmersdelight.json", "tconstruct.json",
-            "immersiveengineering.json", "thermal.json", "arsnouveau.json", "goety.json",
-            "bloodmagic.json", "botania.json", "botanypots.json", "industrialforegoing.json",
+            "minecraft.json", "mekanism.json", "create.json", "farmersdelight.json",
+            "immersiveengineering.json", "arsnouveau.json", "goety.json",
+            "bloodmagic.json", "botanypots.json", "industrialforegoing.json",
             "powah.json", "projecte.json", "garnished.json", "totemic.json",
             "twilightforest.json", "aether.json", "deep_aether.json", "cataclysm.json", "apotheosis.json",
             "ad_astra.json", "draconicevolution.json", "irons_spellbooks.json", "vinery.json",

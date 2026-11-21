@@ -169,15 +169,15 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
     }
 
     private LivingEntity previewFor(EntityType<?> et) {
-        LivingEntity cached = previewCache.get(et);
-        if (cached != null) return cached;
+        if (previewCache.containsKey(et)) return previewCache.get(et);
         try {
             var e = et.create(minecraft.level);
             if (e instanceof LivingEntity le) {
                 previewCache.put(et, le);
                 return le;
             }
-        } catch (Exception ignored) {}
+        } catch (Exception | LinkageError ignored) {}
+        previewCache.put(et, null);
         return null;
     }
 
@@ -271,7 +271,7 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
                 float offY = (float) (cy - 50 - my);
                 KveGuiStyle.renderEntityAt(g, cx, cy, (int) calcScale(hoveredType), offX, offY, preview);
             } catch (Exception ignored) {
-                KveGuiStyle.drawCenteredTextSafe(g, "Error", cx, cy, 0xFF664444);
+                KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.mob.render_error"), cx, cy, 0xFF664444);
             }
         } else {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.no_preview"),

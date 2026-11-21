@@ -27,7 +27,7 @@ final class RecipeSlotRenderer {
             ItemStack shown = tag != null ? cycleTagMember(tag, stack) : stack;
             try {
                 SafeItemRender.render(g, shown, ox2, oy2);
-                if (tag == null) g.renderItemDecorations(font, stack, ox2, oy2, null);
+                if (tag == null) com.kve.client.gui.SafeItemRender.decorations(g, font, stack, ox2, oy2);
             } catch (Throwable ignored) {
                 g.fill(ox2, oy2, ox2 + 16, oy2 + 16, KveGuiStyle.th(0xFF334455));
             }

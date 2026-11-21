@@ -1611,7 +1611,7 @@ public final class KveGuiStyle {
             g.pose().pushPose();
             g.pose().translate(drawX, y - 1, 0);
             g.pose().scale(scale, scale, 1f);
-            try { g.renderItem(new net.minecraft.world.item.ItemStack(item), 0, 0); } catch (Throwable ignored) {}
+            com.kve.client.gui.SafeItemRender.render(g, new net.minecraft.world.item.ItemStack(item), 0, 0);
             g.pose().popPose();
             drawX += iconSize + 1;
 
@@ -1633,12 +1633,7 @@ public final class KveGuiStyle {
 
     public static void renderEntityAt(GuiGraphics g, int cx, int feetY, int scale, float offX, float offY,
                                       net.minecraft.world.entity.LivingEntity e) {
-        float angleX = (float) Math.atan(offX / 40.0F);
-        float angleY = (float) Math.atan(offY / 40.0F);
-        int centerY = Math.round(feetY - e.getBbHeight() * e.getScale() * scale / 2f);
-        int half = 400;
-        net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsAngle(
-                g, cx - half, centerY - half, cx + half, centerY + half, scale, 0.0F, angleX, angleY, e);
+        SafeRender.entity(g, cx, feetY, scale, offX, offY, e);
     }
 
     private static net.minecraft.world.item.Item resolveInlineItem(String idStr) {

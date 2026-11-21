@@ -73,5 +73,6 @@ public final class KveClientSetup {
         MinecraftForge.EVENT_BUS.register(com.kve.integration.viewer.KveViewerOverlay.class);
             LOGGER.info("[Shovel JS] {} v{} initialized. EC={}", NAME, VERSION,
                     KVEConfig.isExtendedCraftingActive() ? "detected" : "not found");
+            com.kve.common.recipetype.RecipeTypeCompatCheck.logAtStartup();
     }
 }

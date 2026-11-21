@@ -109,6 +109,7 @@ dependencies {
     compileOnly fg.deobf("dev.emi:emi-forge:${emi_version}:api")
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation fg.deobf("dev.latvian.mods:rhino-forge:${rhino_version}")
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

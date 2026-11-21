@@ -1411,19 +1411,7 @@ public final class KveGuiStyle {
     private static final List<String> HINT_ORDER = List.of(
             HINT_CLICK_CHANGE, HINT_RIGHT_CLEAR, HINT_SHIFT_OPTION, HINT_CTRL_NBT, HINT_SCROLL_QTY);
 
-    /**
-     * Builds one gray "what do the mouse buttons/modifiers do on this slot"
-     * line from the {@code HINT_*} keys the caller actually wired up for
-     * this slot - e.g. {@code slotHint(HINT_CLICK_CHANGE, HINT_RIGHT_CLEAR,
-     * HINT_SCROLL_QTY)} for a plain item slot with no NBT/alt-option
-     * support, or the full 5 for one that has all of them. Only pass a key
-     * whose action the slot actually performs - this never invents a
-     * modifier the slot doesn't really support, same caution as
-     * {@code CraftEditorScreen#nbtHotspotTip} already used per-slot.
-     * Append the returned line to the slot's item tooltip (via
-     * {@code new ArrayList<>(getTooltipFromItem(...))} + this, then
-     * {@code renderComponentTooltip()}) rather than replacing it.
-     */
+
     public static Component slotHint(String... keys) {
         StringBuilder sb = new StringBuilder();
         for (String k : HINT_ORDER) {
@@ -1598,7 +1586,7 @@ public final class KveGuiStyle {
             g.pose().pushPose();
             g.pose().translate(drawX, y - 1, 0);
             g.pose().scale(scale, scale, 1f);
-            try { g.renderItem(new net.minecraft.world.item.ItemStack(item), 0, 0); } catch (Throwable ignored) {}
+            com.kve.client.gui.SafeItemRender.render(g, new net.minecraft.world.item.ItemStack(item), 0, 0);
             g.pose().popPose();
             drawX += iconSize + 1;
 

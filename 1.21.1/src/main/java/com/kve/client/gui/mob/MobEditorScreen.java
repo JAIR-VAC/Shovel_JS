@@ -2070,7 +2070,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         try {
             var e = et.create(minecraft.level);
             if (e instanceof LivingEntity le) return le;
-        } catch (Exception ignored) {}
+        } catch (Exception | LinkageError ignored) {}
         return null;
     }
 

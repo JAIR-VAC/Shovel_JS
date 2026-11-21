@@ -31,7 +31,16 @@ public final class RawJsonTemplate {
     public static final class Result {
         public final JsonObject json;
         public final List<String> missing;
-        Result(JsonObject json, List<String> missing) { this.json = json; this.missing = missing; }
+        /** Ids de las ranuras del slotLayout que faltan o tienen un valor que el mod no acepta. */
+        public final Set<String> missingSlots;
+        /** Claves de los extraFields obligatorios que faltan. */
+        public final Set<String> missingFields;
+        Result(JsonObject json, List<String> missing, Set<String> missingSlots, Set<String> missingFields) {
+            this.json = json;
+            this.missing = missing;
+            this.missingSlots = missingSlots;
+            this.missingFields = missingFields;
+        }
         public boolean ok() { return json != null && missing.isEmpty(); }
     }
 
@@ -92,6 +101,7 @@ public final class RawJsonTemplate {
             for (RecipeTypeDescriptor.SlotDef def : d.slotLayout.slots) {
                 if (def.required && ctx.slotFor(def) == null) {
                     ctx.missing.add(def.label != null && !def.label.isBlank() ? def.label : def.id);
+                    ctx.missingSlots.add(def.id);
                 }
             }
         }
@@ -102,7 +112,7 @@ public final class RawJsonTemplate {
             if (declared.contains(e.getKey()) || json.has(e.getKey()) || e.getKey().equals("type")) continue;
             json.add(e.getKey(), e.getValue());
         }
-        return new Result(json, new ArrayList<>(new LinkedHashSet<>(ctx.missing)));
+        return new Result(json, new ArrayList<>(new LinkedHashSet<>(ctx.missing)), ctx.missingSlots, ctx.missingFields);
     }
 
     private static JsonElement resolve(JsonElement t, Ctx ctx, boolean root) {
@@ -176,6 +186,7 @@ public final class RawJsonTemplate {
                     JsonElement v = formatSlot(s, p.length > 2 ? p[2] : "ingredient", p.length > 3 ? p[3] : "", def, ctx);
                     if (v == null && def.required) {
                         ctx.missing.add((def.label != null && !def.label.isBlank() ? def.label : def.id) + " (valor no valido)");
+                        ctx.missingSlots.add(def.id);
                     }
                     return v;
                 }
@@ -604,7 +615,10 @@ public final class RawJsonTemplate {
         if (blank) {
             String def = f == null ? "" : f.defaultValue;
             if (def == null || def.isBlank()) {
-                if (f != null && f.required) ctx.missing.add(f.effectiveLabel());
+                if (f != null && f.required) {
+                    ctx.missing.add(f.effectiveLabel());
+                    ctx.missingFields.add(f.key);
+                }
                 return null;
             }
             v = new JsonPrimitive(def);
@@ -770,6 +784,8 @@ public final class RawJsonTemplate {
         final List<RecipeData.MachineSlot> outputs;
         final JsonObject extra;
         final List<String> missing = new ArrayList<>();
+        final Set<String> missingSlots = new LinkedHashSet<>();
+        final Set<String> missingFields = new LinkedHashSet<>();
 
         Ctx(RecipeData r, RecipeTypeDescriptor d) {
             this.r = r;

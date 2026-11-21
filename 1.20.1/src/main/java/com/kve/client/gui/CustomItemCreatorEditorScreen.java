@@ -32,7 +32,7 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
 
     /** Columna izquierda (lo basico) de 264 px y a la derecha la columna de tipo y extras. */
     private static final int GUI_W = 440;
-    private static final int GUI_H = 236;
+    private static final int GUI_H = 300;
     private static final int FIELD_W = 264;
     private static final int PREVIEW_SIZE = 32;
     private static final int CUSTOM_ROWS_VISIBLE = 2;
@@ -222,16 +222,37 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         addRenderableWidget(extrasMenu(x, y, w, "gui.kve.itemcreator.type", CustomItemDraft.TYPES, extra.itemType,
                 "gui.kve.itemcreator.type.", t -> {
                     extra.itemType = t;
-                    // las herramientas no se apilan
-                    if (extra.isTool()) draftMaxStack = 1;
+                    if (extra.isEquipment()) draftMaxStack = 1;
                 }));
         y += 18;
-        var tier = extrasMenu(x, y, w, "gui.kve.itemcreator.tier", CustomItemDraft.TIERS, extra.toolTier,
-                "gui.kve.itemcreator.tier.", t -> extra.toolTier = t);
-        tier.active = extra.isTool();
-        tier.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.itemcreator.tier_tip")));
-        addRenderableWidget(tier);
+        if (extra.isArmor()) {
+            var mat = extrasMenu(x, y, w, "gui.kve.itemcreator.armor_material", CustomItemDraft.ARMOR_MATERIALS, extra.armorMaterial,
+                    "gui.kve.itemcreator.armor_material.", t -> extra.armorMaterial = t);
+            mat.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.itemcreator.armor_material_tip")));
+            addRenderableWidget(mat);
+        } else {
+            var tier = extrasMenu(x, y, w, "gui.kve.itemcreator.tier", CustomItemDraft.TIERS, extra.toolTier,
+                    "gui.kve.itemcreator.tier.", t -> extra.toolTier = t);
+            tier.active = extra.isTool();
+            tier.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.itemcreator.tier_tip")));
+            addRenderableWidget(tier);
+        }
         y += 20;
+        if (extra.isTool()) {
+            extrasLabel("gui.kve.itemcreator.attack_damage", x, y, half);
+            y = extrasLabel("gui.kve.itemcreator.attack_speed", x + half + 4, y, half);
+            EditBox dmg = field(x, y, half, extra.attackDamage != 0f ? fmt(extra.attackDamage) : "", Lang.c("gui.kve.itemcreator.attack_damage"));
+            dmg.setResponder(s -> extra.attackDamage = parseFloatOr(s, 0f));
+            dmg.setHint(Lang.c("gui.kve.itemcreator.attack_default_hint"));
+            dmg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.itemcreator.attack_damage_tip")));
+            addRenderableWidget(dmg);
+            EditBox spd = field(x + half + 4, y, half, extra.attackSpeed != 0f ? fmt(extra.attackSpeed) : "", Lang.c("gui.kve.itemcreator.attack_speed"));
+            spd.setResponder(s -> extra.attackSpeed = parseFloatOr(s, 0f));
+            spd.setHint(Lang.c("gui.kve.itemcreator.attack_default_hint"));
+            spd.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.itemcreator.attack_speed_tip")));
+            addRenderableWidget(spd);
+            y += 16;
+        }
         y = extrasLabel("gui.kve.itemcreator.burn", x + half + 4, y, half);
         addRenderableWidget(extrasToggle(x, y, half, "gui.kve.itemcreator.glow", extra.glow, () -> extra.glow = !extra.glow));
         EditBox burn = field(x + half + 4, y + 1, half, extra.burnTime > 0 ? String.valueOf(extra.burnTime) : "", Lang.c("gui.kve.itemcreator.burn"));
@@ -252,6 +273,13 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         tags.setResponder(s -> extra.tags = s);
         tags.setHint(Lang.c("gui.kve.creator.tags_hint"));
         addRenderableWidget(tags);
+        y += 16;
+        y = extrasLabel("gui.kve.itemcreator.container", x, y, w);
+        EditBox container = field(x, y, w, extra.containerItem, Lang.c("gui.kve.itemcreator.container"));
+        container.setResponder(s -> extra.containerItem = s.trim());
+        container.setHint(Lang.c("gui.kve.itemcreator.container_hint"));
+        container.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.itemcreator.container_tip")));
+        addRenderableWidget(container);
         y += 18;
         addRenderableWidget(extrasToggle(x, y, w, "gui.kve.itemcreator.food", extra.food, () -> extra.food = !extra.food));
         y += 18;
@@ -271,6 +299,21 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
                     () -> extra.foodAlwaysEdible = !extra.foodAlwaysEdible));
             addRenderableWidget(extrasToggle(x + half + 4, y, half, "gui.kve.itemcreator.food_fast", extra.foodFast,
                     () -> extra.foodFast = !extra.foodFast));
+            y += 18;
+            int quarter = (half - 4) / 2;
+            extrasLabel("gui.kve.itemcreator.food_effect", x, y, half);
+            extrasLabel("gui.kve.itemcreator.food_effect_seconds", x + half + 4, y, quarter);
+            y = extrasLabel("gui.kve.itemcreator.food_effect_level", x + half + 4 + quarter + 4, y, quarter);
+            EditBox eff = field(x, y, half, extra.foodEffect, Lang.c("gui.kve.itemcreator.food_effect"));
+            eff.setResponder(s -> extra.foodEffect = s.trim());
+            eff.setHint(Lang.c("gui.kve.itemcreator.food_effect_hint"));
+            addRenderableWidget(eff);
+            EditBox secs = field(x + half + 4, y, quarter, String.valueOf(extra.foodEffectSeconds), Lang.c("gui.kve.itemcreator.food_effect_seconds"));
+            secs.setResponder(s -> extra.foodEffectSeconds = Math.max(1, parseIntOr(s, extra.foodEffectSeconds)));
+            addRenderableWidget(secs);
+            EditBox lvl = field(x + half + 4 + quarter + 4, y, quarter, String.valueOf(extra.foodEffectLevel), Lang.c("gui.kve.itemcreator.food_effect_level"));
+            lvl.setResponder(s -> extra.foodEffectLevel = Math.max(1, Math.min(255, parseIntOr(s, extra.foodEffectLevel))));
+            addRenderableWidget(lvl);
         }
     }
 
@@ -278,6 +321,10 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
     private static void copyExtras(CustomItemDraft from, CustomItemDraft to) {
         to.itemType = from.itemType;
         to.toolTier = from.toolTier;
+        to.armorMaterial = from.armorMaterial;
+        to.attackDamage = from.attackDamage;
+        to.attackSpeed = from.attackSpeed;
+        to.containerItem = from.containerItem;
         to.glow = from.glow;
         to.burnTime = from.burnTime;
         to.tooltip = from.tooltip;
@@ -287,6 +334,9 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         to.foodSaturation = from.foodSaturation;
         to.foodAlwaysEdible = from.foodAlwaysEdible;
         to.foodFast = from.foodFast;
+        to.foodEffect = from.foodEffect;
+        to.foodEffectSeconds = from.foodEffectSeconds;
+        to.foodEffectLevel = from.foodEffectLevel;
     }
 
     /** Etiqueta chica sobre un campo de la columna de extras. */
@@ -475,6 +525,11 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
 
     private static int parseIntOr(String s, int fallback) {
         try { return Integer.parseInt(s.trim()); } catch (Exception ex) { return fallback; }
+    }
+
+    private static float parseFloatOr(String s, float fallback) {
+        if (s == null || s.isBlank()) return fallback;
+        try { return Float.parseFloat(s.trim().replace(',', '.')); } catch (Exception ex) { return fallback; }
     }
 
     private static String fmt(double v) {

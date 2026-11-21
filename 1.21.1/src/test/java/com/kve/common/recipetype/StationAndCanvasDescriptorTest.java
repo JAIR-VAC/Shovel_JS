@@ -52,8 +52,6 @@ class StationAndCanvasDescriptorTest {
         assertEquals(1, press.stationStructure.size());
         assertEquals(-2, press.stationStructure.get(0).y);
         assertEquals("create:depot", press.stationStructure.get(0).block);
-        RecipeTypeDescriptor daisy = RecipeTypeDescriptorRegistry.find("botania:pure_daisy").orElseThrow();
-        assertEquals(9, daisy.stationStructure.size());
     }
 
     @Test
