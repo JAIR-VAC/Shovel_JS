@@ -5,7 +5,7 @@ issueTrackerURL="https://github.com/JAIR-VAC/shovel_js/issues"
 
 [[mods]]
 modId="shovel_js"
-version="1.0.0"
+version="1.0.1"
 displayName="Shovel JS"
 authors="Jairvac"
 logoFile="logo.png"
@@ -25,7 +25,7 @@ everything you made keeps working with the runtime alone.
 [[dependencies.shovel_js]]
     modId="shovel_api"
     mandatory=true
-    versionRange="[1.0.0,)"
+    versionRange="[1.0.1,)"
     # El runtime se construye antes (carga KVEConfig y el estado que el editor usa).
     ordering="AFTER"
     side="BOTH"
