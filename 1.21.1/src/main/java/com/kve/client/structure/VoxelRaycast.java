@@ -24,9 +24,8 @@ public final class VoxelRaycast {
 
     /**
      * @param maxDistance how far along the ray to search before giving up
-     * @param padCells    how far beyond the structure's current bounds to keep
-     *                    stepping, so a click "in front of" an otherwise empty
-     *                    grid can still resolve to a sensible first-block position
+     * @param padCells    how far beyond the structure's bounds to keep stepping, so a click in front of an
+     *                    empty grid still resolves to a sensible first block position
      */
     public static Hit cast(StructureVoxelGrid grid, Vector3f origin, Vector3f dir, float maxDistance, int padCells) {
         if (dir.lengthSquared() < 1e-12f) return null;
@@ -73,9 +72,8 @@ public final class VoxelRaycast {
     }
 
     /**
-     * Fallback used when {@link #cast} finds nothing (empty grid, or click
-     * missed everything): intersects the ray with the y=0 ground plane, so
-     * the very first block of a brand-new structure can still be placed by
+     * Fallback when {@link #cast} finds nothing (empty grid, or the click missed everything): intersects
+     * the ray with the y=0 ground plane, so the first block of a new structure can still be placed by
      * clicking in the viewport.
      */
     public static BlockPos castGroundPlane(Vector3f origin, Vector3f dir, int halfExtent) {

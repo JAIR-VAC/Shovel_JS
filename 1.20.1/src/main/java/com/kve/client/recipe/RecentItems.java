@@ -7,9 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ultimos items elegidos en el editor de recetas, para la
- * paleta de "recientes": se ponen en la grilla con un clic sin volver a
- * abrir el selector. Vive mientras dure la sesion del juego.
+ * Last items picked in the recipe editor, for the "recent" palette: one click puts them in the grid
+ * without reopening the picker. Lives for the game session.
  */
 public final class RecentItems {
     private RecentItems() {}
@@ -17,7 +16,7 @@ public final class RecentItems {
     public static final int MAX = 9;
     private static final List<ItemStack> ITEMS = new ArrayList<>();
 
-    /** Lo pone primero (sin repetir el mismo item/tag); cantidad 1. */
+    /** Puts it first (without repeating the same item/tag); amount 1. */
     public static synchronized void add(ItemStack s) {
         if (s == null || s.isEmpty()) return;
         ItemStack one = s.copyWithCount(1);
@@ -34,7 +33,7 @@ public final class RecentItems {
         return List.copyOf(ITEMS);
     }
 
-    /** Mismo item y NBT, o mismo tag si es un ingrediente-tag. */
+    /** Same item and NBT, or the same tag for a tag ingredient. */
     public static boolean same(ItemStack a, ItemStack b) {
         String ta = TagIngredient.tagOf(a), tb = TagIngredient.tagOf(b);
         if (ta != null || tb != null) return ta != null && ta.equals(tb);

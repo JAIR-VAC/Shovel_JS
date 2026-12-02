@@ -111,7 +111,7 @@ class RecipeLoadScanTest {
         }
     }
 
-    /** Entradas item/tag del JSON segun las claves $inputs/$slot de input del template; -1 si no se puede saber. */
+    /** Item/tag entries of the JSON according to the template's input $inputs/$slot keys; -1 if it can't be known. */
     private static int countInputs(JsonObject root, RecipeTypeDescriptor d) {
         int n = 0;
         boolean any = false;

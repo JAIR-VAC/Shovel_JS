@@ -9,10 +9,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Optimizacion, mismo criterio que {@code MobTypeIds}: el tooltip
- * (cada frame mientras se mira un item) y los enforcers de combate (cada
- * golpe) hacian {@code getKey(item).toString()} para buscar la regla del
- * item. Los Item no cambian en runtime: id calculado una vez por item.
+ * Like {@code MobTypeIds}: the tooltip (every frame while looking at an item) and the combat enforcers
+ * (every hit) need the item's id to find its rule. Items don't change at runtime, so the id is computed
+ * once per item.
  */
 public final class ItemIds {
     private ItemIds() {}
@@ -27,7 +26,7 @@ public final class ItemIds {
         return id.isEmpty() ? null : id;
     }
 
-    /** Regla habilitada del editor de items para este stack, o null (corte inmediato si no hay reglas). */
+    /** Enabled item editor rule for this stack, or null (returns immediately when there are no rules). */
     public static KubeJSItemAttrExporter.ItemEntry entryFor(ItemStack stack) {
         if (stack == null || stack.isEmpty() || !KubeJSItemAttrExporter.hasAppliedEntries()) return null;
         String id = idOf(stack.getItem());

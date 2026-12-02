@@ -16,15 +16,14 @@ import java.nio.file.Paths;
 import java.util.List;
 
 /**
- * Transmutacion de la Piedra Filosofal de ProjectE sin el addon kubejs-projecte
- * Igual que {@link ProjectEEmcExporter}: en 1.21.1 no es una
- * receta, ProjectE la lee de {@code data/<ns>/pe_world_transmutations/*.json}.
+ * ProjectE Philosopher's Stone transmutation without the kubejs-projecte addon. Like
+ * {@link ProjectEEmcExporter}: in 1.21.1 it isn't a recipe, ProjectE reads it from
+ * {@code data/<ns>/pe_world_transmutations/*.json}.
  *
- * <p>Formato verificado contra la rama mc1.21.1 de sinkillerj/ProjectE
- * (WorldTransmutationFile/WorldTransmutation y el datagen
- * {@code pe_world_transmutations/defaults.json}):
+ * <p>Format from sinkillerj/ProjectE's mc1.21.1 branch (WorldTransmutationFile/WorldTransmutation and the
+ * datagen {@code pe_world_transmutations/defaults.json}):
  * {@code {"comment", "transmutations": [{"origin": id, "result": id, "alt_result"?: id}]}}
- * - {@code alt_result} es lo que sale con Shift.
+ * - {@code alt_result} is the result with Shift.
  */
 public final class ProjectETransmutationExporter {
     private ProjectETransmutationExporter() {}

@@ -11,11 +11,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class ItemTooltipEnforcer {
 
     /**
-     * Marca NBT del ItemStack que arma la vista previa en vivo
-     * de ItemAttributeScreen. Ese stack ya trae el BORRADOR (lore +
-     * atributos + resumen de combate); si los enforcers le aplicaban encima
-     * la entrada GUARDADA, el tooltip salia con las lineas duplicadas y los
-     * atributos del borrador pisados por los guardados.
+     * NBT mark on the ItemStack built by ItemAttributeScreen's live preview. That stack already carries the
+     * DRAFT (lore + attributes + combat summary); applying the SAVED entry on top would duplicate lines and
+     * overwrite the draft attributes, so the enforcers skip it.
      */
     public static final String PREVIEW_TAG = "shovel_js_preview";
 
@@ -31,7 +29,7 @@ public class ItemTooltipEnforcer {
         KubeJSItemAttrExporter.ItemEntry e = ItemIds.entryFor(stack);
         if (e == null) return;
 
-        // Atributos en modo Reemplazar: sin signo, como stat propio (ver ItemAttrTooltipStyle)
+        // Attributes in Replace mode: unsigned, as the item's own stat (see ItemAttrTooltipStyle)
         if (e.enabled && KubeJSItemAttrExporter.hasAttributeEdits(e)) {
             ItemAttrTooltipStyle.apply(event.getToolTip(), KubeJSItemAttrExporter.effectiveAttributeMods(e), e.addModeAttributes);
         }

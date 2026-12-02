@@ -21,7 +21,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Referencias tipadas, diagnostico de ids rotos e informe por mod. */
+/** Typed references, broken-id diagnosis and per-mod report. */
 class PackHealthTest {
 
     @BeforeEach

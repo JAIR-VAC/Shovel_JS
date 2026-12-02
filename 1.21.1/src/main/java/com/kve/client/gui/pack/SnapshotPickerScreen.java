@@ -16,9 +16,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Elegir una version del pack de una lista (en vez del boton que
- * ciclaba por todas). Devuelve el nombre de la instantanea, o {@code null}
- * para "estado actual", por el callback.
+ * Pick a pack version from a list. Returns the snapshot name, or {@code null} for "current state",
+ * through the callback.
  */
 @OnlyIn(Dist.CLIENT)
 public class SnapshotPickerScreen extends Screen {

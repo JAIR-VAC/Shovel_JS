@@ -28,13 +28,13 @@ public final class PanelLayoutStore {
         return cache;
     }
 
-    /** Returns the saved width for {@code key}, or {@code fallback} if nothing was saved (first launch, or the entry predates this key). */
+    /** Returns the saved width for {@code key}, or {@code fallback} if nothing was saved (first launch, or a file without this key). */
     public static int getOrDefault(String key, int fallback) {
         Integer v = map().get(key);
         return v != null ? v : fallback;
     }
 
-    /** Saves {@code width} for {@code key} and flushes immediately - see class doc for why this is fine to call from a mouse-release handler but not from render(). */
+    /** Saves {@code width} for {@code key} and flushes immediately - see the class doc for why this is fine from a mouse-release handler but not from render(). */
     public static void put(String key, int width) {
         map().put(key, width);
         save();

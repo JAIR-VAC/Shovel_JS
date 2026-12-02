@@ -27,11 +27,10 @@ import org.lwjgl.glfw.GLFW;
 import java.util.List;
 
 /**
- * Edita (o quita) un mineral que el mundo ya genera: vetas por chunk,
- * rareza, rango y distribucion de altura, tamano de veta, descarte con aire,
- * el bloque de cada target y en que biomas. Arranca con los valores reales
- * del registro ({@link OreOverride#fromOriginal}); Guardar encola un cambio
- * del dominio WORLDGEN (requiere reiniciar, como el resto del world gen).
+ * Edits (or removes) an ore the world already generates: veins per chunk, rarity, height range and
+ * distribution, vein size, air discard, the block of each target and which biomes. Starts with
+ * the real registry values ({@link OreOverride#fromOriginal}); Save queues a WORLDGEN change
+ * (needs a restart, like the rest of world gen).
  */
 @OnlyIn(Dist.CLIENT)
 public class ExistingOreEditScreen extends Screen {
@@ -260,11 +259,11 @@ public class ExistingOreEditScreen extends Screen {
     private void drawHeightBar(GuiGraphics g, int x, int y, int w) {
         int lo = draft.dimMinY, hi = draft.dimMinY + draft.dimHeight - 1;
         int h = 8;
-        g.fill(x, y, x + w, y + h, 0xFF1A2230);
+        g.fill(x, y, x + w, y + h, KveGuiStyle.BG_FIELD);
         OreOverride.Original o = draft.original();
         if (o.minY != null && o.maxY != null) {
             int ox0 = x + scale(o.minY, lo, hi, w), ox1 = x + scale(o.maxY, lo, hi, w);
-            g.fill(ox0, y, Math.max(ox0 + 1, ox1), y + h, 0xFF3A4A60);
+            g.fill(ox0, y, Math.max(ox0 + 1, ox1), y + h, KveGuiStyle.BORDER_SUBTLE);
         }
         int x0 = x + scale(draft.minY, lo, hi, w), x1 = x + scale(draft.maxY, lo, hi, w);
         g.fill(x0, y + 2, Math.max(x0 + 1, x1), y + h - 2, KveGuiStyle.ACCENT_GOLD);

@@ -7,23 +7,15 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
+ * Small static piece of shared client state: whether the ghost is armed, which grid it draws, and
+ * where in the world it is anchored. It survives closing and reopening {@link StructureEditorScreen}
+ * (a player arms the ghost, closes the editor to walk to the spot, and presses the anchor keybind
+ * while looking at a block). {@link StructureGhostPreviewRenderer} reads it every frame;
+ * {@link StructureEditorScreen} and {@link com.kve.client.keybind.KeyTickHandler} write it.
  * <p>
- * Small, deliberately static piece of shared client state, not a widget or
- * a screen: it just remembers "is the ghost armed", "which grid should it
- * draw", and "where in the world is it anchored", so it survives closing
- * and reopening {@link StructureEditorScreen} (a player arms the ghost,
- * closes the editor to walk around and look at the spot, presses the
- * anchor keybind while looking at a block, and keeps the editor closed the
- * whole time). {@link StructureGhostPreviewRenderer} reads this every
- * frame; {@link StructureEditorScreen} and {@link com.kve.client.keybind.KeyTickHandler}
- * write to it.
- * <p>
- * {@link #setGrid()} intentionally stores the SAME live {@link StructureVoxelGrid}
- * instance the editor is mutating, not a snapshot - so editing the
- * structure while the ghost is armed (even with the editor screen closed
- * and reopened) is reflected in the world preview immediately, the same
- * way {@link StructureSceneRenderer}'s GUI viewport already tracks the
- * live grid rather than a copy. Nothing here ever mutates the grid itself.
+ * {@link #setGrid()} stores the SAME live {@link StructureVoxelGrid} the editor mutates, not a
+ * snapshot, so edits show in the world preview immediately, like {@link StructureSceneRenderer}'s
+ * viewport. Nothing here mutates the grid.
  */
 @OnlyIn(Dist.CLIENT)
 public final class StructureGhostPreview {
@@ -65,7 +57,7 @@ public final class StructureGhostPreview {
         return anchor != null;
     }
 
-    /** Fully resets - called when a different structure is loaded into the editor, since a stale ghost of the PREVIOUS structure at some world position would be actively misleading rather than just outdated. */
+    /** Fully resets; called when a different structure is loaded, since a stale ghost of the PREVIOUS structure at some world position would be misleading. */
     public static void clear() {
         enabled = false;
         grid = null;

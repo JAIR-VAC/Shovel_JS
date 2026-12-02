@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 public record RecipeListFilter(boolean favoritesOnly, String category, String text,
                                String type, String mod, String out, Boolean enabled) {
 
-    /** Orden de la lista. DEFAULT = orden en que se crearon. */
+    /** List order. DEFAULT = creation order. */
     public enum Sort { DEFAULT, NAME, OUTPUT, TYPE }
 
     public static RecipeListFilter parse(String query) {
@@ -65,7 +65,7 @@ public record RecipeListFilter(boolean favoritesOnly, String category, String te
         return k == null ? "" : k.toString();
     }
 
-    /** Recetas que pasan el filtro, favoritas primero; cada grupo ordenado por {@code sort} (estable). */
+    /** Recipes that pass the filter, favorites first; each group sorted by {@code sort} (stable). */
     public List<RecipeData> apply(Iterable<RecipeData> recipes, Predicate<String> isFavorite, Sort sort) {
         List<RecipeData> favs = new ArrayList<>();
         List<RecipeData> rest = new ArrayList<>();

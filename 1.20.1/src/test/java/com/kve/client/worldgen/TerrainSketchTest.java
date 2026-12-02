@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Boceto de terreno del editor de world gen: forma segun el tipo de bioma y el preset, sin registros. */
+/** World gen editor terrain sketch: shape by biome type and preset, no registries. */
 class TerrainSketchTest {
 
     private static double waterShare(TerrainSketch s) {

@@ -20,7 +20,7 @@ class CraftEditorStateBlockRoundTripTest {
     }
 
     private static JsonArray invokeSaveBlocks() throws Exception {
-        // el estado guarda solo lo aplicado; lo cargado con loadEntry cuenta como aplicado
+        // the state only stores what was applied; what loadEntry loads counts as applied
         KubeJSBlockAttrExporter.markApplied();
         Method m = CraftEditorState.class.getDeclaredMethod("saveBlocks");
         m.setAccessible(true);

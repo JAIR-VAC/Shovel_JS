@@ -18,11 +18,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Lista de plantillas de mob guardadas (MobTemplateStore) - elegir una la
- * aplica al draft actual de MobEditorScreen via el callback (mismo patron
- * que MobPickerScreen: click en la fila -> callback.accept(...) -> vuelve
- * al parent). Cada fila tiene ademas un boton "X" propio para borrar la
- * plantilla sin necesidad de aplicarla primero.
+ * List of saved mob templates (MobTemplateStore): picking one applies it to MobEditorScreen's current
+ * draft through the callback (like MobPickerScreen: row click -> callback.accept(...) -> back to the
+ * parent). Each row also has its own "X" to delete the template without applying it.
  */
 @OnlyIn(Dist.CLIENT)
 public class MobTemplateListScreen extends Screen {
@@ -94,12 +92,12 @@ public class MobTemplateListScreen extends Screen {
             boolean hov = mx >= rx && mx < rx + rowW && my >= ry && my < ry + ROW_H - 2;
             g.fill(rx, ry, rx + rowW, ry + ROW_H - 2, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
             KveGuiStyle.drawTextSafe(g, items.get(idx).name, rx + 4, ry + 4, rowW - 8,
-                    hov ? 0xFFFFFFFF : KveGuiStyle.TEXT_PRIMARY);
+                    hov ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.TEXT_PRIMARY);
 
             int dx = rx + rowW + 2;
             boolean hovDel = mx >= dx && mx < dx + DEL_W && my >= ry && my < ry + ROW_H - 2;
-            g.fill(dx, ry, dx + DEL_W, ry + ROW_H - 2, hovDel ? 0xFF884444 : KveGuiStyle.BG_FIELD);
-            KveGuiStyle.drawCenteredTextSafe(g, "x", dx + DEL_W / 2, ry + 4, hovDel ? 0xFFFFFFFF : 0xFFAA6666);
+            g.fill(dx, ry, dx + DEL_W, ry + ROW_H - 2, hovDel ? KveGuiStyle.dangerBgHover() : KveGuiStyle.BG_FIELD);
+            KveGuiStyle.drawCenteredTextSafe(g, "x", dx + DEL_W / 2, ry + 4, hovDel ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.errorSoft());
         }
 
         scrollBar.render(g, mx, my);

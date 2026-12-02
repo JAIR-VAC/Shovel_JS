@@ -35,7 +35,7 @@ import java.util.Map;
 @OnlyIn(Dist.CLIENT)
 public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTab {
 
-    /** Columna izquierda (lo basico) de 264 px y a la derecha la columna de tipo y extras. */
+    /** Left column (the basics), 264 px wide; the type and extras column is on the right. */
     private static final int GUI_W = 440;
     private static final int GUI_H = 300;
     private static final int FIELD_W = 264;
@@ -57,7 +57,7 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
     private final Map<String, AttrMod> draftAttributes = new LinkedHashMap<>();
     private int customAttrScroll = 0;
     private boolean draftExported;
-    /** Tipo, material, comida, tags... (los campos de la columna derecha). */
+    /** Type, material, food, tags... (the fields of the right column). */
     private final CustomItemDraft extra = new CustomItemDraft();
 
     private ResourceLocation previewTex;
@@ -177,11 +177,12 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         addRenderableWidget(dmgBox);
 
         int rowY2 = layout.row();
-        addRenderableWidget(new KvePlateButton(L + 8, rowY2, halfW, 14,
-                Component.literal(Lang.get("gui.kve.item.fire_resistant") + " "
-                        + Lang.get(draftFireResistant ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no")),
-                b -> { draftFireResistant = !draftFireResistant; refresh(); }));
-        String rarLabel = draftRarityIdx > 0 ? CustomItemDraft.RARITIES[draftRarityIdx] : Lang.get("gui.kve.item.no_change");
+        addRenderableWidget(new com.kve.client.gui.KveToggle(L + 8, rowY2, halfW,
+                Component.literal(com.kve.client.gui.KveToggle.labelOf(Lang.get("gui.kve.item.fire_resistant"))), draftFireResistant,
+                v -> { draftFireResistant = v; refresh(); }));
+        String rarLabel = draftRarityIdx > 0
+                ? Lang.get("gui.kve.item.rarity." + CustomItemDraft.RARITIES[draftRarityIdx].toLowerCase(java.util.Locale.ROOT))
+                : Lang.get("gui.kve.item.no_change");
         addRenderableWidget(new KvePlateButton(L + 8 + halfW + 4, rowY2, halfW, 14,
                 Component.literal(Lang.get("gui.kve.item.rarity") + " " + rarLabel),
                 b -> { draftRarityIdx = (draftRarityIdx + 1) % CustomItemDraft.RARITIES.length; refresh(); }));
@@ -322,7 +323,7 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         }
     }
 
-    /** Copia los campos de la columna de extras (tipo, comida, tags...) de un borrador a otro. */
+    /** Copies the extras column fields (type, food, tags...) from one draft to another. */
     private static void copyExtras(CustomItemDraft from, CustomItemDraft to) {
         to.itemType = from.itemType;
         to.toolTier = from.toolTier;
@@ -344,7 +345,7 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         to.foodEffectLevel = from.foodEffectLevel;
     }
 
-    /** Etiqueta chica sobre un campo de la columna de extras. */
+    /** Small label above a field of the extras column. */
     private record ExtraLabel(String text, int x, int y, int w) {}
     private final List<ExtraLabel> extraLabels = new ArrayList<>();
     private int extrasX, extrasW;
@@ -354,13 +355,11 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         return y + 10;
     }
 
-    private KvePlateButton extrasToggle(int x, int y, int w, String key, boolean on, Runnable flip) {
-        return new KvePlateButton(x, y, w, 14,
-                Component.literal(Lang.get(key) + " " + Lang.get(on ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no")),
-                b -> { flip.run(); refresh(); });
+    private com.kve.client.gui.KveToggle extrasToggle(int x, int y, int w, String key, boolean on, Runnable flip) {
+        return new com.kve.client.gui.KveToggle(x, y, w, Component.literal(com.kve.client.gui.KveToggle.labelOf(Lang.get(key))), on, v -> { flip.run(); refresh(); });
     }
 
-    /** Menu desplegable "Nombre: valor ▾" con una opcion por valor; "" se muestra como la clave {@code prefix + "any"}. */
+    /** Dropdown "Name: value ▾" with one option per value; "" shows as the key {@code prefix + "any"}. */
     private com.kve.client.gui.KveMenuButton extrasMenu(int x, int y, int w, String labelKey, String[] values, String current,
                                                        String prefix, java.util.function.Consumer<String> set) {
         List<com.kve.client.gui.KveMenuButton.Item> items = new ArrayList<>();
@@ -525,7 +524,7 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
                 if (existing != null && !p.equals(currentPath)) bad = true;
             }
         }
-        box.setTextColor(bad ? 0xFFFF5555 : 0xFFE0E0E0);
+        box.setTextColor(bad ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.TEXT_PRIMARY);
     }
 
     private static int parseIntOr(String s, int fallback) {
@@ -621,7 +620,7 @@ public class CustomItemCreatorEditorScreen extends Screen implements KveStudioTa
         return super.mouseClicked(mx, my, btn);
     }
 
-    /** KveStudioTab exige mouseDragged() explicito (no basta con el default heredado de Screen) - ver KveStudioTab#mouseDragged() y el mismo patron ya usado en LootTableEditorScreen. */
+    /** KveStudioTab requires an explicit mouseDragged() (the default inherited from Screen is not enough) - see KveStudioTab#mouseDragged(). */
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         return super.mouseDragged(mx, my, button, dx, dy);

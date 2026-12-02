@@ -95,17 +95,11 @@ public class LootTableExporter {
         public String nbt = "";
 
         /**
-         * Only meaningful for {@link FunctionType#SMELT}. Vanilla's
-         * "minecraft:furnace_smelt" is almost always gated by its OWN
-         * function-level "conditions" array (typically an entity_properties
-         * "is_on_fire" predicate - see cow/pig/chicken's real loot tables),
-         * NOT a pool-level condition. Defaults to {@code true} because that
-         * matches both the overwhelmingly common real-world use (only
-         * auto-smelt when the mob died on fire) and, critically, what a
-         * freshly-added SMELT function via "+ Modification" should do -
-         * see {@link #functionJson()} / {@link #parseFunctionIntoEntry()} for
-         * why leaving this unconditional silently turned every raw-beef
-         * drop into cooked beef after any save, fire or not.
+         * Only meaningful for {@link FunctionType#SMELT}. Vanilla's "minecraft:furnace_smelt" is almost always
+         * gated by its OWN function-level "conditions" (typically an entity_properties "is_on_fire" predicate,
+         * as in the cow/pig/chicken loot tables), not a pool-level condition. Defaults to {@code true} so a
+         * newly added SMELT function only smelts when the mob died on fire; unconditional smelting would turn
+         * every drop into its cooked version. See {@link #functionJson()} / {@link #parseFunctionIntoEntry()}.
          */
         public boolean smeltOnlyIfOnFire = true;
 
@@ -169,13 +163,7 @@ public class LootTableExporter {
         }
     }
 
-    /**
-     * Pool entries omitted from the last {@link #writeFiles()} because
-     * their item id failed {@link SemanticValidator#validateItemId()}. One
-     * bad entry is dropped from its pool rather than
-     * ever writing a loot_table JSON referencing a nonexistent/malformed
-     * item alongside the good entries in the same pool.
-     */
+    /** Pool entries omitted from the last {@link #writeFiles()} because their item id failed {@link SemanticValidator#validateItemId()}. The bad entry is dropped from its pool so no loot_table JSON references a missing or malformed item. */
     private static final List<String> LAST_WRITE_WARNINGS = new ArrayList<>();
 
     public static List<String> getLastWriteWarnings() { return Collections.unmodifiableList(LAST_WRITE_WARNINGS); }
@@ -183,8 +171,8 @@ public class LootTableExporter {
     private static final Map<String, LootTableEntry> ENTRIES = new LinkedHashMap<>();
 
     /**
-     * Lo ultimo aplicado (o cargado al arrancar): lo que se guarda en el estado y lo que leen
-     * los enforcers. Los borradores pendientes viven solo en ENTRIES hasta Aplicar.
+     * The last applied state (or loaded at startup): what is saved and what the enforcers read. Pending
+     * drafts live only in ENTRIES until Apply.
      */
     private static volatile Map<String, LootTableEntry> APPLIED = Map.of();
 
@@ -192,7 +180,7 @@ public class LootTableExporter {
     public static LootTableEntry getAppliedEntry(String id) { return APPLIED.get(id); }
     public static boolean hasAppliedEntries() { return !APPLIED.isEmpty(); }
 
-    /** Toma la foto de ENTRIES como aplicada; se llama al escribir el script y al cargar el estado. */
+    /** Takes the ENTRIES snapshot as applied; called when the script is written and when the state loads. */
     public static void markApplied() {
         Map<String, LootTableEntry> m = new LinkedHashMap<>();
         for (Map.Entry<String, LootTableEntry> e : ENTRIES.entrySet()) m.put(e.getKey(), e.getValue().copy());
@@ -206,7 +194,7 @@ public class LootTableExporter {
                 }
             };
 
-    /** Stages a loot table into ENTRIES (in-memory only, no script/state write). */
+    /** Stages a loot table into ENTRIES (in memory only, no script/state write). */
     public static void stageLootTable(LootTableEntry e) {
         LootTableEntry previous = ENTRIES.get(e.key());
         if (previous != null) pushHistory(e.key(), previous);
@@ -219,13 +207,13 @@ public class LootTableExporter {
         else ENTRIES.remove(key);
     }
 
-    /** Stages a loot table deletion (in-memory only). */
+    /** Stages a loot table deletion (in memory only). */
     public static void stageDeleteLootTable(String key) {
         ENTRIES.remove(key);
         HISTORY.remove(key);
     }
 
-    /** Stages an undo (in-memory only, no script/state write) - see stageLootTable(). Returns the restored entry, or null if there's nothing to undo. */
+    /** Stages an undo (in memory only, no script/state write) - see stageLootTable(). Returns the restored entry, or null if there's nothing to undo. */
     public static LootTableEntry stageUndo(String key) {
         Deque<LootTableEntry> h = HISTORY.get(key);
         if (h == null || h.isEmpty()) return null;
@@ -234,7 +222,7 @@ public class LootTableExporter {
         return restored;
     }
 
-    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores whatever ENTRIES had before the undo (null if it was new). */
+    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores what ENTRIES had before the undo (null if it was new). */
     public static void discardStagedUndo(String key, LootTableEntry restored, LootTableEntry beforeUndoOrNull) {
         Deque<LootTableEntry> h = HISTORY.computeIfAbsent(key, k -> new ArrayDeque<>());
         h.addFirst(restored);
@@ -242,7 +230,7 @@ public class LootTableExporter {
         else ENTRIES.remove(key);
     }
 
-    /** Writes the currently staged ENTRIES to disk (loot table json + KVE state). Only called from a PendingChange's onApply. */
+    /** Writes the staged ENTRIES to disk (loot table json + KVE state). Only called from a PendingChange's onApply. */
     public static void commitLootTables() {
         writeFiles();
         CraftEditorState.save();
@@ -318,23 +306,11 @@ public class LootTableExporter {
     }
 
     /**
-     * Punto 2.5, "Table...". Lists
-     * every loot table id this client can currently see - same source and
-     * same singleplayer/LAN-only limitation as {@link #tryLoadCurrentLootTable()}
-     * (loot table JSON is server-only data, unreachable from a remote
-     * multiplayer client), mirroring the exact pattern already used for
-     * structures in {@code StructureNbtIO#listAvailableIds()}. Unlike that
-     * method there's no "kubejs overrides on disk" source to merge in first -
-     * this editor doesn't keep a separate on-disk override folder for loot
-     * tables the way structures does, so the resource manager is the only
-     * source. Returned ids are already in the exact shape
-     * {@link #tryLoadCurrentLootTable()} expects for {@code targetId} when
-     * called with {@code TargetKind.CUSTOM_TABLE}/{@code TriggerEvent.DIRECT}
-     * (subfolder included, e.g. {@code "minecraft:entities/zombie"} or
-     * {@code "minecraft:chests/simple_dungeon"} - see
-     * {@link #resolveVanillaLootPath()}'s CUSTOM_TABLE case, which appends the
-     * id's path directly under {@code loot_tables/} with no subfolder
-     * guessing).
+     * Lists every loot table id this client can see, for "Table...". Same source and singleplayer/LAN-only
+     * limitation as {@link #tryLoadCurrentLootTable()} (loot tables are server-only data, unreachable from
+     * a remote multiplayer client), like {@code StructureNbtIO#listAvailableIds()} for structures but with
+     * no on-disk override folder to merge. Ids include the subfolder (e.g. {@code "minecraft:entities/zombie"}),
+     * the shape {@link #tryLoadCurrentLootTable()} expects with {@code TargetKind.CUSTOM_TABLE}/{@code TriggerEvent.DIRECT}.
      */
     public static List<String> listAllLootTableIds() {
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -419,7 +395,7 @@ public class LootTableExporter {
                 JsonObject child = childEl.isJsonObject() ? childEl.getAsJsonObject() : null;
                 com.google.gson.JsonArray childConds = child != null && child.has("conditions") && child.get("conditions").isJsonArray()
                         ? child.getAsJsonArray("conditions") : null;
-                // Un hijo sin condiciones siempre gana: los siguientes nunca salen.
+                // A child without conditions always wins: the ones after it never drop.
                 if (childConds == null || childConds.isEmpty()) break;
                 notEarlier.add(invert(childConds));
             }
@@ -648,16 +624,10 @@ public class LootTableExporter {
     }
 
     /**
-     * Simulates {@code rolls} independent loot-table rolls entirely in
-     * Java (no JS is generated or executed), read-only over {@code entry}
-     * - it never mutates the entry and works fine on an unsaved draft.
-     * Reuses exactly the same weighted-pick logic
-     * {@link com.kve.common.lootrules.InteractLootEnforcer} rolls live
-     * against real interactions (sequential weight subtraction against a
-     * random draw, via {@link #pickWeighted()}) and the same condition fields
-     * (chance / lootingMultiplier) written by conditionJson() for the
-     * real datapack-backed export, so the odds shown here match what
-     * actually happens in-game once the table is saved.
+     * Simulates {@code rolls} independent loot-table rolls in Java (no JS involved), read-only over
+     * {@code entry}, so it works on an unsaved draft. Uses the same weighted pick as
+     * {@link com.kve.common.lootrules.InteractLootEnforcer} ({@link #pickWeighted()}) and the same condition
+     * fields (chance / lootingMultiplier) written by conditionJson(), so the odds shown match the game.
      */
     public static SimResult simulate(LootTableEntry entry, int rolls, int lootingLevel) {
         SimResult result = new SimResult();
@@ -765,13 +735,9 @@ public class LootTableExporter {
     private static Path scriptDir() { return KveScriptPaths.SERVER_ROOT; }
 
     /**
-     * Read-only preview of exactly what saving this loot table entry would
-     * emit, without touching disk or the ENTRIES map. This exporter has two
-     * completely different output shapes depending on the trigger - a
-     * vanilla loot_table datapack JSON for DEATH/BREAK/DIRECT, or a JS
-     * handler snippet for INTERACT (see the class-level note on why) - so
-     * the preview picks whichever one this entry would actually produce.
-     * Same pattern as {@code KubeJSExporter#previewRecipeJS}.
+     * Read-only preview of exactly what saving this entry would emit, without touching disk or ENTRIES:
+     * a vanilla loot_table datapack JSON for DEATH/BREAK/DIRECT, or a JS handler snippet for INTERACT.
+     * Same role as {@code KubeJSExporter#previewRecipeJS}.
      */
     public static String previewLoot(LootTableEntry e) {
         if (e == null) return "// (sin datos de loot table)";
@@ -811,13 +777,10 @@ public class LootTableExporter {
     }
 
     /**
-     * Real Java entry point for {@link com.kve.common.lootrules.InteractLootEnforcer}:
-     * resolves whatever INTERACT entry (if any) is currently staged for
-     * {@code kind}+{@code targetId}. {@link LootTableEntry#key()} is
-     * {@code kind|event|targetId}, so there can only ever be one INTERACT
-     * entry per (kind, targetId) pair - a direct map lookup, no scan
-     * needed. Returns {@code null} for a disabled entry too, same as an
-     * absent one, so callers never need a separate {@code enabled} check.
+     * Entry point for {@link com.kve.common.lootrules.InteractLootEnforcer}: the INTERACT entry staged for
+     * {@code kind}+{@code targetId}, if any. {@link LootTableEntry#key()} is {@code kind|event|targetId}, so
+     * there is at most one per pair. Returns {@code null} for a disabled entry too, so callers don't need
+     * a separate {@code enabled} check.
      */
     public static LootTableEntry interactEntryFor(TargetKind kind, String targetId) {
         if (kind == null || targetId == null || targetId.isBlank()) return null;
@@ -826,22 +789,13 @@ public class LootTableExporter {
     }
 
     /**
-     * Rolls one live interaction against {@code entry}'s pools and hands
-     * every weighted-picked entry to {@code picker}, one call per drop.
-     * Deliberately reuses {@link #poolConditionPasses()} and
-     * {@link #pickWeighted()} - the exact same logic {@link #simulate}
-     * already uses for the Loot Simulator screen - so what actually drops
-     * in-game on a right-click always matches what the simulator predicted
-     * for this entry. {@code lootingLevel} is real (read off the player's
-     * held item by the caller), unlike the old JS dispatch table which
-     * never applied looting to interact drops at all.
+     * Rolls one live interaction against {@code entry}'s pools and hands every weighted pick to
+     * {@code picker}, one call per drop. Uses the same {@link #poolConditionPasses()} and
+     * {@link #pickWeighted()} as {@link #simulate}, so in-game drops match the Loot Simulator.
+     * {@code lootingLevel} comes from the player's held item (read by the caller).
      * <p>
-     * Kept free of any {@code ItemStack}/{@code Player} concerns on
-     * purpose - resolving an item id and actually giving/dropping the
-     * stack is {@link com.kve.common.lootrules.InteractLootEnforcer}'s job,
-     * same separation {@code AttackEffectRequirements}/{@code
-     * AttackEffectEnforcer} use between "what should happen" and "make it
-     * happen for real".
+     * Free of {@code ItemStack}/{@code Player} on purpose: resolving the item and giving/dropping the stack
+     * is {@link com.kve.common.lootrules.InteractLootEnforcer}'s job.
      */
     public static void rollInteractLoot(LootTableEntry entry, int lootingLevel, java.util.function.Consumer<LootEntryData> picker) {
         if (entry == null || picker == null) return;

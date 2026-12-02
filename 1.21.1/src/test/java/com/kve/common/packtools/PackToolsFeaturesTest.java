@@ -18,7 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Probador del pack, diff de instantaneas, biblioteca, balance y guia. */
+/** Pack tester, snapshot diff, library, balance and guide. */
 class PackToolsFeaturesTest {
 
     @TempDir

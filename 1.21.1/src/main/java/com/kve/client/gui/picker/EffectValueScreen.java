@@ -129,9 +129,9 @@ public class EffectValueScreen extends Screen {
 
     private void validate() {
         if (durationBox == null || amplifierBox == null || chanceBox == null) return;
-        durationBox.setTextColor(durationOk() ? 0xFFE0E0E0 : 0xFFFF6B6B);
-        amplifierBox.setTextColor(levelOk() ? 0xFFE0E0E0 : 0xFFFF6B6B);
-        chanceBox.setTextColor(chanceOk() ? 0xFFE0E0E0 : 0xFFFF6B6B);
+        durationBox.setTextColor(durationOk() ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_ERROR);
+        amplifierBox.setTextColor(levelOk() ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_ERROR);
+        chanceBox.setTextColor(chanceOk() ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_ERROR);
         if (confirmBtn != null) confirmBtn.active = durationOk() && levelOk() && chanceOk();
     }
 
@@ -161,7 +161,7 @@ public class EffectValueScreen extends Screen {
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.effect.chance"), L + 10 + (fieldW + 5) * 2, labelY, fieldW, KveGuiStyle.th(0xFF7BC8E0));
 
         int hintY = T + 46 + 17;
-        int hint = KveGuiStyle.th(0xFF8899AA), bad = 0xFFFF6B6B;
+        int hint = KveGuiStyle.th(0xFF8899AA), bad = KveGuiStyle.TEXT_ERROR;
         KveGuiStyle.drawTextSafe(g, durationOk() ? "= " + KveEffectInfo.duration(parseInt(durationBox)) : Lang.get("gui.kve.effect.invalid"),
                 L + 10, hintY, fieldW, durationOk() ? hint : bad);
         KveGuiStyle.drawTextSafe(g, levelOk() ? "= " + KveEffectInfo.level(parseInt(amplifierBox) - 1) : Lang.get("gui.kve.effect.invalid_level"),

@@ -39,21 +39,11 @@ public class RecipeData {
         public int ringSlot = -1;
 
         /**
-         * Drop chance for OUTPUT slots only, 0.0-1.0 (clamped the same way
-         * as {@link RecipeData#secondaryOutputChance} - see
-         * {@code KubeJSExporter#clampChance}). 1.0 (the default) means
-         * "always drops, no bonus-output semantics" and is intentionally
-         * never emitted in exported JS/JSON (see
-         * {@code KubeJSExporter#machineSlotFragment}) so every existing
-         * recipe/export/golden-test that predates this field round-trips
-         * byte-for-byte unchanged - only a slot a player has actually
-         * dialed below 100% starts emitting a {@code chance} key. Ignored
-         * on input slots (nothing reads it there); kept on the shared
-         * class rather than a separate output-only type because
-         * {@link MachineSlot} is already used interchangeably for both
-         * roles throughout {@code MachineRecipeEditScreen} and the
-         * exporters, and splitting it would be a much larger, riskier
-         * change than this field addition.
+         * Drop chance for OUTPUT slots only, 0.0-1.0 (clamped like {@link RecipeData#secondaryOutputChance}, see
+         * {@code KubeJSExporter#clampChance}). 1.0 (the default) means "always drops" and is never emitted (see
+         * {@code KubeJSExporter#machineSlotFragment}), so only a slot set below 100% gets a {@code chance} key.
+         * Ignored on input slots; it lives on the shared class because {@link MachineSlot} is used for both
+         * roles in {@code MachineRecipeEditScreen} and the exporters.
          */
         public double chance = 1.0;
 
@@ -71,15 +61,11 @@ public class RecipeData {
 
     public String recipeId = "";
 
-    /**
-     * Tags rotos (sin items cargados) que ExistingRecipeLoader
-     * reemplazo por un item real al abrir la receta ("#forge:gems/diamond ->
-     * minecraft:diamond"). Solo para avisarle al jugador; no se guarda.
-     */
+    /** Broken tags (no items loaded) that ExistingRecipeLoader replaced with a real item when opening the recipe ("#forge:gems/diamond -> minecraft:diamond"). Only to warn the player; not saved. */
     public transient java.util.List<String> repairedTags = new java.util.ArrayList<>();
     public boolean enabled = true;
     public String  category = "";
-    /** Notas libres del equipo: se exportan como comentarios "// nota:" encima de la receta. */
+    /** Free-form team notes: exported as "// note:" comments above the recipe. */
     public String  notes = "";
     public RecipeType type = RecipeType.VANILLA_SHAPED;
     public ECTableTier ecTier = ECTableTier.BASIC;
@@ -104,13 +90,10 @@ public class RecipeData {
     public String customExtraJson = "";
 
     /**
-     * Optional bonus output with a drop chance, emitted as
-     * {@code secondaryOutput}/{@code secondaryChance} in the generated raw
-     * JSON recipe (matching the naming already used by the Thermal/
-     * Immersive Engineering {@code RecipeTypeDescriptor}s). Only meaningful
-     * for {@link RecipeType#CUSTOM_JSON} - real vanilla/EC crafting recipes
-     * genuinely cannot hand back a second, different item, so this is never
-     * read for any other type.
+     * Optional bonus output with a drop chance, emitted as {@code secondaryOutput}/{@code secondaryChance}
+     * in the generated raw JSON (the naming the Thermal/Immersive Engineering {@code RecipeTypeDescriptor}s
+     * use). Only meaningful for {@link RecipeType#CUSTOM_JSON}: vanilla/EC crafting recipes can't give back
+     * a second item.
      */
     public ItemStack secondaryOutput = ItemStack.EMPTY;
     public double    secondaryOutputChance = 0.5;

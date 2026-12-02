@@ -27,23 +27,19 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Port a 1.20.1 del editor de atributos de Curios de 1.21.1
- * (ver el CurioAttributeEnforcer de esa version). Atributos de items puestos
- * en un slot de Curios (anillos, collares, amuletos...), aplicados en runtime
- * leyendo {@link KubeJSItemAttrExporter#getEntry()}.
+ * Attributes of items worn in a Curios slot (rings, necklaces, amulets...), applied at runtime from
+ * {@link KubeJSItemAttrExporter#getEntry()}.
  * <p>
- * Curios no es dependencia de compilacion: el gancho se registra por
- * reflexion y solo si el mod esta cargado. Firmas verificadas contra
- * curios-forge 5.14.1+1.20.1: {@code CurioAttributeModifierEvent} en el bus
- * de Forge ({@code getSlotContext().identifier()},
- * {@code removeAttribute(Attribute)}, {@code addModifier(Attribute, AttributeModifier)}).
- * Accessories no se soporta en 1.20.1.
+ * Curios is not a compile dependency: the hook is registered through reflection, only if the mod is
+ * loaded. Signatures checked against curios-forge 5.14.1+1.20.1: {@code CurioAttributeModifierEvent} on
+ * the Forge bus ({@code getSlotContext().identifier()}, {@code removeAttribute(Attribute)},
+ * {@code addModifier(Attribute, AttributeModifier)}). Accessories is not supported on 1.20.1.
  */
 public final class CurioAttributeEnforcer {
 
     private CurioAttributeEnforcer() {}
 
-    /** True si Curios esta cargado - la UI solo ofrece el editor en ese caso. */
+    /** True if Curios is loaded; the UI only offers the editor in that case. */
     public static boolean available() {
         try {
             ModList ml = ModList.get();
@@ -54,10 +50,9 @@ public final class CurioAttributeEnforcer {
     }
 
     /**
-     * True si {@code item} se puede poner en algun slot de Curios (anillo,
-     * collar...). La usa el editor de items para mostrar "Atributos de
-     * Curios" a la vista en vez de dentro de "Mas opciones". Por reflexion,
-     * como el resto de esta clase; false si Curios no esta o algo falla.
+     * True if {@code item} fits some Curios slot (ring, necklace...). The item editor uses it to show
+     * "Curios attributes" in view instead of inside "More options". Through reflection like the rest of
+     * this class; false if Curios is missing or something fails.
      */
     @SuppressWarnings("unchecked")
     public static boolean isCurio(Item item) {
@@ -72,14 +67,14 @@ public final class CurioAttributeEnforcer {
         }
     }
 
-    /** Registra el gancho de Curios si esta presente. Llamar una vez al iniciar el mod. */
+    /** Registers the Curios hook if present. Call once at mod startup. */
     public static void register() {
         if (!available()) return;
         try { registerCurios(); }
         catch (Throwable t) { CraftEditorMod.LOGGER.warn("[Shovel JS] Curios attribute hook not registered: {}", t.toString()); }
     }
 
-    /** Modifiers de la entry que aplican a {@code slotId} (slot vacio en la entry = cualquier slot). */
+    /** Modifiers of the entry that apply to {@code slotId} (an empty slot in the entry = any slot). */
     public static List<SlotAttrMod> modsForSlot(KubeJSItemAttrExporter.ItemEntry e, String slotId) {
         List<SlotAttrMod> out = new ArrayList<>();
         for (SlotAttrMod m : e.curioAttributes) {
@@ -90,9 +85,9 @@ public final class CurioAttributeEnforcer {
     }
 
     /**
-     * Atributos cuyos modifiers originales hay que borrar en {@code slotId}
-     * antes de agregar los de la entry: los que la entry reemplaza y los que
-     * el jugador borro (ver {@link KubeJSItemAttrExporter.ItemEntry#curioRemoved}).
+     * Attributes whose original modifiers must be removed in {@code slotId} before adding the entry's: the
+     * ones the entry replaces and the ones the player deleted (see
+     * {@link KubeJSItemAttrExporter.ItemEntry#curioRemoved}).
      */
     public static Set<String> attrsToClear(KubeJSItemAttrExporter.ItemEntry e, String slotId) {
         Set<String> out = new LinkedHashSet<>();

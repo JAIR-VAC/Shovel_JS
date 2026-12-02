@@ -7,7 +7,7 @@ import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Motor de retinte en HSL y paleta propia del tema BRONZE. */
+/** HSL retint engine and the BRONZE theme's own palette. */
 class KveGuiStyleColorTest {
 
     @AfterEach

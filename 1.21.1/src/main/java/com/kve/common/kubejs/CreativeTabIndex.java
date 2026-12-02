@@ -25,12 +25,12 @@ public class CreativeTabIndex {
         }
     }
 
-    /** @return el id de la tab real que contiene {@code item}, o {@code null} si todavía no se observó en ninguna. */
+    /** @return the id of the real tab containing {@code item}, or {@code null} if it hasn't been seen in any yet. */
     public static ResourceLocation tabIdFor(Item item) {
         return item == null ? null : ITEM_TO_TAB.get(item);
     }
 
-    /** Overload por id de item (string), lo que {@code KubeJSItemAttrExporter} maneja - resuelve contra {@link BuiltInRegistries#ITEM}. */
+    /** Overload by item id (string), what {@code KubeJSItemAttrExporter} handles; resolves against {@link BuiltInRegistries#ITEM}. */
     public static ResourceLocation tabIdFor(String itemId) {
         ResourceLocation rl = ResourceLocation.tryParse(itemId);
         if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) return null;

@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Busqueda/reemplazo, formateador, borradores y snippets del editor de codigo. */
+/** Code editor search/replace, formatter, drafts and snippets. */
 class CodeToolsTest {
 
     private static List<String> lines(String... s) { return new ArrayList<>(List.of(s)); }

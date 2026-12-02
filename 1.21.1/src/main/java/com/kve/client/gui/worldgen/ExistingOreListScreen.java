@@ -24,10 +24,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * "Minerales existentes" del editor de World Gen: todos los ores que el
- * mundo genera hoy (vanilla y de mods, ver {@link ExistingOreScanner}) con
- * su cantidad, altura y tamano actuales, y si KVE ya los modifico o quito.
- * Click en una fila abre {@link ExistingOreEditScreen}.
+ * "Existing ores" in the World Gen editor: every ore the world generates today (vanilla and
+ * modded, see {@link ExistingOreScanner}) with its current amount, height and size, and whether
+ * KVE already modified or removed it. Clicking a row opens {@link ExistingOreEditScreen}.
  */
 @OnlyIn(Dist.CLIENT)
 public class ExistingOreListScreen extends Screen {
@@ -38,7 +37,7 @@ public class ExistingOreListScreen extends Screen {
     private static final int GUI_H = 40 + ROWS * ROW_H + 26;
 
     private final Screen parent;
-    /** null = sin servidor integrado (no se pueden leer los registros de worldgen). */
+    /** null = no integrated server (worldgen registries can't be read). */
     private List<ExistingOre> all;
     private final List<ExistingOre> shown = new ArrayList<>();
     private String query = "";

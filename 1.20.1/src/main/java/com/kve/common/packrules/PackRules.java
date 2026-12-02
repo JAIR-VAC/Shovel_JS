@@ -20,24 +20,22 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * "Reglas del pack": ajustes chicos que un modpacker suele necesitar y que
- * no son de ningun editor en particular:
+ * "Pack rules": small settings a modpacker often needs that don't belong to any editor:
  * <ul>
- *   <li>{@link Rename} - nombre visible de un item/bloque (archivo de idioma en kubejs/assets);</li>
- *   <li>{@link InfoPage} - pagina "Informacion" de un item en JEI/REI;</li>
- *   <li>{@link Compostable} - que se pueda (o no) compostar y con que chance;</li>
- *   <li>{@link SpawnBlock} - que un mob no aparezca de forma natural (opcionalmente solo en ciertas dimensiones);</li>
- *   <li>{@link GameRuleDefault} - gamerules con las que arranca cada mundo nuevo del pack.</li>
+ *   <li>{@link Rename} - display name of an item/block (lang file in kubejs/assets);</li>
+ *   <li>{@link InfoPage} - an item's "Information" page in JEI/REI;</li>
+ *   <li>{@link Compostable} - whether it can be composted and with what chance;</li>
+ *   <li>{@link SpawnBlock} - stop a mob from spawning naturally (optionally only in some dimensions);</li>
+ *   <li>{@link GameRuleDefault} - gamerules every new world of the pack starts with.</li>
  * </ul>
- * Estado del editor en {@code kubejs/config/kve_pack_rules.json}; la salida
- * la escribe {@link PackRulesExporter}.
+ * Editor state in {@code kubejs/config/kve_pack_rules.json}; output written by {@link PackRulesExporter}.
  */
 public final class PackRules {
 
     public static final class Rename {
         public String targetId = "";
         public boolean block = false;
-        /** Clave real de idioma ({@code Item#getDescriptionId()}), la resuelve el editor al elegir el item. */
+        /** Real lang key ({@code Item#getDescriptionId()}), resolved by the editor when the item is picked. */
         public String langKey = "";
         public String locale = "en_us";
         public String name = "";
@@ -45,22 +43,22 @@ public final class PackRules {
 
     public static final class InfoPage {
         public String itemId = "";
-        /** Titulo que muestra REI (JEI no tiene titulo propio). */
+        /** Title REI shows (JEI has no title of its own). */
         public String title = "";
         public List<String> lines = new ArrayList<>();
     }
 
     public static final class Compostable {
         public String itemId = "";
-        /** 0..1; 0 = sacarlo de la lista de compostables. */
+        /** 0..1; 0 = remove it from the compostables list. */
         public float chance = 0.65f;
     }
 
     public static final class SpawnBlock {
         public String entityId = "";
-        /** Vacio = todas las dimensiones. */
+        /** Empty = every dimension. */
         public List<String> dimensions = new ArrayList<>();
-        /** true = solo spawn natural/de chunk; false = tambien spawners, huevos y comandos. */
+        /** true = only natural/chunk spawns; false = also spawners, eggs and commands. */
         public boolean naturalOnly = true;
     }
 
@@ -83,7 +81,7 @@ public final class PackRules {
     private static final Pattern LOCALE = Pattern.compile("[a-z]{2,3}_[a-z]{2,3}");
     private static final Pattern RULE = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
 
-    /** Problemas legibles (en espanol, como el resto de validaciones de exporters); vacio = se puede guardar. */
+    /** Readable problems (same language as the other exporters' validations); empty = can be saved. */
     public List<String> validate() {
         List<String> p = new ArrayList<>();
         for (Rename r : renames) {
@@ -218,13 +216,13 @@ public final class PackRules {
 
     private static PackRules current;
 
-    /** Reglas guardadas (lo ultimo Aplicado); se leen del disco la primera vez. */
+    /** Saved rules (last Applied); read from disk the first time. */
     public static synchronized PackRules current() {
         if (current == null) current = load(storeFile());
         return current;
     }
 
-    /** Solo para PackRulesExporter#commit y tests. */
+    /** Only for PackRulesExporter#commit and tests. */
     public static synchronized void setCurrent(PackRules rules) {
         current = rules;
     }
@@ -243,7 +241,7 @@ public final class PackRules {
         SafeFiles.writeAtomic(file, GSON.toJson(rules.toJson()) + "\n");
     }
 
-    /** "en_us" en minusculas con guion bajo, tal como lo espera un archivo de idioma. */
+    /** "en_us": lowercase with underscore, as a lang file name expects. */
     public static String normalizeLocale(String s) {
         return s == null ? "" : s.trim().toLowerCase(Locale.ROOT).replace('-', '_');
     }

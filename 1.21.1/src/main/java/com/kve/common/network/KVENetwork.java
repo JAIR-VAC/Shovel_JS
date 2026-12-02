@@ -48,7 +48,7 @@ public final class KVENetwork {
         CraftEditorMod.LOGGER.info("[Shovel JS] Network payloads registered (12 payload types).");
     }
 
-    /** Viaje a la dimension de prueba de un preset de terreno; {@code ""} = volver. Ver {@link WorldGenLabTeleportPacket}. */
+    /** Trip to a terrain preset's test dimension; {@code ""} = go back. See {@link WorldGenLabTeleportPacket}. */
     public static void requestLabTeleport(String dimensionId) {
         PacketDistributor.sendToServer(new WorldGenLabTeleportPacket(dimensionId));
     }

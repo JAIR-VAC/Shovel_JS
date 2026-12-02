@@ -18,10 +18,7 @@ public final class RawRecipeInputs {
             "ingredient", "input", "main_input", "mainInput", "extra_input", "extraInput", "item_input", "itemInput",
     };
 
-    /**
-     * Elementos JSON de ingrediente (cada uno un {@code {"item"|"tag"}}, o una
-     * lista de alternativas) en orden de slot. Nunca null.
-     */
+    /** Ingredient JSON elements (each a {@code {"item"|"tag"}}, or a list of alternatives) in slot order. Never null. */
     public static List<JsonElement> inputs(JsonObject root, RecipeTypeDescriptor descriptor) {
         List<JsonElement> out = new ArrayList<>();
         if (root == null) return out;
@@ -96,7 +93,7 @@ public final class RawRecipeInputs {
                 }
                 return new com.google.gson.JsonPrimitive(sb.toString());
             }
-            // Una sola alternativa = ese valor; varias no se pueden reducir a un id (ver plain()).
+            // A single alternative = that value; several can't be reduced to one id (see plain()).
             return a.size() == 1 ? plainSimple(a.get(0), fmt) : null;
         }
         JsonObject o = v.getAsJsonObject();

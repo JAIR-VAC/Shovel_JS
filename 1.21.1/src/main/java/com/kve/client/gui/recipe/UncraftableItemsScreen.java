@@ -30,13 +30,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * lista los items de un mod que NINGUNA receta cargada
- * produce (ver {@link UncraftableAudit}). Los mods se recorren con &lt; &gt;
- * ordenados por cuantos items sin receta tienen (el mas "roto" primero).
- * Clic en un item abre el editor de recetas con ese item ya como resultado;
- * "Copiar lista" deja los ids en el portapapeles para pasarlos a un issue o
- * a la documentacion del pack. Las recetas quitadas con KVE (aunque sigan
- * cargadas hasta el proximo /reload) ya cuentan como quitadas.
+ * Lists a mod's items that NO loaded recipe produces (see {@link UncraftableAudit}). Mods are browsed
+ * with &lt; &gt;, sorted by how many items without a recipe they have (most "broken" first). Clicking
+ * an item opens the recipe editor with that item as the result; "Copy list" puts the ids on the
+ * clipboard for an issue or the pack docs. Recipes removed with KVE (even while still loaded until the
+ * next /reload) count as removed.
  */
 @OnlyIn(Dist.CLIENT)
 public class UncraftableItemsScreen extends Screen {
@@ -83,7 +81,7 @@ public class UncraftableItemsScreen extends Screen {
         int by = cy + H - KveGuiStyle.PAD - 16;
         KveGuiStyle.ButtonRow row = new KveGuiStyle.ButtonRow(x, by, cx + W - KveGuiStyle.PAD);
         addRenderableWidget(row.add(0, Lang.get("gui.kve.recipe.uncraftable.copy"), b -> copyList()));
-        // lo tipico con items que no se pueden fabricar es sacarlos de JEI/REI.
+        // the usual thing with items that can't be crafted is hiding them from JEI/REI.
         addRenderableWidget(row.add(0, Lang.get("gui.kve.recipe.uncraftable.hide_all"), b -> hideAllInViewers()));
         addRenderableWidget(row.add(0, Lang.get("gui.kve.btn.close"), b -> onClose()));
     }
@@ -192,7 +190,7 @@ public class UncraftableItemsScreen extends Screen {
             String id = results.get(idx);
             int ry = ly + i * ROW_H;
             boolean hov = mx >= x && mx < x + innerW && my >= ry && my < ry + ROW_H;
-            if (hov) g.fill(x - 2, ry, x + innerW, ry + ROW_H, 0x22FFFFFF);
+            if (hov) g.fill(x - 2, ry, x + innerW, ry + ROW_H, KveGuiStyle.hoverOverlay());
             ItemStack st = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
             g.pose().pushPose();
             g.pose().translate(x, ry + 1, 0);

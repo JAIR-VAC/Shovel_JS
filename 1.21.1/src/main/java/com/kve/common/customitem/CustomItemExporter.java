@@ -20,11 +20,9 @@ public final class CustomItemExporter {
     private CustomItemExporter() {}
 
     /**
-     * {@link CustomItemDraft#validateDraft()} plus the one check that needs
-     * a live registry: does an item with this id already exist (vanilla or
-     * any loaded mod, including {@code kve:} itself from a previous
-     * export)? Kept separate from {@code validateDraft()} so that method
-     * stays usable from plain JUnit tests with no registries bootstrapped.
+     * {@link CustomItemDraft#validateDraft()} plus the one check that needs a live registry: does an item
+     * with this id already exist (vanilla, any loaded mod, or {@code kve:} itself from a previous export)?
+     * Kept apart from {@code validateDraft()} so that one stays usable from JUnit without registries.
      */
     public static List<String> validateForExport(CustomItemDraft d) {
         List<String> errors = new ArrayList<>(d.validateDraft());
@@ -108,14 +106,14 @@ public final class CustomItemExporter {
           .append(" atributo(s) aplicados por Shovel JS en Java (ItemAttributeEnforcer)\n");
     }
 
-    /** Texto para meter entre comillas simples en el script. */
+    /** Text to put between single quotes in the script. */
     static String js(String s) {
         return com.kve.common.util.JsStrings.escape(s);
     }
 
     private static String modelJson(String path, boolean tool) {
         JsonObject o = new JsonObject();
-        // las herramientas se ven en diagonal en la mano, como las de vanilla
+        // tools are held diagonally in hand, like vanilla ones
         o.addProperty("parent", tool ? "item/handheld" : "item/generated");
         JsonObject tex = new JsonObject();
         tex.addProperty("layer0", CraftEditorMod.NS + ":item/" + path);
@@ -131,12 +129,10 @@ public final class CustomItemExporter {
     private static final String PLACEHOLDER_RESOURCE = "/assets/shovel_js/textures/item_creator/placeholder.png";
 
     /**
-     * Writes the per-item startup script, copies the texture (chosen PNG
-     * or the bundled placeholder), writes the item model JSON, and merges
-     * the display name into the resourcepack overlay's lang file - then
-     * marks the draft {@code exported} and persists it via
-     * {@link CustomItemState#put}. Returns validation/IO errors instead of
-     * throwing; an empty list means the export succeeded.
+     * Writes the per-item startup script, copies the texture (the chosen PNG or the bundled placeholder),
+     * writes the item model JSON and merges the display name into the resource pack lang file, then marks
+     * the draft {@code exported} and persists it via {@link CustomItemState#put}. Returns validation/IO
+     * errors instead of throwing; an empty list means the export succeeded.
      */
     public static List<String> exportDraft(CustomItemDraft d) {
         List<String> errors = validateForExport(d);

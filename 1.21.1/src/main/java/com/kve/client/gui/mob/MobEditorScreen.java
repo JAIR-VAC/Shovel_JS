@@ -65,19 +65,11 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
     private static final int GUI_W_MIN = 500;
     private int GUI_W = GUI_W_MIN;
     private static final int GUI_H_MAX = 382;
-    // 1.4 "Paneles redimensionables con layout
-    // persistente": misma familia "columna vecina se achica" que
-    // Item/BlockAttributeScreen (GUI_W=500 fijo, RENDER_W a la derecha
-    // tambien fijo - ver ResizeHandle/PanelLayoutStore). El rango es mas
-    // angosto todavia que el de esas dos (140-190) porque el campo mas
-    // ancho de esta pantalla (fCustomName / los botones "toggle" en la
-    // columna de stats) mide FIELD_W+60=132px y arranca en
-    // ax = L+LIST_W+105: LIST_W+105+132 tiene que quedar por debajo de
-    // GUI_W-RENDER_W=390, o sea LIST_W <= 153 (con margen, se dejo el
-    // limite en 145). listScrollBar en esta pantalla se reconstruye entero
-    // en cada init() (no se preserva entre resizes como en
-    // StructurePickerScreen), asi que no hace falta ScrollBar#setPosition
-    // aca - mismo motivo por el que TagEditorScreen tampoco lo necesita.
+    // Same "neighbor column shrinks" layout as Item/BlockAttributeScreen (fixed GUI_W=500 and RENDER_W
+    // on the right, see ResizeHandle/PanelLayoutStore). The range is narrower than theirs because the
+    // widest field here (fCustomName / the stats toggle buttons) is FIELD_W+60=132px starting at
+    // ax = L+LIST_W+105, and LIST_W+105+132 must stay under GUI_W-RENDER_W=390 (LIST_W <= 153; the limit
+    // is 145 with margin). listScrollBar is rebuilt on every init(), so no ScrollBar#setPosition is needed.
     private static final int LIST_W_MIN     = 100;
     private static final int LIST_W_MAX     = 145;
     private static final int LIST_W_DEFAULT = 135;
@@ -270,17 +262,14 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     protected void init() {
-        // "retorno al shell" (regla 5.1, ver Javadoc de
-        // KveStudioShell#reclaimIfHosted()): si esto se esta reabriendo
-        // porque un picker hijo (MobPickerScreen, MobAttributePickerScreen,
-        // ItemPickerScreen, EffectPickerScreen/EffectValueScreen,
-        // MobEquipmentBuildScreen, etc.) hizo minecraft.setScreen(this)
-        // para "volver" y esta tab sigue siendo la tab activa de un
-        // KveStudioShell vivo, reabrir el shell en vez de reconstruirse
-        // standalone/centrada.
+        // If this reopens because a child picker (MobPickerScreen, MobAttributePickerScreen,
+        // ItemPickerScreen, EffectPickerScreen/EffectValueScreen, MobEquipmentBuildScreen, etc.) called
+        // minecraft.setScreen(this) to return and this tab is still the active tab of a live
+        // KveStudioShell, reopen the shell instead of rebuilding standalone (see
+        // KveStudioShell#reclaimIfHosted()).
         if (KveStudioShell.reclaimIfHosted(this, returnScreen)) return;
         hosted = false;
-        resizeToFit(height); // must run before any layout math below - see field doc on GUI_H
+        resizeToFit(height); // must run before any layout math below - see the GUI_H field doc
 
         GUI_W = GUI_W_MIN;
         L = Math.max(2, Math.min((width  - GUI_W) / 2, width  - GUI_W  - 2));
@@ -298,10 +287,8 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         hosted = true;
         hostedX = x0; hostedY = y0; hostedW = w; hostedH = h;
         resizeToFit(h);
-        // Mismo criterio que Tags/Loot: el shell puede ofrecer mas ancho
-        // que el minimo historico de esta pantalla (GUI_W crece), nunca
-        // menos (evita solapar los campos fijos de buildWidgets(), que
-        // siguen asumiendo el ancho de columna actual via LIST_W/RENDER_W).
+        // Like Tags/Loot: the shell may offer more width than this screen's minimum (GUI_W grows), never
+        // less, so buildWidgets()'s fixed fields (laid out with LIST_W/RENDER_W) don't overlap.
         GUI_W = Math.max(w, GUI_W_MIN);
         L = x0;
         T = y0;
@@ -347,6 +334,8 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         clearWidgets();
         setFocused(null);
 
+        String onlyModLbl = Lang.get("gui.kve.item.only_modified");
+        int onlyModW = com.kve.client.gui.KveToggle.widthFor(onlyModLbl);
         searchBox = new KveScaledEditBox(font, L + 2, T + 16, LIST_W - 4, 11,
                 Component.literal(Lang.get("gui.kve.search.mob")));
         searchBox.setHint(Component.literal(Lang.get("gui.kve.search.mob")));
@@ -359,6 +348,19 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
             listScrollBar.setTotals(filtered.size(), ROWS);
         });
         addRenderableWidget(searchBox);
+        {
+            // under the list, next to the page counter: always room there
+            com.kve.client.gui.KveToggle onlyMod = com.kve.client.gui.KveToggle.of(L + LIST_W - 4 - onlyModW,
+                    T + 30 + ROWS * ROW_H + 1, onlyModLbl, onlyModified, v -> {
+                onlyModified = v;
+                mobNav.reset();
+                rebuildFilter();
+                listScrollBar.setTotals(filtered.size(), ROWS);
+                listScrollBar.setScroll(0);
+            });
+            onlyMod.setTooltip(Tooltip.create(Lang.c("gui.kve.mob.only_modified_tooltip")));
+            addRenderableWidget(onlyMod);
+        }
 
         int prevListScroll = listScrollBar != null ? listScrollBar.getScroll() : 0;
         listScrollBar = new ScrollBar(L + LIST_W - 10, T + 30, ROWS * ROW_H, 0, ROWS);
@@ -405,13 +407,9 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
             ly.row(9);
             addRenderableWidget(btn(Lang.get(draftNameVisible ? "gui.kve.mob.visible_always" : "gui.kve.mob.visible_hover"),
                     ly.x(), ly.row(11), 0, this::toggleNameVisible));
-            // el gap(4)+gap(6)+gap(4)
-            // de aca abajo (14px en total) dejaba "Atributos extra" mas
-            // lejos del bloque de arriba (stats fijos + nombre/hint + boton
-            // Visible) de lo necesario. Reducido a gap(2)+gap(3)+gap(2)
-            // (7px), acerca la seccion sin pisar el boton Visible. Espejado
-            // 1:1 en drawStatsLabels() - ver comentario largo de esa
-            // funcion sobre por que ambos ly tienen que coincidir siempre.
+            // gap(2)+gap(3)+gap(2) keeps "Extra attributes" close to the block above (fixed stats + name/hint +
+            // Visible button) without covering the Visible button. Mirrored exactly in drawStatsLabels(): both
+            // ly values must always match.
             ly.gap(2);
 
             ly.gap(3);
@@ -445,9 +443,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         saveBtn.setTooltip(Tooltip.create(Component.literal(Lang.get("gui.kve.mob.save_tip"))));
         addRenderableWidget(saveBtn);
 
-        // Guardar con texto; el resto son simbolos con tooltip, agrupados: revisar, reutilizar,
-        // navegar y, separado al final, Eliminar.
-        // misma fila en todos los editores: frecuentes con texto, lo poco usado en "Mas", Eliminar al final
+        // same row in every editor: frequent actions with text, rarely used ones in "More", Delete last
         KveGuiStyle.ActionBar bar = new KveGuiStyle.ActionBar(actionRow, this::addRenderableWidget);
         bar.button(Lang.get("gui.kve.btn.preview"), b -> previewMob());
         bar.button(Lang.get("gui.kve.btn.duplicate"), b -> duplicateMob());
@@ -457,6 +453,10 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
                 .more(Lang.get("gui.kve.mob.template.save_title"), () -> saveAsTemplate())
                 .more(Lang.get("gui.kve.mob.template.pick_title"), () -> openTemplatePicker())
                 .more(Lang.get("gui.kve.mob.view_drops"), () -> openLootTable(), !currentMobId.isEmpty())
+                .more(Lang.get("gui.kve.mob.preset.elite"), () -> applyPreset("elite", 2.0, 1.5, 1.0, 4, Double.NaN, 1.0), selectedType != null)
+                .more(Lang.get("gui.kve.mob.preset.boss"), () -> applyPreset("boss", 5.0, 2.0, 1.0, 10, 1.0, 1.5), selectedType != null)
+                .more(Lang.get("gui.kve.mob.preset.fast"), () -> applyPreset("fast", 1.0, 1.0, 1.3, 0, Double.NaN, 1.0), selectedType != null)
+                .more(Lang.get("gui.kve.mob.preset.weak"), () -> applyPreset("weak", 0.5, 0.5, 1.0, 0, Double.NaN, 1.0), selectedType != null)
                 .state(Lang.get(readOnlyMode ? "gui.kve.mob.readonly_on" : "gui.kve.mob.readonly_off"), () -> toggleReadOnly());
         bar.end(() -> deleteMob());
 
@@ -641,13 +641,9 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         String itemLabel = !hasItem
                 ? "(" + Lang.get("gui.kve.mob.equip." + EQUIP_SLOTS[selectedEquipSlot].toLowerCase()) + ")"
                 : draftEquipItem[selectedEquipSlot];
-        // sec.7.2: draftEquipItem es un id
-        // de item (puede ser largo, ej. de mods) - truncado ANTES de pasarlo
-        // a btn() para que btnWidth(label) (font.width+BTN_PAD_X*2) del
-        // texto ya truncado no supere itemW y se coma la EditBox de chance/
-        // los botones E/X que vienen despues a posicion fija (ax+itemW+...).
-        // El limite de truncate() resta BTN_PAD_X*2, no un numero suelto,
-        // para que quede exacto contra la formula real de btnWidth().
+        // draftEquipItem is an item id (can be long, e.g. from mods): truncated BEFORE passing it to btn()
+        // so btnWidth(label) of the truncated text doesn't exceed itemW and push into the chance EditBox and
+        // E/X buttons at fixed positions (ax+itemW+...). The limit subtracts BTN_PAD_X*2 to match btnWidth().
         Button itemBtn = btn(KveGuiStyle.truncate(font, itemLabel, Math.max(4, itemW - KveGuiStyle.BTN_PAD_X * 2)), ax, rowY, 0, () -> openEquipPicker(selectedEquipSlot));
         if (font.width(itemLabel) > Math.max(4, itemW - KveGuiStyle.BTN_PAD_X * 2)) {
             itemBtn.setTooltip(Tooltip.create(Component.literal(itemLabel)));
@@ -949,7 +945,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         return n;
     }
 
-    /** Los grupos de la sub-pestaña + "Otros" con cualquier flag de BEHAVIOR_FLAGS que no este agrupado (un flag nuevo nunca queda inalcanzable). */
+    /** The sub-tab groups plus "Other" with any BEHAVIOR_FLAGS flag not in a group, so a new flag is never unreachable. */
     private String[][] behaviorGroupsFor(BehaviorSubTab sub) {
         String[][] base = sub == BehaviorSubTab.IMMUNITY ? FLAG_GROUPS_IMMUNITY : FLAG_GROUPS_ATTITUDE;
         if (sub != BehaviorSubTab.ATTITUDE) return base;
@@ -1086,7 +1082,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
                 }
             }
         }
-        box.setTextColor(ok ? 0xFFE0E0E0 : 0xFFFF6B6B);
+        box.setTextColor(ok ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_ERROR);
     }
 
     private boolean draftHasCombatTweaks() {
@@ -1307,19 +1303,43 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
     private String filteredForQuery = null;
     private int filteredForFavEpoch = -1;
 
+    /** List shows only mobs with saved changes. Survives reopening the screen. */
+    private static boolean onlyModified = false;
+    private Boolean filteredForOnlyModified = null;
+
+    /**
+     * Preset relative to the vanilla values (never stacks): health/damage/speed multipliers, armor
+     * added, knockback resistance set (NaN = leave) and follow range multiplier.
+     */
+    private void applyPreset(String key, double hp, double dmg, double spd, double armorAdd, double knock, double follow) {
+        if (selectedType == null) return;
+        if (activeTab != Tab.STATS) switchTab(Tab.STATS);
+        if (!Double.isNaN(vHealth)) setF(fHealth, Math.max(1, Math.round(vHealth * hp * 10) / 10.0));
+        if (!Double.isNaN(vAtkDmg)) setF(fAtkDmg, Math.round(vAtkDmg * dmg * 10) / 10.0);
+        if (!Double.isNaN(vMoveSpd)) setF(fMoveSpd, Math.round(vMoveSpd * spd * 1000) / 1000.0);
+        if (!Double.isNaN(vArmor) && armorAdd != 0) setF(fArmor, Math.min(30, vArmor + armorAdd));
+        if (!Double.isNaN(vKnockRes) && !Double.isNaN(knock)) setF(fKnockRes, knock);
+        if (!Double.isNaN(vFollowRange) && follow != 1.0) setF(fFollowRange, Math.round(vFollowRange * follow));
+        flash(Lang.get("gui.kve.mob.preset.applied", Lang.get("gui.kve.mob.preset." + key)));
+    }
+
     private void rebuildFilter() {
         if (searchFilter.equals(filteredForQuery)
-                && filteredForFavEpoch == CraftEditorState.favoritesEpoch()) {
+                && filteredForFavEpoch == CraftEditorState.favoritesEpoch()
+                && Boolean.valueOf(onlyModified).equals(filteredForOnlyModified)) {
             if (listScrollBar != null) listScrollBar.setTotals(filtered.size(), ROWS);
             return;
         }
         filteredForQuery = searchFilter;
         filteredForFavEpoch = CraftEditorState.favoritesEpoch();
+        filteredForOnlyModified = onlyModified;
 
         filtered.clear();
         SearchFilter.Query q = SearchFilter.compile(searchFilter);
         for (EntityType<?> et : allMobs) {
-            if (q.matches(RegistryIndex.id(et), RegistryIndex.name(et)))
+            String id = RegistryIndex.id(et);
+            if (onlyModified && KubeJSMobExporter.getEntry(id) == null) continue;
+            if (q.matches(id, RegistryIndex.name(et)))
                 filtered.add(et);
         }
         filtered.sort((a, b) -> {
@@ -1385,11 +1405,9 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * Aplica una plantilla guardada al draft actual - reusa
-     * {@link #loadEntry(KubeJSMobExporter.MobEntry)} tal cual (mismo metodo
-     * que ya aplica un MobEntry existente al elegir un mob con entrada
-     * previa), que nunca toca entityId/selectedType, asi que sirve igual de
-     * bien sobre el mismo mob que la guardo o sobre uno distinto.
+     * Applies a saved template to the current draft by reusing
+     * {@link #loadEntry(KubeJSMobExporter.MobEntry)}, which never touches entityId/selectedType, so it
+     * works on the mob that saved it or on a different one.
      */
     private void openTemplatePicker() {
         if (readOnlyMode) { flashWarn(Lang.get("gui.kve.mob.readonly")); return; }
@@ -1900,7 +1918,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     private void openLootTable() {
@@ -2054,7 +2072,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         return sb.toString().trim();
     }
 
-    private void flash(String m) { flashMsg = m; flashAt = System.currentTimeMillis(); flashColor = 0xFF66FF99; }
+    private void flash(String m) { flashMsg = m; flashAt = System.currentTimeMillis(); flashColor = KveGuiStyle.TEXT_OK; }
     private void refreshSaved() {
         savedList.clear();
         savedList.addAll(KubeJSMobExporter.getEntries());
@@ -2081,7 +2099,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
     }
 
     private String hoverTip = null;
-    private int flashColor = 0xFF66FF99;
+    private int flashColor = KveGuiStyle.TEXT_OK;
     private final ListKeyNav mobNav = new ListKeyNav();
 
     private static final com.google.gson.Gson SIG_GSON =
@@ -2124,7 +2142,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
                 Component.literal(Lang.get("gui.kve.mob.unsaved_msg", name))));
     }
 
-    private void flashWarn(String m) { flashMsg = m; flashAt = System.currentTimeMillis(); flashColor = 0xFFFFB347; }
+    private void flashWarn(String m) { flashMsg = m; flashAt = System.currentTimeMillis(); flashColor = KveGuiStyle.TEXT_WARN; }
 
     private boolean tabHasContent(Tab t) {
         return switch (t) {
@@ -2214,12 +2232,12 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
             if (hasScriptOverride()) {
                 KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.script_override.active_hint"),
                         L + LIST_W + 6, T + GUI_H - 10, GUI_W - LIST_W - RENDER_W - 12, KveGuiStyle.TEXT_WARN);
-            } else {
+            } else if (!hosted) {
                 int pending = PendingChangeManager.size();
                 String hint = pending > 0
                         ? Lang.get("gui.kve.mob.pending_hint", pending)
                         : Lang.get("gui.kve.mob.no_pending_hint");
-                KveGuiStyle.drawTextSafe(g, hint, L + LIST_W + 6, T + GUI_H - 10, GUI_W - LIST_W - RENDER_W - 12, 0xFFB8883A);
+                KveGuiStyle.drawTextSafe(g, hint, L + LIST_W + 6, T + GUI_H - 10, GUI_W - LIST_W - RENDER_W - 12, KveGuiStyle.textHint());
             }
         }
     }
@@ -2247,11 +2265,11 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
             int maxW = LIST_W - 14;
             KubeJSMobExporter.MobEntry saved = KubeJSMobExporter.getEntry(RegistryIndex.id(et));
             if (saved != null) {
-                g.fill(lx + LIST_W - 17, ry + 4, lx + LIST_W - 14, ry + 7, saved.enabled ? 0xFF66CC77 : 0xFF777777);
+                g.fill(lx + LIST_W - 17, ry + 4, lx + LIST_W - 14, ry + 7, saved.enabled ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_MUTED);
                 maxW -= 5;
             }
             KveGuiStyle.drawTextSafe(g, name, lx + 2, ry + 4, maxW,
-                    sel ? 0xFFFFFFFF : isFavoriteMobType(et) ? 0xFFFFD966 : KveGuiStyle.TEXT_PRIMARY);
+                    sel ? KveGuiStyle.TEXT_STRONG : isFavoriteMobType(et) ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_PRIMARY);
             if (hov && font.width(name) > maxW) {
                 ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(et);
                 hoveredFullMobLabel = id == null ? name : name + " (" + id + ")";
@@ -2262,7 +2280,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         String page = filtered.size() > ROWS ? (scroll + 1) + "/" + (filtered.size() - ROWS + 1) : "";
         String foot = count.isEmpty() ? page : page.isEmpty() ? count : count + " \u00B7 " + page;
         if (!foot.isEmpty()) {
-            KveGuiStyle.drawTextSafe(g, foot, lx, y0 + ROWS * ROW_H + 2, LIST_W - 4, KveGuiStyle.th(0xFF556677));
+            KveGuiStyle.drawTextSafe(g, foot, lx, y0 + ROWS * ROW_H + 2, LIST_W - 10 - com.kve.client.gui.KveToggle.widthFor(Lang.get("gui.kve.item.only_modified")), KveGuiStyle.th(0xFF556677));
         }
     }
 
@@ -2271,7 +2289,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
 
         if (!externalSourceNote.isEmpty()) {
             String note = Lang.get("gui.kve.mob.external_detected") + ": " + externalSourceNote;
-            KveGuiStyle.drawTextSafe(g, note, lx, T + 6, (L + GUI_W - RENDER_W) - lx - 4, 0xFFE8A03A);
+            KveGuiStyle.drawTextSafe(g, note, lx, T + 6, (L + GUI_W - RENDER_W) - lx - 4, KveGuiStyle.TEXT_WARN);
         }
 
         if (activeTab == Tab.STATS) {
@@ -2291,17 +2309,19 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         KveGuiStyle.Layout ly = new KveGuiStyle.Layout(lx, T + TAB_CONTENT_Y + 2, GAP);
 
         int col = KveGuiStyle.th(0xFF7BC8E0);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.health"),      lx, ly.row() + 2, 95, col);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.armor"),       lx, ly.row() + 2, 95, col);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.armor_tough"), lx, ly.row() + 2, 95, col);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.atk_damage"),  lx, ly.row() + 2, 95, col);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.atk_speed"),   lx, ly.row() + 2, 95, col);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.move_speed"),  lx, ly.row() + 2, 95, col);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.knockback"),   lx, ly.row() + 2, 95, col);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.follow_range"),lx, ly.row() + 2, 95, col); ly.gap(4);
+        int statLabelW = Math.max(40, (L + LIST_W + 105) - lx - 4);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.health"), lx, ly.row() - 2, statLabelW, 15, col);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.armor"), lx, ly.row() - 2, statLabelW, 15, col);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.armor_tough"), lx, ly.row() - 2, statLabelW, 15, col);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.atk_damage"), lx, ly.row() - 2, statLabelW, 15, col);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.atk_speed"), lx, ly.row() - 2, statLabelW, 15, col);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.move_speed"), lx, ly.row() - 2, statLabelW, 15, col);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.knockback"), lx, ly.row() - 2, statLabelW, 15, col);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.follow_range"), lx, ly.row() - 2, statLabelW, 15, col); ly.gap(4);
 
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.custom_name"), lx, ly.row() + 2, 95, 0xFFE0B07D);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.color_hint"), lx, ly.row(9) + 2, 95, KveGuiStyle.th(0xFF556677));
+        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.custom_name"), lx, ly.row() + 2, 95, KveGuiStyle.ACCENT_GOLD);
+        // left of the Visible button, in two lines instead of cut
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.mob.color_hint"), lx, ly.row(9) - 1, statLabelW, 22, KveGuiStyle.TEXT_MUTED);
         ly.row(11);
         ly.gap(2);
 
@@ -2362,7 +2382,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
                 + (noneUsable ? " " + Lang.get("gui.kve.mob.build.none_usable_warn")
                    : unarmed > 0.0001 ? " - " + Lang.get("gui.kve.mob.build.unarmed_pct", fmtShort(Math.round(unarmed * 1000) / 10.0)) : ":");
         KveGuiStyle.drawTextSafe(g, header,
-                lx, buildsListTop - GAP + 2, contentRight() - lx, noneUsable ? 0xFFE07850 : KveGuiStyle.th(0xFFE8C96A));
+                lx, buildsListTop - GAP + 2, contentRight() - lx, noneUsable ? KveGuiStyle.TEXT_WARN : KveGuiStyle.th(0xFFE8C96A));
         drawListBox(g, buildsListTop, BUILDS_ROWS_VISIBLE, BUILDS_ROW_H, draftBuilds.size() - buildsScroll, null);
         for (int i = 0; i < BUILDS_ROWS_VISIBLE; i++) {
             int idx = i + buildsScroll;
@@ -2499,10 +2519,10 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         for (FlagCell c : flagCells) {
             boolean sel = draftBehaviorFlags.contains(c.flag());
             boolean hov = mx >= c.x() && mx < c.x() + c.w() && my >= c.y() && my < c.y() + c.h();
-            g.fill(c.x(), c.y(), c.x() + c.w(), c.y() + c.h(), sel ? KveGuiStyle.BORDER_FIELD : (hov ? 0xFF2A3440 : KveGuiStyle.BG_FIELD));
+            g.fill(c.x(), c.y(), c.x() + c.w(), c.y() + c.h(), sel ? KveGuiStyle.BORDER_FIELD : (hov ? KveGuiStyle.hoverBg() : KveGuiStyle.BG_FIELD));
             int ty = c.y() + Math.max(1, (c.h() - 8) / 2);
-            KveGuiStyle.drawTextSafe(g, sel ? "☑" : "☐", c.x() + 2, ty, 10, sel ? 0xFF88CC88 : KveGuiStyle.th(0xFF556677));
-            KveGuiStyle.drawTextSafe(g, flagLabel(c.flag()), c.x() + 13, ty, c.w() - 15, sel ? 0xFFAADDAA : KveGuiStyle.TEXT_LABEL);
+            KveGuiStyle.drawTextSafe(g, sel ? "☑" : "☐", c.x() + 2, ty, 10, sel ? KveGuiStyle.TEXT_OK : KveGuiStyle.th(0xFF556677));
+            KveGuiStyle.drawTextSafe(g, flagLabel(c.flag()), c.x() + 13, ty, c.w() - 15, sel ? KveGuiStyle.okSoft() : KveGuiStyle.TEXT_LABEL);
         }
     }
 
@@ -2516,7 +2536,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
         int ry = T + PREVIEW_BOX_TOP_OFFSET;
         int rw = RENDER_W - 4;
         int rh = PREVIEW_BOX_H;
-        g.fill(rx, ry, rx + rw, ry + rh, 0xFF0A0A18);
+        g.fill(rx, ry, rx + rw, ry + rh, KveGuiStyle.canvasBg());
 
         if (previewEntity == null) {
             KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.mob.no_preview"), rx + rw / 2, ry + rh / 2 - 4, KveGuiStyle.th(0xFF2A5577));
@@ -2528,7 +2548,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
                 float offY = (float)(cy - 50 - my);
                 KveGuiStyle.renderEntityAt(g, cx, cy, (int) entityScale, offX, offY, previewEntity);
             } catch (Exception e) {
-                KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.mob.render_error"), cx, ry + rh / 2, 0xFF664444);
+                KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.mob.render_error"), cx, ry + rh / 2, KveGuiStyle.errorSoft());
             }
 
             if (selectedType != null) {
@@ -2574,9 +2594,9 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
             boolean isCurrent = selectedType != null && entry.entityId.equals(idStr(selectedType))
                     || (selectedType == null && entry.entityId.equals(orphanedSelectedId));
 
-            int color = isCurrent ? 0xFFFFFFFF
+            int color = isCurrent ? KveGuiStyle.TEXT_STRONG
                       : !entry.enabled ? KveGuiStyle.th(0xFF667788)
-                      : !exists   ? 0xFFFF8844
+                      : !exists   ? KveGuiStyle.TEXT_WARN
                       : hov       ? KveGuiStyle.TEXT_PRIMARY
                       : KveGuiStyle.TEXT_LABEL;
 
@@ -2587,7 +2607,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
 
             KveGuiStyle.drawTextSafe(g, displayName, rx, rowY + 2, rw - 12, color);
 
-            if (!exists) KveGuiStyle.drawTextSafe(g, "!", rx + rw - 8, rowY + 2, 8, 0xFFFF8844);
+            if (!exists) KveGuiStyle.drawTextSafe(g, "!", rx + rw - 8, rowY + 2, 8, KveGuiStyle.TEXT_WARN);
             else if (!entry.enabled) KveGuiStyle.drawTextSafe(g, "\u26A0", rx + rw - 8, rowY + 2, 8, KveGuiStyle.th(0xFF667788));
         }
         if (savedList.size() > SAVED_ROWS_VISIBLE) {
@@ -2604,7 +2624,7 @@ public class MobEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (listResize.mouseClicked(mx, my)) return true;
         if (listScrollBar.mouseClicked(mx, my, btn)) return true;

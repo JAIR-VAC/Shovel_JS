@@ -25,35 +25,30 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Detector de conflictos entre recetas de mesa de crafteo: dos
- * Recetas estan en conflicto cuando la MISMA grilla de ingredientes sirve
- * para las dos y dan resultados distintos - en el juego solo una gana y la
- * otra queda inalcanzable, algo que no se nota hasta que alguien la busca.
+ * Conflict detector for crafting table recipes: two recipes conflict when the SAME ingredient grid
+ * works for both and they give different results; in game only one wins and the other is
+ * unreachable, which nobody notices until they look for it.
  * <p>
- * En vez de comparar ingredientes a mano (tags, simetria, recetas de mods
- * con su propia logica de coincidencia...), se arma una grilla
- * representativa de cada receta (el primer item de cada ingrediente) y se
- * le pregunta a las OTRAS recetas con su propio {@code matches()} - la
- * misma comprobacion que hace la mesa de crafteo real. Para que no sea
- * O(n²) sobre miles de recetas, solo se compara contra recetas con la misma
- * cantidad de ingredientes y cuyos items posibles incluyen todos los de la
- * grilla.
+ * Instead of comparing ingredients by hand (tags, symmetry, modded recipes with their own matching),
+ * it builds a representative grid of each recipe (the first item of each ingredient) and asks the
+ * OTHER recipes with their own {@code matches()}, the same check the real crafting table does. To
+ * avoid O(n²) over thousands of recipes, it only compares against recipes with the same ingredient
+ * count whose possible items include every item of the grid.
  * <p>
- * Limitacion conocida: se prueba una grilla por receta (la de los primeros
- * items de cada ingrediente), asi que dos recetas que solo chocan con una
- * variante concreta de un tag pueden no detectarse.
+ * Known limitation: one grid per recipe is tested, so two recipes that only collide on a specific tag
+ * variant may go undetected.
  */
 @OnlyIn(Dist.CLIENT)
 public final class RecipeConflictFinder {
 
     private RecipeConflictFinder() {}
 
-    /** Un grupo de recetas que aceptan la misma grilla y no dan todas lo mismo. */
+    /** A group of recipes that accept the same grid and don't all give the same. */
     public record Group(List<RecipeHolder<CraftingRecipe>> recipes, List<ItemStack> sampleGrid) {}
 
     private record Info(RecipeHolder<CraftingRecipe> recipe, List<ItemStack> grid, int filled, Set<Item> possible) {}
 
-    /** Todos los grupos en conflicto de la mesa de crafteo. */
+    /** Every conflicting group of the crafting table. */
     public static List<Group> findConflicts(RecipeManager mgr, Level level, RegistryAccess ra) {
         List<Info> infos = new ArrayList<>();
         for (RecipeHolder<CraftingRecipe> r : mgr.getAllRecipesFor(RecipeType.CRAFTING)) {
@@ -98,10 +93,9 @@ public final class RecipeConflictFinder {
     }
 
     /**
-     * Recetas existentes que tambien aceptarian {@code grid9} (3x3, fila por
-     * fila; vacios = {@link ItemStack#EMPTY}) y dan otro resultado que
-     * {@code result}. Se ignora {@code excludeId} (la propia receta que se
-     * esta editando, si ya existia).
+     * Existing recipes that would also accept {@code grid9} (3x3, row by row; gaps =
+     * {@link ItemStack#EMPTY}) and give another result than {@code result}. {@code excludeId} (the recipe
+     * being edited, if it already existed) is ignored.
      */
     public static List<RecipeHolder<CraftingRecipe>> conflictsWithGrid(RecipeManager mgr, Level level, RegistryAccess ra,
                                                          List<ItemStack> grid9, ItemStack result, ResourceLocation excludeId) {
@@ -144,7 +138,7 @@ public final class RecipeConflictFinder {
             Ingredient ing = ings.get(i);
             if (ing.isEmpty()) continue;
             ItemStack[] options = ing.getItems();
-            if (options.length == 0) return null; // tag vacio: la receta no se puede hacer
+            if (options.length == 0) return null; // empty tag: the recipe can't be made
             for (ItemStack s : options) possible.add(s.getItem());
             int col = i % w, row = i / w;
             grid.set(row * 3 + col, options[0].copyWithCount(1));

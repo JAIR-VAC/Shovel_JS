@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Escribe el script de startup que registra un fluido con KubeJS. La textura es la de agua de
- * KubeJS tenida con {@link CustomFluidDraft#color}, asi que no hace falta elegir ningun PNG;
- * el cubo y el bloque del fluido los crea KubeJS solo.
+ * Writes the startup script that registers a fluid with KubeJS. The texture is KubeJS's water texture
+ * tinted with {@link CustomFluidDraft#color}, so no PNG is needed; KubeJS creates the bucket and the
+ * fluid block itself.
  */
 public final class CustomFluidExporter {
 

@@ -9,7 +9,7 @@ import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Busqueda de la lista del editor de recetas y derivacion de la estacion. */
+/** Recipe editor list search and station derivation. */
 class RecipeListFilterTest {
 
     private static RecipeData recipe(String id, String category) {

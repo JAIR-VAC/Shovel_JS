@@ -11,7 +11,7 @@ public final class JsFormatter {
 
     public static final String INDENT = "  ";
 
-    /** Devuelve las lineas reindentadas (lista nueva, del mismo largo). */
+    /** Returns the reindented lines (a new list of the same length). */
     public static List<String> reindent(List<String> lines) {
         List<String> out = new ArrayList<>(lines.size());
         Deque<Integer> open = new ArrayDeque<>();
@@ -71,7 +71,7 @@ public final class JsFormatter {
         return out;
     }
 
-    /** True si reindentar cambiaria algo. */
+    /** True if reindenting would change something. */
     public static boolean wouldChange(List<String> lines) {
         return !reindent(lines).equals(lines);
     }

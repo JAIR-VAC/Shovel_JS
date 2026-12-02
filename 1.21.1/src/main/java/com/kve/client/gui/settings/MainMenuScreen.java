@@ -74,14 +74,12 @@ public class MainMenuScreen extends Screen {
 
     private String flashMsg = "";
     private long   flashAt  = 0;
-    private int    flashColor = 0xFF66FF99;
+    private int    flashColor = KveGuiStyle.TEXT_OK;
 
     private int exportPathY = 0;
 
-    // Y de cada encabezado de seccion, calculados en init() a partir del
-    // mismo Layout cursor que ya usan los botones (nunca hardcodeados) -
-    // dibujados en render() con drawTextSafe() para que tambien respeten la
-    // escala de texto global (ver KveGuiStyle.uiTextScale).
+    // Y of each section header, computed in init() from the same Layout cursor the buttons use and
+    // drawn in render() with drawTextSafe() so they follow the global text scale.
     private int headerContentY = 0;
     private int headerWorldY   = 0;
     private int headerToolsY   = 0;
@@ -97,7 +95,7 @@ public class MainMenuScreen extends Screen {
         super(Lang.c("gui.kve.title"));
     }
 
-    /** Counterpart to the registration in init() - see pendingListenerRegistered's comment. Screen#removed() is called exactly once, when Minecraft actually swaps away from this screen (unlike init(), which can run many times). */
+    /** Counterpart to the registration in init() - see pendingListenerRegistered. Screen#removed() is called exactly once, when Minecraft actually swaps away from this screen (unlike init(), which can run many times). */
     @Override
     public void removed() {
         PendingChangeManager.removeListener(pendingListener);
@@ -174,7 +172,7 @@ public class MainMenuScreen extends Screen {
         KvePlateButton studioBtn = new KvePlateButton(col1, studioY, fullW, 18,
                 Lang.c("gui.kve.studio.open.btn"),
                 b -> com.kve.client.access.KveAccessGate.open(() -> {
-                    KveStudioShell shell = new KveStudioShell();
+                    KveStudioShell shell = KveStudioShell.session();
                     return com.kve.common.config.KVEConfig.showStudioOnboarding
                             ? new StudioOnboardingScreen(shell)
                             : shell;
@@ -189,7 +187,7 @@ public class MainMenuScreen extends Screen {
                     ExternalScriptScanner.ensureRootsExist();
                     ExternalScriptScanner.scanAsync(() -> {
                         long missing = ExternalScriptScanner.getLastRootStatuses().stream().filter(s -> !s.existed()).count();
-                        flashColor = missing == 0 ? 0xFF66FF99 : 0xFFFFAA55;
+                        flashColor = missing == 0 ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_WARN;
                         flashMsg = Lang.get("gui.kve.rescan.done") + ": "
                                 + ExternalScriptScanner.getItemHitCount() + " items, "
                                 + ExternalScriptScanner.getMobHitCount() + " mobs, "
@@ -225,7 +223,7 @@ public class MainMenuScreen extends Screen {
                     b -> {
                         com.kve.client.permission.ClientPermissionState.reset();
                         com.kve.client.permission.ClientPermissionState.requestIfNeeded();
-                        flashColor = 0xFFE0C060;
+                        flashColor = KveGuiStyle.ACCENT_GOLD;
                         flashMsg = Lang.get("gui.kve.perm.checking");
                         flashAt = System.currentTimeMillis();
                     }));
@@ -236,20 +234,17 @@ public class MainMenuScreen extends Screen {
     }
 
     /**
-     * Small status readout in the corner of the main menu so a player on a
-     * multiplayer server can immediately see why buttons might be doing
-     * nothing (VIEW role) instead of silently failing. Invisible in the
-     * common singleplayer/LAN case since that always resolves to ADMIN and
-     * this label is skipped for ADMIN to avoid clutter.
+     * Small status readout in the corner of the main menu so a player on a multiplayer server sees why
+     * buttons might do nothing (VIEW role). Skipped for ADMIN, which singleplayer/LAN always resolves to.
      */
     private void drawPermissionBadge(GuiGraphics g, int cx, int cy) {
         var role = com.kve.client.permission.ClientPermissionState.currentRole();
         if (role == com.kve.common.permission.KvePermissionRole.ADMIN) return;
         int color = switch (role) {
-            case NONE -> 0xFFFF6666;
-            case VIEW -> 0xFFE0C060;
-            case EDIT -> 0xFF66FF99;
-            case ADMIN -> 0xFF66FF99;
+            case NONE -> KveGuiStyle.TEXT_ERROR;
+            case VIEW -> KveGuiStyle.ACCENT_GOLD;
+            case EDIT -> KveGuiStyle.TEXT_OK;
+            case ADMIN -> KveGuiStyle.TEXT_OK;
         };
         String label = Lang.get("gui.kve.perm.role." + role.name().toLowerCase(java.util.Locale.ROOT));
         Font font = Minecraft.getInstance().font;

@@ -13,11 +13,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.util.Optional;
 
-/**
- * 1.21: los precios de un {@link MerchantOffer} son {@link ItemCost} (item +
- * cantidad + predicado de componentes), no ItemStack, y la oferta se guarda
- * con {@link MerchantOffer#CODEC} en vez de createTag()/new MerchantOffer(tag).
- */
+/** 1.21: a {@link MerchantOffer}'s prices are {@link ItemCost} (item + count + component predicate), not ItemStack, and the offer is saved with {@link MerchantOffer#CODEC} instead of createTag()/new MerchantOffer(tag). */
 public final class TradeCosts {
     private TradeCosts() {}
 
@@ -34,7 +30,7 @@ public final class TradeCosts {
         b.expect(type, (T) value);
     }
 
-    /** Segundo precio opcional: vacio si el stack esta vacio. */
+    /** Optional second price: empty if the stack is empty. */
     public static Optional<ItemCost> optional(ItemStack stack) {
         return stack == null || stack.isEmpty() ? Optional.empty() : Optional.of(of(stack));
     }
@@ -43,14 +39,14 @@ public final class TradeCosts {
         return new MerchantOffer(of(costA), optional(costB), result, maxUses, xp, priceMultiplier);
     }
 
-    /** Oferta -> NBT (null si no se pudo codificar). */
+    /** Offer -> NBT (null if it couldn't be encoded). */
     public static CompoundTag save(MerchantOffer offer) {
         RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, ItemExtraDataCodec.registryAccess());
         return MerchantOffer.CODEC.encodeStart(ops, offer).result()
                 .filter(t -> t instanceof CompoundTag).map(t -> (CompoundTag) t).orElse(null);
     }
 
-    /** NBT -> oferta (null si no se pudo leer). */
+    /** NBT -> offer (null if it couldn't be read). */
     public static MerchantOffer load(CompoundTag tag) {
         if (tag == null) return null;
         RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, ItemExtraDataCodec.registryAccess());

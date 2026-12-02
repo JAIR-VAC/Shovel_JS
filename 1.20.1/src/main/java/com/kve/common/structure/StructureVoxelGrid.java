@@ -26,17 +26,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * In-memory data model for the Structure Voxel Editor. Deliberately NOT a {@code StructureTemplate} in memory -
- * a plain sparse map is simpler to mutate one cell at a time from GUI
- * clicks, and is only converted to/from the vanilla structure NBT shape at
- * the I/O boundary (see {@link com.kve.common.structure.StructureNbtIO}).
+ * In-memory data model for the Structure Voxel Editor. Not a {@code StructureTemplate}: a sparse map is
+ * simpler to mutate one cell at a time from GUI clicks, and is converted to/from the vanilla structure NBT
+ * only at the I/O boundary (see {@link com.kve.common.structure.StructureNbtIO}).
  * <p>
- * Positions are stored in "local" space: {@code BlockPos.ZERO} is one
- * corner of the structure's bounding box, matching the "Origin:
- * BlockPos.ZERO local; export offsets relative origin". Local space is not
- * re-normalized after every edit (that would renumber cells out from under
- * an in-progress edit) - normalization only happens explicitly, via
- * {@link #normalizeOrigin()}, which callers invoke before save/rotate.
+ * Positions are "local": {@code BlockPos.ZERO} is one corner of the bounding box. Local space is not
+ * re-normalized after every edit (that would renumber cells during an edit); callers normalize
+ * explicitly with {@link #normalizeOrigin()} before save/rotate.
  */
 public final class StructureVoxelGrid {
 
@@ -58,16 +54,11 @@ public final class StructureVoxelGrid {
     private boolean dirty = false;
 
     /**
-     * Bumped on every mutation that could change what's visible or what a
-     * cached render object was built from ({@link #setBlock()}, {@link #setAir()},
-     * {@link #clear}, {@link #normalizeOrigin()}, {@link #rotate90},
-     * {@link #copyFrom()}, {@link #setBlockEntityNbt()}). Purely a cheap "did
-     * anything change since last frame" signal for perf caches - both
-     * {@link #visibleCellPositions()} below and {@code StructureSceneRenderer}'s
-     * block-entity-renderer instance cache key off it, so an unedited
-     * structure (the overwhelming common case: the player is orbiting the
-     * camera, not editing every frame) costs nothing extra to redraw no
-     * matter how large it is.
+     * Bumped on every mutation that could change what's visible or what a cached render object was built
+     * from ({@link #setBlock()}, {@link #setAir()}, {@link #clear}, {@link #normalizeOrigin()}, {@link #rotate90},
+     * {@link #copyFrom()}, {@link #setBlockEntityNbt()}). {@link #visibleCellPositions()} and
+     * {@code StructureSceneRenderer}'s block-entity cache key off it, so redrawing an unedited structure
+     * (the player just orbiting the camera) costs nothing extra however large it is.
      */
     private int version = 0;
 
@@ -85,12 +76,10 @@ public final class StructureVoxelGrid {
     private final Deque<Snapshot> redoStack = new ArrayDeque<>();
 
     /**
-     * Pre-edit state of exactly ONE position, captured by {@link #pushUndoForCell()}/
-     * {@link #pushUndoForCells()} - enough to fully restore that single cell
-     * (block, preserved block-entity nbt, spawn cap marker) without touching
-     * anything else. Every field null means the position wasn't part of the
-     * design at all before the edit (undoing must {@code removeCell()}-equivalent
-     * it, not merely set it to air).
+     * Pre-edit state of exactly ONE position, captured by {@link #pushUndoForCell()}/{@link #pushUndoForCells()}:
+     * enough to restore that cell (block, block-entity nbt, spawn cap marker) without touching anything else.
+     * All fields null means the position wasn't part of the design before the edit (undo must remove the
+     * cell, not set it to air).
      */
     private static final class CellPatchEntry {
         final BlockState state;
@@ -111,7 +100,7 @@ public final class StructureVoxelGrid {
         final Map<BlockPos, CellPatchEntry> scopedPatch;
         final String id;
         final boolean dirty;
-        /** Solo en las completas: girar, reflejar y recentrar mueven tambien los mobs y el origen del escaneo. */
+        /** Only in full snapshots: rotate, mirror and recenter also move the mobs and the scan origin. */
         List<CompoundTag> fullScannedEntities;
         BlockPos fullScanOrigin;
         String fullScanDimension;
@@ -182,15 +171,10 @@ public final class StructureVoxelGrid {
     }
 
     /**
-     * Records the current state on the undo stack, dropping the oldest
-     * entry once the 20-step cap is reached. Callers invoke this
-     * immediately before any edit action that touches an unbounded or
-     * unknown set of cells (clear, rotate, replacing the whole grid from a
-     * scan) - never after, since by then the "before" state is already
-     * gone. For an edit that only ever touches one or a few known
-     * positions (paint, break, cycle facing, edit one nbt, place/remove one
-     * spawn cap marker), prefer {@link #pushUndoForCell()}/
-     * {@link #pushUndoForCells()} instead - same undo/redo behavior, far
+     * Records the current state on the undo stack, dropping the oldest entry past the 20-step cap. Call it
+     * right BEFORE an edit that touches an unbounded or unknown set of cells (clear, rotate, replacing the
+     * grid from a scan). For an edit of one or a few known positions (paint, break, cycle facing, one nbt,
+     * one spawn cap marker), use {@link #pushUndoForCell()}/{@link #pushUndoForCells()}: same undo/redo, far
      * cheaper on a large structure.
      */
     public void pushUndo() {
@@ -199,12 +183,12 @@ public final class StructureVoxelGrid {
         redoStack.clear();
     }
 
-    /** Scoped form of {@link #pushUndo()} for an edit about to touch exactly one position - see {@link Snapshot}'s "Scoped" doc. */
+    /** Scoped form of {@link #pushUndo()} for an edit about to touch exactly one position - see {@link Snapshot}. */
     public void pushUndoForCell(BlockPos pos) {
         pushUndoForCells(java.util.Collections.singletonList(pos));
     }
 
-    /** Scoped form of {@link #pushUndo()} for an edit about to touch exactly {@code positions} (and nothing else) - see {@link Snapshot}'s "Scoped" doc. */
+    /** Scoped form of {@link #pushUndo()} for an edit about to touch exactly {@code positions} (and nothing else) - see {@link Snapshot}. */
     public void pushUndoForCells(java.util.Collection<BlockPos> positions) {
         undoStack.addLast(scopedSnapshot(positions));
         trim(undoStack);
@@ -212,11 +196,10 @@ public final class StructureVoxelGrid {
     }
 
     /**
-     * Suma {@code positions} al paso de deshacer MAS RECIENTE en vez de abrir
-     * uno nuevo - un trazo entero de brocha se deshace de una vez, no bloque
-     * por bloque. Solo captura el estado previo de las posiciones que ese paso
-     * todavia no cubre (las ya cubiertas guardan su estado de ANTES del trazo).
-     * Si el ultimo paso es completo (o no hay ninguno), abre uno puntual nuevo.
+     * Adds {@code positions} to the MOST RECENT undo step instead of opening a new one, so a whole brush
+     * stroke undoes at once, not block by block. Only captures positions that step doesn't cover yet (covered
+     * ones keep their state from BEFORE the stroke). If the last step is a full one (or there is none), opens
+     * a new scoped one.
      */
     public void extendLastUndoForCells(java.util.Collection<BlockPos> positions) {
         Snapshot last = undoStack.peekLast();
@@ -244,7 +227,7 @@ public final class StructureVoxelGrid {
         while (stack.size() > 1 && total > MAX_UNDO_CELLS) total -= cost(stack.removeFirst());
     }
 
-    /** Numero de pasos que se pueden deshacer ahora mismo (para el tooltip del boton). */
+    /** Number of steps that can be undone right now (for the button tooltip). */
     public int undoDepth() {
         return undoStack.size();
     }
@@ -276,7 +259,7 @@ public final class StructureVoxelGrid {
         version++;
     }
 
-    /** Drops the whole undo/redo history - called on Load, since a freshly-loaded structure's history has nothing to do with whatever was being edited before it. */
+    /** Drops the whole undo/redo history; called on Load, since a newly loaded structure's history has nothing to do with what was edited before. */
     public void clearUndoHistory() {
         undoStack.clear();
         redoStack.clear();
@@ -304,17 +287,11 @@ public final class StructureVoxelGrid {
     }
 
     /**
-     * "Breaks" the block at {@code pos} - marks it EXPLICIT air, still part
-     * of the design (see {@link #cells}'s field doc). This is what the
-     * editor's RMB/break tool calls: breaking a wall inside an underground
-     * structure should carve an opening that stays carved when the
-     * structure is placed elsewhere, not silently forget that position ever
-     * had bounds. Equivalent to {@code setBlock(pos, Blocks.AIR.defaultBlockState())}.
-     * For the one case that genuinely needs "undo, this position was never
-     * touched" (reverting an over-sized placement attempt, see
-     * {@code StructureEditorScreen}'s max-edge guard), use {@link #removeCell()}
-     * instead - it, unlike this method, doesn't count toward the structure's
-     * bounds.
+     * "Breaks" the block at {@code pos}: marks it EXPLICIT air, still part of the design (see {@link #cells}).
+     * The editor's break tool uses it so an opening carved in an underground structure stays carved when
+     * placed elsewhere. Equivalent to {@code setBlock(pos, Blocks.AIR.defaultBlockState())}. To revert as if
+     * the position was never touched (e.g. {@code StructureEditorScreen}'s max-edge guard), use
+     * {@link #removeCell()}, which doesn't count toward the bounds.
      */
     public void setAir(BlockPos pos) {
         setBlock(pos, Blocks.AIR.defaultBlockState());
@@ -365,10 +342,7 @@ public final class StructureVoxelGrid {
         return cells.size();
     }
 
-    /**
-     * Bloques reales de la estructura, sin el aire explicito que deja borrar una celda
-     * ({@link #cellCount()} si lo cuenta).
-     */
+    /** Real blocks of the structure, without the explicit air left by erasing a cell ({@link #cellCount()} does count it). */
     public int blockCount() {
         int n = 0;
         for (BlockState s : cells.values()) if (!s.isAir()) n++;
@@ -379,29 +353,18 @@ public final class StructureVoxelGrid {
         return cells;
     }
 
-    /** Bumped on every mutation - see the field doc for what this backs. */
+    /** Bumped on every mutation - see the field doc. */
     public int version() {
         return version;
     }
 
     /**
-     * Positions actually worth drawing: cells whose all 6 neighbors are
-     * present and occlude ({@link BlockState#canOcclude()} - the same signal
-     * the vanilla chunk mesher uses for face culling) are skipped entirely,
-     * since every face of such a cell is guaranteed hidden inside the solid
-     * volume around it. This is coarser than real per-face culling (a
-     * partially-occluded cell still renders in full), but for the actual
-     * worst case here - a filled solid interior, which is exactly the
-     * scenario large structures hit - it cuts the number of
-     * {@code renderSingleBlock}/block-entity-renderer calls per frame from
-     * O(volume) to roughly O(surface area), which is the optimization that
-     * matters: interior cell count grows with the cube of the edge length,
-     * surface cells only with the square.
+     * Positions worth drawing: cells whose 6 neighbors all exist and occlude ({@link BlockState#canOcclude()},
+     * the signal vanilla's chunk mesher uses for face culling) are skipped, since every face is hidden.
+     * Coarser than per-face culling (a partly hidden cell renders in full), but for a filled solid interior
+     * it cuts the per-frame render calls from O(volume) to about O(surface area).
      * <p>
-     * Recomputed only when {@link #version} has moved past the version this
-     * was last built for - an unedited structure (the common case while
-     * orbiting the camera) reuses the same list every frame at zero extra
-     * cost.
+     * Recomputed only when {@link #version} has changed since it was last built.
      */
     public List<BlockPos> visibleCellPositions() {
         if (visibleCacheVersion == version) return visibleCellsCache;
@@ -424,28 +387,27 @@ public final class StructureVoxelGrid {
     }
 
     private boolean occludes(BlockPos p) {
-        if (p.getY() > viewMaxY) return false; // oculta por el corte de capas: la cara de abajo queda a la vista
+        if (p.getY() > viewMaxY) return false; // hidden by the layer cut: the bottom face is exposed
         BlockState s = cells.get(p);
         if (s == null || !s.canOcclude()) return false;
         try {
             VoxelShape shape = s.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
             return Block.isShapeFullBlock(shape);
         } catch (Exception ex) {
-            // A mod block whose shape lookup assumes a real level/position must
-            // never crash the visibility bake - fall back to "doesn't fully
-            // occlude" (safe: renders the cell instead of risking a hole).
+            // A mod block whose shape lookup assumes a real level/position must never break the visibility bake:
+            // treat it as "doesn't fully occlude" (renders the cell rather than risk a hole).
             return false;
         }
     }
 
-    /** Vista por capas: las celdas con Y mayor que esto no se dibujan ni se pueden apuntar. No cambia los datos. */
+    /** Layer view: cells with Y above this aren't drawn and can't be targeted. Doesn't change the data. */
     private int viewMaxY = Integer.MAX_VALUE;
 
     public int viewMaxY() { return viewMaxY; }
 
     public boolean hasLayerCut() { return viewMaxY != Integer.MAX_VALUE; }
 
-    /** Cambia el corte de capas. Sube {@link #version} para que el render se rehaga, sin marcar la estructura como modificada. */
+    /** Changes the layer cut. Bumps {@link #version} so the render is rebuilt, without marking the structure as modified. */
     public void setViewMaxY(int y) {
         if (viewMaxY == y) return;
         viewMaxY = y;
@@ -454,15 +416,12 @@ public final class StructureVoxelGrid {
 
     public void clearLayerCut() { setViewMaxY(Integer.MAX_VALUE); }
 
-    /** Para el raycast del editor: aire, o una celda escondida por el corte de capas. */
+    /** For the editor raycast: air, or a cell hidden by the layer cut. */
     public boolean isAirOrHidden(BlockPos pos) {
         return pos.getY() > viewMaxY || isAir(pos);
     }
 
-    /**
-     * Cantidad de cada bloque (sin aire), de mayor a menor. Los bloques de dos celdas (puertas,
-     * plantas altas, camas) cuentan una vez: la mitad de arriba y la cabecera no son otro bloque.
-     */
+    /** Count of each block (excluding air), highest first. Two-cell blocks (doors, tall plants, beds) count once: the top half and the head aren't another block. */
     public List<Map.Entry<Block, Integer>> materialCounts() {
         Map<Block, Integer> counts = new HashMap<>();
         for (BlockState s : cells.values()) {
@@ -481,7 +440,7 @@ public final class StructureVoxelGrid {
                 && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD;
     }
 
-    /** Celdas de {@code block}; con {@code a}/{@code b} no nulos, solo las de esa caja (inclusive). */
+    /** Cells of {@code block}; with non-null {@code a}/{@code b}, only those in that box (inclusive). */
     public List<BlockPos> cellsOfBlock(Block block, BlockPos a, BlockPos b) {
         List<BlockPos> out = new ArrayList<>();
         for (Map.Entry<BlockPos, BlockState> e : cells.entrySet()) {
@@ -492,11 +451,7 @@ public final class StructureVoxelGrid {
         return out;
     }
 
-    /**
-     * Pone {@code to} en cada celda de {@code positions}, conservando las propiedades que
-     * compartan los dos bloques (orientacion de escaleras, mitad de losas...).
-     * El caller hace {@link #pushUndoForCells} antes.
-     */
+    /** Puts {@code to} in each cell of {@code positions}, keeping the properties both blocks share (stair facing, slab half...). The caller calls {@link #pushUndoForCells} first. */
     public int replaceCells(List<BlockPos> positions, BlockState to) {
         int n = 0;
         for (BlockPos p : positions) {
@@ -529,7 +484,7 @@ public final class StructureVoxelGrid {
                 && p.getZ() >= Math.min(a.getZ(), b.getZ()) && p.getZ() <= Math.max(a.getZ(), b.getZ());
     }
 
-    /** Region copiada: celdas (incluido el aire explicito) relativas a su esquina minima, con su NBT. */
+    /** Copied region: cells (including explicit air) relative to its minimum corner, with their NBT. */
     public record Clip(Map<BlockPos, BlockState> cells, Map<BlockPos, CompoundTag> nbt, int sizeX, int sizeY, int sizeZ) {
         public boolean isEmpty() { return cells.isEmpty(); }
     }
@@ -549,14 +504,14 @@ public final class StructureVoxelGrid {
                 Math.abs(a.getX() - b.getX()) + 1, Math.abs(a.getY() - b.getY()) + 1, Math.abs(a.getZ() - b.getZ()) + 1);
     }
 
-    /** Celdas ocupadas dentro de la caja (inclusive). */
+    /** Occupied cells inside the box (inclusive). */
     public List<BlockPos> cellsInBox(BlockPos a, BlockPos b) {
         List<BlockPos> out = new ArrayList<>();
         for (BlockPos p : cells.keySet()) if (inBox(p, a, b)) out.add(p);
         return out;
     }
 
-    /** Posiciones que un pegado en {@code origin} va a tocar (para el deshacer acotado). */
+    /** Positions a paste at {@code origin} will touch (for the scoped undo). */
     public List<BlockPos> clipTargets(Clip clip, BlockPos origin) {
         List<BlockPos> out = new ArrayList<>(clip.cells().size());
         for (BlockPos rel : clip.cells().keySet()) out.add(origin.offset(rel));
@@ -596,16 +551,16 @@ public final class StructureVoxelGrid {
     /** Dimension id (e.g. "minecraft:overworld") the scan origin above is in, or null alongside a null origin. */
     public String getScanDimension() { return scanDimension; }
 
-    /** Called by {@code StructureNbtIO#fromTag} when the loaded tag carries scan provenance. Does not mark the grid dirty - provenance is metadata, not an edit. */
+    /** Called by {@code StructureNbtIO#fromTag} when the loaded tag carries scan provenance. Doesn't mark the grid dirty: provenance is metadata, not an edit. */
     public void setScanOrigin(BlockPos origin, String dimension) {
         this.scanOrigin = origin;
         this.scanDimension = dimension;
     }
 
-    /** enum name() de {@code StructureTerrainAdjustment}, "NONE" por defecto. */
+    /** enum name() of {@code StructureTerrainAdjustment}, "NONE" by default. */
     public String getTerrainAdjustment() { return terrainAdjustment; }
 
-    /** Llamado por el toggle del editor (marca dirty) y por {@code StructureNbtIO#fromTag} al cargar (fromTag ya llama markClean() despues, ver su doc). */
+    /** Called by the editor toggle (marks dirty) and by {@code StructureNbtIO#fromTag} on load (fromTag calls markClean() afterwards, see its doc). */
     public void setTerrainAdjustment(String mode) {
         String safe = (mode == null || mode.isEmpty()) ? "NONE" : mode;
         if (!safe.equals(terrainAdjustment)) {
@@ -615,12 +570,12 @@ public final class StructureVoxelGrid {
         }
     }
 
-    /** Read-only view of the currently held scanned-mob tags (opaque - see {@link #scannedEntities} field doc). */
+    /** Read-only view of the held scanned-mob tags (opaque - see {@link #scannedEntities}). */
     public List<CompoundTag> scannedEntitiesView() {
         return Collections.unmodifiableList(scannedEntities);
     }
 
-    /** Replaces the held scanned-mob tags wholesale - called by {@code StructureNbtIO} on load, same pass-through role {@link #setBlockEntityNbt()} plays for TE nbt. */
+    /** Replaces the held scanned-mob tags wholesale; called by {@code StructureNbtIO} on load, like {@link #setBlockEntityNbt()} for TE nbt. */
     public void setScannedEntities(List<CompoundTag> entities) {
         scannedEntities.clear();
         scannedEntities.addAll(entities);
@@ -635,18 +590,10 @@ public final class StructureVoxelGrid {
     }
 
     /**
-     * Attaches (or, with a null nbt, clears) block-entity NBT for a cell.
-     * Called by {@code StructureNbtIO} while loading (id load flow marks
-     * clean right after, so this alone doesn't leave a just-loaded
-     * structure looking dirty), and by
-     * {@code StructureBlockEntityNbtScreen}'s save callback when the
-     * player hand-edits a chest/spawner/sign's nbt from the GUI - that
-     * second caller DOES need {@link #dirty} set, since it's a real
-     * player edit that should be reflected by Save/the "*" dirty marker
-     * same as any block placement is. Setting it unconditionally here is
-     * harmless for the load path too (whatever calls this during load
-     * already calls {@link #markClean()} right after via copyFrom()/the
-     * screen's applyLoadResult).
+     * Attaches (or, with null, clears) block-entity NBT for a cell. Called by {@code StructureNbtIO} while
+     * loading and by {@code StructureBlockEntityNbtScreen} when the player edits a chest/spawner/sign's nbt.
+     * It always sets {@link #dirty}, which the GUI edit needs; the load path calls {@link #markClean()} right
+     * after (via copyFrom()/applyLoadResult).
      */
     public void setBlockEntityNbt(BlockPos pos, CompoundTag nbt) {
         BlockPos key = pos.immutable();
@@ -669,14 +616,14 @@ public final class StructureVoxelGrid {
         return spawnCaps.containsKey(pos);
     }
 
-    /** Places (or replaces) a spawn cap marker at a cell - the structure editor's SPAWN_CAP tool LMB action. */
+    /** Places (or replaces) a spawn cap marker at a cell - the SPAWN_CAP tool's left-click. */
     public void setSpawnCap(BlockPos pos, StructureSpawnCap cap) {
         spawnCaps.put(pos.immutable(), cap);
         dirty = true;
         version++;
     }
 
-    /** Removes the spawn cap marker at a cell, if any - the structure editor's SPAWN_CAP tool RMB action. No-op if that cell has none. */
+    /** Removes the spawn cap marker at a cell, if any - the SPAWN_CAP tool's right-click. No-op if that cell has none. */
     public void removeSpawnCap(BlockPos pos) {
         if (spawnCaps.remove(pos) != null) {
             dirty = true;
@@ -684,12 +631,12 @@ public final class StructureVoxelGrid {
         }
     }
 
-    /** Read-only view of every placed spawn cap, keyed by local position - consumed by {@code StructureSceneRenderer} for the marker outline and by {@code StructureNbtIO} for save/load. */
+    /** Read-only view of every placed spawn cap, keyed by local position; used by {@code StructureSceneRenderer} for the marker outline and by {@code StructureNbtIO} for save/load. */
     public Map<BlockPos, StructureSpawnCap> spawnCapsView() {
         return Collections.unmodifiableMap(spawnCaps);
     }
 
-    /** Bulk-replaces every spawn cap marker - used by {@code StructureNbtIO} on load, same pass-through role {@link #setScannedEntities()} plays for scanned mobs. */
+    /** Replaces every spawn cap marker; used by {@code StructureNbtIO} on load, like {@link #setScannedEntities()} for scanned mobs. */
     public void setSpawnCaps(Map<BlockPos, StructureSpawnCap> caps) {
         spawnCaps.clear();
         spawnCaps.putAll(caps);
@@ -697,13 +644,7 @@ public final class StructureVoxelGrid {
         version++;
     }
 
-    /**
-     * Bulk-replaces this grid's cells, preserved TE nbt, scanned mob
-     * entries, and id with another grid's - used by the load flow so a
-     * freshly-loaded grid's data (including any TE nbt/scanned mobs)
-     * transfers over without a manual cell-by-cell loop that would
-     * otherwise drop it.
-     */
+    /** Replaces this grid's cells, TE nbt, scanned mobs and id with another grid's; used by the load flow so all of it carries over (a cell-by-cell copy would drop the nbt/mobs). */
     public void copyFrom(StructureVoxelGrid other) {
         cells.clear();
         cells.putAll(other.cells);
@@ -737,17 +678,9 @@ public final class StructureVoxelGrid {
     /**
      * Inclusive [min,max] bounding box of occupied cells, or null if empty.
      * <p>
-     * Cached the same way {@link #visibleCellPositions()} is (keyed off
-     * {@link #version}): this is called every frame the structure editor is
-     * open - once per {@code VoxelRaycast.cast} (mouse-hover picking) and
-     * once more from the right panel's size readout - not just on edits.
-     * Uncached, that's a full O(cell count) scan of the grid twice per
-     * frame just to move the mouse or orbit the camera, which barely
-     * registers for a small structure but becomes real, measurable frame
-     * time on a large one - exactly the structures raising
-     * {@code structure_editor_max_edge} makes more common. An unedited
-     * structure now reuses the same two {@link BlockPos} instances every
-     * frame at zero extra cost, same as the visible-cells cache already did.
+     * Cached by {@link #version} like {@link #visibleCellPositions()}: it's called every frame while the
+     * editor is open (once per {@code VoxelRaycast.cast} for hover picking and once for the size readout), and
+     * uncached that would be two O(cell count) scans per frame, noticeable on large structures.
      */
     public BlockPos[] computeBounds() {
         if (cells.isEmpty()) return null;
@@ -782,14 +715,10 @@ public final class StructureVoxelGrid {
     }
 
     /**
-     * Pre-flight guard: true if the union of the current
-     * bounds and the box spanned by {@code extraA}/{@code extraB}
-     * (inclusive, corners in any order) would exceed {@code maxEdge} on
-     * any axis - WITHOUT mutating anything. Lets {@code StructureEditorScreen}'s
-     * box/line tools reject an oversized bulk fill up front, the same way
-     * single-block placement already rejects one cell that would push the
-     * grid over the limit, instead of committing a possibly-large edit and
-     * then having to unwind it.
+     * Pre-flight check: true if the union of the current bounds and the box spanned by
+     * {@code extraA}/{@code extraB} (inclusive, corners in any order) would exceed {@code maxEdge} on any axis,
+     * WITHOUT mutating anything. Lets {@code StructureEditorScreen}'s box/line tools reject an oversized fill
+     * up front, like single-block placement does, instead of committing it and unwinding it.
      */
     public boolean wouldExceedMaxEdge(BlockPos extraA, BlockPos extraB, int maxEdge) {
         int minX = Math.min(extraA.getX(), extraB.getX());
@@ -828,16 +757,13 @@ public final class StructureVoxelGrid {
     }
 
     /**
-     * Fills the axis-aligned box spanned by {@code a}/{@code b} (inclusive,
-     * corners in any order) with a lattice pattern rather than a solid fill:
-     * only cells sitting on a horizontal {@code spacing}-cell grid (measured
-     * from the box's min X/Z corner) are touched, at every Y layer in the
-     * box - a column at each grid intersection, spanning the full height of
-     * the box. Meant for support-pillar/lattice layouts without hand-placing every pillar. Same
-     * undo/size-guard discipline as {@link #fillBox()} - the caller's job.
+     * Fills the box spanned by {@code a}/{@code b} (inclusive, corners in any order) with a lattice instead
+     * of a solid fill: only cells on a horizontal {@code spacing}-cell grid (from the box's min X/Z corner)
+     * are touched, at every Y layer, giving a column at each intersection. For support-pillar layouts. Undo
+     * and the size guard are the caller's job, as with {@link #fillBox()}.
      *
      * @param spacing distance in cells between grid lines, minimum 1 (1
-     * degenerates to a solid fill, same as {@link #fillBox()}
+     * is a solid fill, same as {@link #fillBox()}
      *                 with hollow=false)
      * @return how many cells were touched
      */
@@ -864,13 +790,10 @@ public final class StructureVoxelGrid {
     }
 
     /**
-     * Fills a single-cell-wide 3D line of cells from {@code a} to
-     * {@code b} (inclusive) with {@code state}, using a driving-axis
-     * Bresenham walk (all three axes stepped in lock-step against the
-     * longest one) so the line has no gaps regardless of its slope - for
-     * beams, wires, fence runs, etc. without clicking every cell by hand.
-     * Same undo/size-guard discipline as {@link #fillBox()} - the caller's
-     * job, not this method's.
+     * Fills a one-cell-wide 3D line from {@code a} to {@code b} (inclusive) with {@code state}, using a
+     * driving-axis Bresenham walk (all three axes stepped against the longest one) so the line has no gaps at
+     * any slope: beams, wires, fence runs. Undo and the size guard are the caller's job, as with
+     * {@link #fillBox()}.
      *
      * @return how many cells were touched
      */
@@ -901,11 +824,7 @@ public final class StructureVoxelGrid {
         return touched;
     }
 
-    /**
-     * Shifts every cell so the bounding box's minimum corner sits at
-     * BlockPos.ZERO. Called before save and
-     * before rotate (so rotation happens around a known-local box).
-     */
+    /** Shifts every cell so the bounding box's minimum corner sits at BlockPos.ZERO. Called before save and before rotate (so rotation happens around a known local box). */
     public void normalizeOrigin() {
         BlockPos[] b = computeBounds();
         if (b == null) return;
@@ -981,12 +900,7 @@ public final class StructureVoxelGrid {
         return copy;
     }
 
-    /**
-     * Rotates the entire structure 90 degrees clockwise around the Y axis,
-     * in place. Individual block states are rotated too (facing/axis
-     * properties), via vanilla {@link BlockState#rotate(Rotation)}, so
-     * e.g. a furnace keeps facing a sensible direction after the turn.
-     */
+    /** Rotates the whole structure 90 degrees clockwise around Y, in place. Block states are rotated too (facing/axis) via vanilla {@link BlockState#rotate(Rotation)}, so e.g. a furnace keeps a sensible facing. */
     public void rotate90() {
         normalizeOrigin();
         int[] size = computeSize();
@@ -1020,7 +934,7 @@ public final class StructureVoxelGrid {
         assert sizeX >= 0;
     }
 
-    /** Mirrors the entire structure across the X axis (left/right swap), in place. Block states are mirrored too (a stair's facing, a door's hinge, etc.) via vanilla {@link BlockState#mirror(Mirror)}, same as {@link #rotate90()} does for rotation. */
+    /** Mirrors the whole structure across the X axis (left/right swap), in place. Block states are mirrored too (stair facing, door hinge...) via vanilla {@link BlockState#mirror(Mirror)}, as {@link #rotate90()} does for rotation. */
     public void flipX() {
         flip(true);
     }
@@ -1035,7 +949,7 @@ public final class StructureVoxelGrid {
         int[] size = computeSize();
         if (size == null) return;
         int sizeX = size[0], sizeZ = size[2];
-        // alongX invierte la X de las posiciones; en Minecraft FRONT_BACK invierte X y LEFT_RIGHT invierte Z
+        // alongX flips the X of the positions; in Minecraft FRONT_BACK flips X and LEFT_RIGHT flips Z
         Mirror mirror = alongX ? Mirror.FRONT_BACK : Mirror.LEFT_RIGHT;
         Map<BlockPos, BlockState> flipped = new HashMap<>(cells.size());
         Map<BlockPos, CompressedBlockEntity> flippedNbt = new HashMap<>(blockEntityNbt.size());
@@ -1063,7 +977,7 @@ public final class StructureVoxelGrid {
         version++;
     }
 
-    /** Mueve los mobs escaneados igual que las celdas: posicion, celda y hacia donde miran (como Entity#rotate/#mirror). */
+    /** Moves the scanned mobs like the cells: position, cell and facing (like Entity#rotate/#mirror). */
     private void transformScannedEntities(int sizeX, int sizeZ, MultiCellTransform transform) {
         if (scannedEntities.isEmpty()) return;
         List<CompoundTag> moved = new ArrayList<>(scannedEntities.size());
@@ -1178,14 +1092,14 @@ public final class StructureVoxelGrid {
 
     private final Deque<HistoryEntry> history = new ArrayDeque<>();
 
-    /** Appends one entry to the change log, dropping the oldest once {@link #MAX_HISTORY} is reached. Callers log AFTER an action completes (unlike {@link #pushUndo()}, which is called before), since the description usually needs the result (e.g. which block ended up where). */
+    /** Appends one entry to the change log, dropping the oldest once {@link #MAX_HISTORY} is reached. Callers log AFTER an action completes (unlike {@link #pushUndo()}, called before), since the description usually needs the result. */
     public void recordHistory(String description) {
         if (description == null || description.isEmpty()) return;
         if (history.size() >= MAX_HISTORY) history.removeFirst();
         history.addLast(new HistoryEntry(System.currentTimeMillis(), description));
     }
 
-    /** Newest-first snapshot of the log, safe for a caller to iterate while more entries are recorded later (it's a copy, not a live view). */
+    /** Newest-first copy of the log, safe to iterate while more entries are recorded. */
     public List<HistoryEntry> historyView() {
         List<HistoryEntry> out = new ArrayList<>(history);
         Collections.reverse(out);

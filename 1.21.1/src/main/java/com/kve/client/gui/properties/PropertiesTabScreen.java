@@ -119,7 +119,7 @@ public class PropertiesTabScreen extends Screen implements KveStudioTab {
         }
     }
 
-    /** Ver {@link ItemAttributeScreen#selectEntryById()} - llamado por {@code KveStudioShell#jumpToTab} con el id de item a abrir. */
+    /** See {@link ItemAttributeScreen#selectEntryById()} - called by {@code KveStudioShell#jumpToTab} with the item id to open. */
     public void selectItemById(String itemId) {
         if (subTab != SubTab.ITEMS) {
             subTab = SubTab.ITEMS;

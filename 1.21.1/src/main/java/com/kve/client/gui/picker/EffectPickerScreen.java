@@ -30,11 +30,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Browse-and-pick screen for {@code MobEffect}s, used by {@link ItemFoodScreen}
- * to add a "chance to apply this effect when eaten" entry to a food item.
- * Deliberately mirrors {@link AttributePickerScreen}'s layout/behavior 1:1 -
- * same search box, same scrolling row list, same vanilla-first/modded-after
- * grouping - so the two pickers feel like the same tool.
+ * Browse-and-pick screen for {@code MobEffect}s, used by {@link ItemFoodScreen} to add a "chance to
+ * apply this effect when eaten" entry to a food item. Mirrors {@link AttributePickerScreen}'s
+ * layout and behavior (search box, scrolling rows, vanilla first then modded) so both pickers feel
+ * like the same tool.
  */
 @OnlyIn(Dist.CLIENT)
 public class EffectPickerScreen extends Screen {
@@ -169,9 +168,9 @@ public class EffectPickerScreen extends Screen {
             hov = hov || nav.isCursor(idx);
             g.fill(L + 4, ry, L + GUI_W - 12, ry + ROW_H - 1, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
 
-            // Icono del efecto y nombre en verde/rojo segun sea beneficioso o perjudicial.
+            // Effect icon, and the name in green or red for beneficial or harmful.
             KveEffectInfo.drawIcon(g, e.id, L + 7, ry + 2, 9);
-            int nsColor = e.namespace.equals("minecraft") ? 0xFF7DE0B0 : 0xFFE0B07D;
+            int nsColor = e.namespace.equals("minecraft") ? KveGuiStyle.TEXT_OK : KveGuiStyle.ACCENT_GOLD;
             KveGuiStyle.drawTextSafe(g, e.namespace + ":", L + 19, ry + 3, GUI_W - 31, nsColor);
             int nameX = L + 19 + font.width(e.namespace + ": ");
             KveGuiStyle.drawTextSafe(g, e.displayName, nameX, ry + 3, (L + GUI_W - 12) - nameX, KveEffectInfo.categoryColor(e.id));

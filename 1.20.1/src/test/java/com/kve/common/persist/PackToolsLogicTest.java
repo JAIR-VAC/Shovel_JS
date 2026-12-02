@@ -18,7 +18,7 @@ import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Notas de version, instantaneas del pack e items sin receta. */
+/** Release notes, pack snapshots and items without a recipe. */
 class PackToolsLogicTest {
 
     private static final ZoneId UTC = ZoneOffset.UTC;

@@ -7,11 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Sesion {@link EditorKeys} es la cola comun de keyPressed() de
- * los editores. Si {@code swallow()} vuelve a devolver siempre true, los
- * atajos del shell (Ctrl+Enter, Ctrl+Tab...) vuelven a quedar muertos en las
- * tabs de edicion; si {@code isFocusTab()} acepta Ctrl+Tab, el cambio de tab
- * del shell dejaria de funcionar. Logica pura (sin tipos de Minecraft).
+ * {@link EditorKeys} is the shared keyPressed() tail of the editors. If {@code swallow()} always returned
+ * true, the shell shortcuts (Ctrl+Enter, Ctrl+Tab...) would be dead in the edit tabs; if
+ * {@code isFocusTab()} accepted Ctrl+Tab, the shell's tab switching would stop working. Pure logic (no
+ * Minecraft types).
  */
 class EditorKeysTest {
 

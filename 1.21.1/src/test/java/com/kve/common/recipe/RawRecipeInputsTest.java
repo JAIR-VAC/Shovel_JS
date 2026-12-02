@@ -12,10 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Lectura de recetas existentes de otros mods desde su JSON crudo
- * Los JSON son copias literales de los jars de extrasources/.
- */
+/** Reading other mods' existing recipes from their raw JSON. The JSON files are literal copies from the extrasources/ jars. */
 class RawRecipeInputsTest {
 
     @BeforeEach

@@ -12,12 +12,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Segunda tanda "sin addons de KubeJS": Blood Magic, Ars Nouveau
- * y Goety exportan su JSON nativo. Cada forma se verifico contra el bytecode
- * del serializer real en extrasources/:
- * BloodMagic-1.18-1.20.1-3.3.8-50 (Constants$JSON, *RecipeSerializer),
- * ars_nouveau-1.20.1-4.12.7 (*Recipe$Serializer, CasterTomeData$Serializer),
- * goety-2.5.58.1 (*Recipe$Serializer, *RecipeSerializer).
+ * Blood Magic, Ars Nouveau and Goety export their native JSON without KubeJS addons. Each shape was
+ * checked against the real serializer bytecode in extrasources/: BloodMagic-1.18-1.20.1-3.3.8-50
+ * (Constants$JSON, *RecipeSerializer), ars_nouveau-1.20.1-4.12.7 (*Recipe$Serializer,
+ * CasterTomeData$Serializer), goety-2.5.58.1 (*Recipe$Serializer, *RecipeSerializer).
  */
 class NoAddonMagicModsTest {
 
@@ -269,7 +267,7 @@ class NoAddonMagicModsTest {
         assertFalse(js.contains("activationItem"), "nada de claves camelCase del addon:\n" + js);
     }
 
-    /** goety-2.5.58.1 CauldronRecipe$Serializer: ingredients[], result, take_with (opcional), levelLeft/soulCost/color. */
+    /** goety-2.5.58.1 CauldronRecipe$Serializer: ingredients[], result, take_with (optional), levelLeft/soulCost/color. */
     @Test
     void goetyCauldronExportsNativeJson() {
         RecipeData r = machine("goety:cauldron", "\"soulCost\": 1000, \"levelLeft\": 1");

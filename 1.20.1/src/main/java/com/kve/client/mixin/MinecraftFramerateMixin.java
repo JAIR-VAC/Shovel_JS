@@ -8,10 +8,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Las pantallas del editor no necesitan cientos de FPS (sin vsync
- * llegaban a 400+ y la GPU iba a fondo con la interfaz quieta). Con "Ahorro de
- * recursos" activo se limitan a EDITOR_FPS_CAP (120), igual que Minecraft limita sus propios
- * menus cuando no hay mundo cargado. Solo baja el limite, nunca lo sube.
+ * Editor screens don't need hundreds of FPS (without vsync they reached 400+ with the GPU at full
+ * load on a still interface). With "Resource saving" on they are capped at EDITOR_FPS_CAP (120), like
+ * Minecraft caps its own menus without a world loaded. It only lowers the cap, never raises it.
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftFramerateMixin {

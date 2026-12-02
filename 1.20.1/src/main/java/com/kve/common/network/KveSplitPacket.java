@@ -15,9 +15,9 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Parte de un paquete de estructura grande. Forge 1.20.1 no divide paquetes: en un servidor dedicado
- * al servidor le llegan como mucho 32767 bytes y al cliente 1 MiB, y una estructura mediana ya pasa ese limite.
- * Las partes se juntan en orden y el paquete original se maneja como si hubiera llegado entero.
+ * Part of a large structure packet. Forge 1.20.1 doesn't split packets: on a dedicated server the server
+ * receives at most 32767 bytes and the client 1 MiB, and a medium structure already exceeds that. Parts
+ * are joined in order and the original packet is handled as if it had arrived whole.
  */
 public class KveSplitPacket {
 
@@ -122,7 +122,7 @@ public class KveSplitPacket {
     private static void receiveOnServer(KveSplitPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
         ServerPlayer sender = ctxSupplier.get().getSender();
         if (sender == null || msg.kind != KIND_GENERATE) return;
-        // solo los admin pueden generar; asi nadie mas llena memoria del servidor con partes
+        // only admins can send parts, so nobody else can fill server memory with them
         if (KvePermissionManager.resolve(sender) != KvePermissionRole.ADMIN) {
             if (msg.index == 0) {
                 CraftEditorMod.LOGGER.warn("[Shovel JS] Ignored split structure upload from non-admin {}",
@@ -153,7 +153,7 @@ public class KveSplitPacket {
         }
     }
 
-    /** Suma la parte a su transferencia; devuelve los bytes completos al llegar la ultima, o null. */
+    /** Adds the part to its transfer; returns the complete bytes when the last one arrives, otherwise null. */
     private static byte[] accept(Transfer current, KveSplitPacket msg, int partSize,
                                  java.util.function.Consumer<Transfer> store, Runnable drop) {
         if (msg.total <= 0 || msg.index < 0 || msg.index >= msg.total
@@ -165,7 +165,7 @@ public class KveSplitPacket {
             current = new Transfer(msg.transferId, msg.kind, msg.total);
             store.accept(current);
         }
-        // una parte suelta o fuera de orden invalida la transferencia entera
+        // a stray or out-of-order part invalidates the whole transfer
         if (current == null || current.id != msg.transferId || current.kind != msg.kind
                 || current.total != msg.total || current.next != msg.index) {
             drop.run();

@@ -63,7 +63,7 @@ public final class ScriptWriteGuard {
         }
         try {
             backup(file);
-            // Atomico: KubeJS nunca lee un script a medio escribir en /reload.
+            // Atomic: KubeJS never reads a half-written script on /reload.
             com.kve.common.util.SafeFiles.writeAtomic(file, content);
             return true;
         } catch (IOException ex) {

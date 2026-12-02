@@ -50,8 +50,8 @@ public class KveChangeHistoryScreen extends Screen {
     }
 
     private net.minecraft.world.item.Item iconOf(String entryId) {
-        // containsKey en vez de computeIfAbsent: un "sin icono" (null) tambien queda guardado y no se
-        // vuelve a buscar recorriendo todas las recetas en cada fotograma
+        // containsKey instead of computeIfAbsent: a "no icon" (null) is stored too, so it isn't looked up
+        // again across all recipes every frame
         if (iconCache.containsKey(entryId)) return iconCache.get(entryId);
         net.minecraft.world.item.Item it;
         try { it = iconFor.apply(entryId); } catch (Exception ex) { it = null; }
@@ -68,7 +68,7 @@ public class KveChangeHistoryScreen extends Screen {
         scrollBar = new ScrollBar(L + GUI_W - 8, T + 26, ROWS_VISIBLE * ROW_H, entries.size(), ROWS_VISIBLE);
         int half = (GUI_W - 12 - 4) / 2;
         addRenderableWidget(new KvePlateButton(L + 6, T + GUI_H - 16, half, 12, Lang.c("gui.kve.pack_tools.open_btn"),
-                b -> minecraft.setScreen(new com.kve.client.gui.PackToolsScreen(this))));
+                b -> minecraft.setScreen(new com.kve.client.gui.pack.PackToolsScreen(this))));
         addRenderableWidget(new KvePlateButton(L + 10 + half, T + GUI_H - 16, half, 12, Lang.c("gui.kve.btn.close"), b -> onClose()));
     }
 

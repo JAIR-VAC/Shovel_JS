@@ -32,11 +32,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * §9: KveStudioTab-capable como
- * TagMembersScreen/TagPresetPickerScreen - standalone (setScreen(), ESC/
- * Cancelar vuelven a {@code parent}) o dockeada (via {@code DockPanel},
- * ESC/Cancelar/pick llaman {@link #onDockClose}), segun {@link #hosted}.
- * Ver Javadoc de {@link #close()}.
+ * KveStudioTab-capable like TagMembersScreen/TagPresetPickerScreen: standalone (setScreen(),
+ * ESC/Cancel return to {@code parent}) or docked (via {@code DockPanel}, ESC/Cancel/pick call
+ * {@link #onDockClose}), depending on {@link #hosted}. See {@link #close()}.
  */
 @OnlyIn(Dist.CLIENT)
 public class ItemPickerScreen extends Screen implements KveStudioTab {
@@ -85,7 +83,7 @@ public class ItemPickerScreen extends Screen implements KveStudioTab {
     private static final int TAG_ROW_H = 12;
     private static final int TAG_ROWS = VISIBLE_ROWS * SLOT / TAG_ROW_H;
 
-    /** Fluent setter: muestra el boton Item/Tag (ver {@link #allowTags}). */
+    /** Fluent setter: shows the Item/Tag button (see {@link #allowTags}). */
     public ItemPickerScreen withTagOption() {
         this.allowTags = true;
         return this;
@@ -144,7 +142,7 @@ public class ItemPickerScreen extends Screen implements KveStudioTab {
         listIndex.setTagMatcher(LIST_TAG_MATCHER);
     }
 
-    /** Fluent setter - ver {@link #onDockClose}. */
+    /** Fluent setter - see {@link #onDockClose}. */
     public ItemPickerScreen withDockClose(Runnable r) {
         this.onDockClose = r;
         return this;
@@ -166,15 +164,11 @@ public class ItemPickerScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * §9: overload de {@link KveStudioTab}
-     * - mismo bootstrap manual de {@code minecraft}/{@code font} que
-     * {@code TagMembersScreen#init(int,int,int,int)} (DockPanel nunca pasa
-     * esta instancia por {@code Minecraft#setScreen()}, ver su Javadoc).
-     * A diferencia de {@code TagMembersScreen} (§5.2, layout adaptado a
-     * ancho angosto), esta pantalla mantiene su grilla de tamaño fijo -
-     * el rect que le pasa el caller ya viene dimensionado a
-     * {@code GUI_W_DEFAULT}/{@code GUI_H_DEFAULT} (ver
-     * {@code TagEditorScreen#addPickerFor}), no a una columna angosta.
+     * {@link KveStudioTab} overload, with the same manual {@code minecraft}/{@code font} bootstrap as
+     * {@code TagMembersScreen#init(int,int,int,int)} (DockPanel never passes this instance through
+     * {@code Minecraft#setScreen()}). Unlike {@code TagMembersScreen}, this screen keeps its fixed-size
+     * grid: the caller's rect is already sized to {@code GUI_W_DEFAULT}/{@code GUI_H_DEFAULT} (see
+     * {@code TagEditorScreen#addPickerFor}).
      */
     @Override
     public void init(int x, int y, int w, int h) {
@@ -318,7 +312,7 @@ public class ItemPickerScreen extends Screen implements KveStudioTab {
                 boolean hoveringHotspot = allowNbtEdit && isNbtHotspot(sx, sy, mx, my);
                 if (mx >= sx && mx < sx + 16 && my >= sy && my < sy + 16) {
                     if (hoveringHotspot) hoveredHotspotStack = stack;
-                    else { g.fill(sx, sy, sx + 16, sy + 16, 0x60AADDFF); hoveredStack = stack; }
+                    else { g.fill(sx, sy, sx + 16, sy + 16, KveGuiStyle.withAlpha(KveGuiStyle.TEXT_INFO, 0x60)); hoveredStack = stack; }
                 }
                 if (nav.isCursor(idx)) {
                     g.hLine(sx - 1, sx + 16, sy - 1, KveGuiStyle.ACCENT_GOLD);
@@ -327,7 +321,7 @@ public class ItemPickerScreen extends Screen implements KveStudioTab {
                     g.vLine(sx + 16, sy - 1, sy + 16, KveGuiStyle.ACCENT_GOLD);
                     if (hoveredStack.isEmpty()) keyboardStack = stack;
                 }
-                if (allowNbtEdit) g.fill(sx + 10, sy, sx + 16, sy + 6, hoveringHotspot ? 0xFF446688 : 0xFF203040);
+                if (allowNbtEdit) g.fill(sx + 10, sy, sx + 16, sy + 6, hoveringHotspot ? KveGuiStyle.BORDER_OUTER : KveGuiStyle.BORDER_FIELD);
                 if (!invMode && com.kve.common.persist.CraftEditorState.isFavoriteItem(RegistryIndex.id(filtered.get(idx)))) {
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 250);

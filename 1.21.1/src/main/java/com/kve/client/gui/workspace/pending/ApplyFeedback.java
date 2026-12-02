@@ -12,13 +12,13 @@ public final class ApplyFeedback {
     public enum Level { OK, WARN }
 
     /**
-     * @param message     texto para la barra/flash y el toast (el mismo en los dos)
-     * @param reloadSent  ya se mando /reload (ajuste "Auto reload")
-     * @param offerReload falta /reload y no se mando: mostrar el boton "Ejecutar /reload"
+     * @param message     text for the bar/flash and the toast (the same in both)
+     * @param reloadSent  /reload was already sent ("Auto reload" setting)
+     * @param offerReload /reload is needed and wasn't sent: show the "Run /reload" button
      */
     public record Feedback(String message, Level level, boolean reloadSent, boolean offerReload) {}
 
-    /** Mensaje + auto reload (si corresponde). Llamar una vez por Aplicar, en el hilo del cliente. */
+    /** Message + auto reload (if applicable). Call once per Apply, on the client thread. */
     public static Feedback handle(PendingChangeManager.ApplyResult r) {
         boolean reloadSent = false;
         if (r.allSucceeded() && r.needsReload() && autoReloadEnabled()) reloadSent = sendReload();
@@ -28,7 +28,7 @@ public final class ApplyFeedback {
         return new Feedback(msg, level, reloadSent, offer);
     }
 
-    /** Solo el texto (sin mandar /reload) - para pantallas que no aplican nada propio. */
+    /** Only the text (without sending /reload), for screens that apply nothing of their own. */
     public static String message(PendingChangeManager.ApplyResult r) {
         return handle(r).message();
     }
@@ -57,7 +57,7 @@ public final class ApplyFeedback {
         return String.join(", ", names);
     }
 
-    /** Hint al Guardar (encolar), coherente con lo que dira el Aplicar. */
+    /** Hint on Save (queue), consistent with what Apply will say. */
     public static String queuedHint(ApplyMode mode) {
         return Lang.get(switch (mode) {
             case LIVE -> "gui.kve.pending.queued_hint_live";
@@ -70,7 +70,7 @@ public final class ApplyFeedback {
         return com.kve.client.gui.settings.KveClientSettings.getOrDefault(com.kve.client.gui.settings.KveClientSettings.AUTO_RELOAD, false);
     }
 
-    /** /reload como si el jugador lo tipeara; false si no hay jugador (menu principal). */
+    /** /reload as if the player typed it; false if there is no player (main menu). */
     public static boolean sendReload() {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null) return false;

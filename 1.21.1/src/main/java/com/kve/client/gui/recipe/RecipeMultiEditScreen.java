@@ -22,9 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Varias recetas abiertas a la vez, cada una en su propio editor completo (las mismas
- * herramientas de siempre), lado a lado para compararlas y editarlas. Entran tantos
- * editores como permita el ancho; arriba se elige que receta va en cada mitad.
+ * Several recipes open at once, each in its own full editor (the usual tools), side by side to
+ * compare and edit them. As many editors as the width allows; the top bar picks which recipe goes
+ * in each half.
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipeMultiEditScreen extends Screen implements KveTabHost {
@@ -54,7 +54,7 @@ public class RecipeMultiEditScreen extends Screen implements KveTabHost {
         for (int i = 0; i < MAX_PANES; i++) shown[i] = Math.min(i, Math.max(0, editors.size() - 1));
     }
 
-    /** Abre las recetas tuyas con esos ids; con una sola va directo al editor normal. */
+    /** Opens your recipes with those ids; with only one it goes straight to the normal editor. */
     public static void open(Screen parent, List<String> recipeIds) {
         List<RecipeData> found = new ArrayList<>();
         for (String id : recipeIds) {
@@ -86,7 +86,7 @@ public class RecipeMultiEditScreen extends Screen implements KveTabHost {
             }
             if (fits || n == 1) { panes = n; break; }
         }
-        // en una sola mitad no puede haber la misma receta repetida
+        // the same recipe can't be repeated in a single half
         for (int i = 1; i < panes; i++) {
             for (int j = 0; j < i; j++) if (shown[i] == shown[j]) shown[i] = nextFree(i);
         }
@@ -106,7 +106,7 @@ public class RecipeMultiEditScreen extends Screen implements KveTabHost {
     }
 
     private void buildBars() {
-        // con muchas recetas la barra se desplaza: flechas a los lados y rueda del mouse encima
+        // with many recipes the bar scrolls: arrows on the sides and the mouse wheel over it
         int chipY = 3, maxChip = 140;
         int[] widths = new int[editors.size()];
         int total = 0;
@@ -172,7 +172,7 @@ public class RecipeMultiEditScreen extends Screen implements KveTabHost {
         return -1;
     }
 
-    /** Pone esa receta en la mitad con foco; si ya estaba en la otra, se intercambian. */
+    /** Puts that recipe in the focused half; if it was already in the other one, they swap. */
     private void showInFocused(int editor) {
         int other = paneOf(editor);
         if (other >= 0) shown[other] = shown[focusPane];
@@ -197,7 +197,7 @@ public class RecipeMultiEditScreen extends Screen implements KveTabHost {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderTransparentBackground(g);
-        // si un editor cambio de modo y ya no entra en su mitad, se rearma el reparto
+        // if an editor changed mode and no longer fits its half, the split is rebuilt
         for (int i = 0; i < panes; i++) {
             if (panes > 1 && editors.get(shown[i]).minHostedWidth() > paneW) { init(); break; }
         }
@@ -218,7 +218,7 @@ public class RecipeMultiEditScreen extends Screen implements KveTabHost {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (super.mouseClicked(mx, my, btn)) return true;
         int p = paneAt(mx, my);

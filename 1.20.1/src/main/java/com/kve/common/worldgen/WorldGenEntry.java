@@ -10,24 +10,15 @@ public class WorldGenEntry {
     public String displayName = "";
     public boolean enabled = true;
 
-    /**
-     * Multi-selección de biomas (o tags "#minecraft:is_overworld") - viene
-     * de {@code BiomePickerScreen} en modo multi-select. Vacío = sin biomas
-     * elegidos todavía (bloquea commit, ver {@link #validate()}).
-     */
+    /** Selected biomes (or tags like "#minecraft:is_overworld"), from {@code BiomePickerScreen} in multi-select mode. Empty = none picked yet (blocks commit, see {@link #validate()}). */
     public List<String> biomeIds = new ArrayList<>();
 
-    /** 0..N vetas para este set de biomas. */
+    /** 0..N veins for this set of biomes. */
     public List<OreVein> oreVeins = new ArrayList<>();
 
     public TerrainPreset terrainPreset = null;
 
-    /**
-     * Donde se aplica {@link #terrainPreset}. {@link PresetTarget#LAB}
-     * (lo de siempre) crea una dimension aparte para probarlo;
-     * {@link PresetTarget#MAIN_WORLD} cambia el terreno del Overworld en los
-     * chunks nuevos (solo los presets que {@link TerrainPreset#supportsMainWorld()}).
-     */
+    /** Where {@link #terrainPreset} applies. {@link PresetTarget#LAB} creates a separate dimension to try it; {@link PresetTarget#MAIN_WORLD} changes the Overworld terrain in new chunks (only presets where {@link TerrainPreset#supportsMainWorld()}). */
     public PresetTarget presetTarget = PresetTarget.LAB;
 
     public List<String> removedFeatures = new ArrayList<>();
@@ -61,12 +52,7 @@ public class WorldGenEntry {
         return !removedFeatures.isEmpty() || !spawns.isEmpty() || !patches.isEmpty();
     }
 
-    /**
- * mismo criterio de validación humana que
-     * {@code EventEntry#validate()} - mensajes en español, uno por problema,
-     * sin abortar en el primero para que la UI pueda mostrarlos todos juntos
-     * (mismo patrón que {@code errorBadge}/helpIcon ya usan).
-     */
+    /** Same validation style as {@code EventEntry#validate()}: one readable message per problem, without stopping at the first, so the UI can show them all. */
     public List<String> validate() {
         List<String> errors = new ArrayList<>();
         if (id == null || id.isBlank() || !id.contains(":")) {
@@ -98,14 +84,10 @@ public class WorldGenEntry {
         return errors;
     }
 
-    /**
-     * Un mob que aparece (o deja de aparecer) de forma natural en los biomas
-     * de la regla. La categoria (monster/creature/...) la decide el propio
-     * tipo de entidad, igual que vanilla.
-     */
+    /** A mob that spawns (or stops spawning) naturally in the rule's biomes. The category (monster/creature/...) is decided by the entity type, as in vanilla. */
     public static class SpawnRule {
         public String entityId = "";
-        /** true = quitar los spawns de esta entidad (o #tag de entidades) en vez de agregarlos. */
+        /** true = remove this entity's (or entity #tag's) spawns instead of adding them. */
         public boolean remove = false;
         public int weight = 10;
         public int minCount = 1;
@@ -136,7 +118,7 @@ public class WorldGenEntry {
     }
 
     public static class Patch {
-        /** Id estable (mismo criterio que {@link OreVein#veinId}): el nombre de los archivos no depende del orden. */
+        /** Stable id (same idea as {@link OreVein#veinId}): file names don't depend on order. */
         public String patchId = "";
         public String block = "";
         public int tries = 32;
@@ -170,11 +152,7 @@ public class WorldGenEntry {
         }
     }
 
-    /**
-     * Una veta de mineral - mismos campos que
-     * {@code OreFeatureExporter.OreFeature} MENOS {@code biomeFilter}/{@code id},
-     * que ahora viven en {@link WorldGenEntry}.
-     */
+    /** An ore vein: same fields as {@code OreFeatureExporter.OreFeature} EXCEPT {@code biomeFilter}/{@code id}, which live in {@link WorldGenEntry}. */
     public static class OreVein {
         public String veinId = "";
         public String oreBlock = "";
@@ -188,19 +166,15 @@ public class WorldGenEntry {
 
         public enum HeightDistribution { UNIFORM, TRAPEZOID }
 
-        /**
-         * 0 = {@link #veinsPerChunk} intentos por chunk (como hasta
-         * ahora); N > 0 = una veta cada N chunks ({@code rarity_filter}), como
-         * los minerales raros vanilla (diamante grande, esmeralda...).
-         */
+        /** 0 = {@link #veinsPerChunk} attempts per chunk; N > 0 = one vein every N chunks ({@code rarity_filter}), like rare vanilla ores (large diamond, emerald...). */
         public int rarity = 0;
 
         public String deepslateOreBlock = "";
         public String deepslateReplaceableTarget = "minecraft:deepslate_ore_replaceables";
 
-        /** OreConfiguration#size en vanilla es {@code Codec.intRange(0, 64)} - por encima el configured_feature no decodifica y el biome modifier queda apuntando a un feature inexistente. */
+        /** Vanilla OreConfiguration#size is {@code Codec.intRange(0, 64)}: above that the configured_feature doesn't decode and the biome modifier points to a missing feature. */
         public static final int MAX_VEIN_SIZE = 64;
-        /** CountPlacement en vanilla es {@code IntProvider.codec(0, 256)} - misma consecuencia que {@link #MAX_VEIN_SIZE}. */
+        /** Vanilla CountPlacement is {@code IntProvider.codec(0, 256)}; same consequence as {@link #MAX_VEIN_SIZE}. */
         public static final int MAX_VEINS_PER_CHUNK = 256;
 
         public OreVein copy() {
@@ -247,27 +221,19 @@ public class WorldGenEntry {
     public enum TerrainPreset {
         FLAT, HILLY, MOUNTAINOUS, AMPLIFIED, OCEANIC;
 
-        /**
-         * Si el preset se puede aplicar al Overworld de verdad (ver
-         * {@code TerrainPresetExporter}). FLAT usa otro tipo de generador (solo
-         * en un mundo nuevo) y HILLY es el terreno normal de vanilla (no cambiaria nada).
-         */
+        /** Whether the preset can be applied to the real Overworld (see {@code TerrainPresetExporter}). FLAT uses another generator type (new worlds only) and HILLY is vanilla's normal terrain (would change nothing). */
         public boolean supportsMainWorld() {
             return this == MOUNTAINOUS || this == AMPLIFIED || this == OCEANIC;
         }
     }
 
-    /** Donde se aplica el preset de terreno - ver {@link #presetTarget}. */
+    /** Where the terrain preset applies - see {@link #presetTarget}. */
     public enum PresetTarget { LAB, MAIN_WORLD }
 
-    /** Tag de bloques (generado por Shovel JS) con la end stone: vanilla no trae uno para reemplazar en el End. */
+    /** Block tag (generated by Shovel JS) with end stone: vanilla has none to replace in the End. */
     public static final String END_ORE_REPLACEABLES = "shovel_js:end_stone_ore_replaceables";
 
-    /**
-     * Regla para una dimension entera. Cada una es la etiqueta de
-     * bioma de vanilla que cubre toda la dimension, y la roca que las vetas
-     * reemplazan ahi (piedra, netherrack/basalto/blackstone, end stone).
-     */
+    /** Rule for a whole dimension. Each one is the vanilla biome tag covering the whole dimension, and the rock veins replace there (stone, netherrack/basalt/blackstone, end stone). */
     public enum Dimension {
         OVERWORLD("#minecraft:is_overworld", "minecraft:stone_ore_replaceables"),
         NETHER("#minecraft:is_nether", "minecraft:base_stone_nether"),
@@ -281,14 +247,14 @@ public class WorldGenEntry {
             this.oreTarget = oreTarget;
         }
 
-        /** La dimension si los biomas son exactamente su etiqueta; null si es una seleccion de biomas sueltos. */
+        /** The dimension if the biomes are exactly its tag; null if it's a selection of individual biomes. */
         public static Dimension of(List<String> biomeIds) {
             if (biomeIds == null || biomeIds.size() != 1) return null;
             for (Dimension d : values()) if (d.biomeTag.equals(biomeIds.get(0))) return d;
             return null;
         }
 
-        /** True si {@code target} es la roca por defecto de alguna dimension (se puede cambiar sola al cambiar de dimension). */
+        /** True if {@code target} is some dimension's default rock (it can change on its own when the dimension changes). */
         public static boolean isDefaultTarget(String target) {
             for (Dimension d : values()) if (d.oreTarget.equals(target)) return true;
             return false;

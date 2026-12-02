@@ -30,7 +30,7 @@ import java.util.Set;
 @OnlyIn(Dist.CLIENT)
 final class RecipeIndex {
 
-    /** Un ingrediente agrupado: lo que se muestra (con la cantidad), el tag si es tag, y cuantas otras opciones tiene. */
+    /** A grouped ingredient: what is shown (with the amount), the tag if it is a tag, and how many other options it has. */
     static final class Ing {
         final ItemStack shown;
         final String tag;
@@ -38,7 +38,7 @@ final class RecipeIndex {
         Ing(ItemStack shown, String tag, int alternatives) { this.shown = shown; this.tag = tag; this.alternatives = alternatives; }
     }
 
-    /** Una receta del grafo: del juego ({@link #recipe}) o un borrador del editor sin aplicar ({@link #draft}). */
+    /** A graph recipe: from the game ({@link #recipe}) or an unapplied editor draft ({@link #draft}). */
     static final class Entry {
         final RecipeHolder<?> recipe;
         final RecipeData draft;
@@ -245,7 +245,7 @@ final class RecipeIndex {
         return new ItemStack(Items.CRAFTING_TABLE);
     }
 
-    /** Copia editable de una receta del grafo y el id original a quitar al guardarla (null si ya es propia). */
+    /** Editable copy of a graph recipe and the original id to remove when saving it (null if it is already yours). */
     record Editable(RecipeData data, String removal) {}
 
     Editable editable(Entry e) {
@@ -258,7 +258,7 @@ final class RecipeIndex {
         }
     }
 
-    /** Copia campo a campo: el borrador en cola no se toca hasta Guardar. */
+    /** Field-by-field copy: the queued draft is untouched until Save. */
     static RecipeData copyOf(RecipeData src) {
         RecipeData out = new RecipeData();
         for (java.lang.reflect.Field f : RecipeData.class.getFields()) {

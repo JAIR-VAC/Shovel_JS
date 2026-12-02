@@ -10,13 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Velocidad de ataque del Mob Editor para mobs cuerpo a cuerpo (ver
- * {@link MobAttackSpeed}). {@code getAttackInterval()} es el cooldown entre
- * golpes (20 ticks fijos en vanilla); verificado en el jar de Forge
- * 1.20.1-47.2.0: {@code protected int getAttackInterval()} y
- * {@code protected final PathfinderMob mob}.
- */
+/** Mob Editor attack speed for melee mobs (see {@link MobAttackSpeed}). {@code getAttackInterval()} is the cooldown between hits (fixed 20 ticks in vanilla); Forge 1.20.1 has {@code protected int getAttackInterval()} and {@code protected final PathfinderMob mob}. */
 @Mixin(MeleeAttackGoal.class)
 public abstract class MeleeAttackGoalMixin {
 

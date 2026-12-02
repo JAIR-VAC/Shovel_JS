@@ -15,7 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** "Editar existentes": conversion de ofertas y edicion del comerciante errante. */
+/** "Edit existing": offer conversion and wandering trader editing. */
 class ExistingTradeProbeTest {
 
     @Test

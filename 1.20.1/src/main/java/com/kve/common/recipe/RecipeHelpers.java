@@ -13,14 +13,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
 
-/**
- * Ayudas del editor de recetas sin nada de pantalla: coste en
- * materiales, id sugerido, receta inversa y variantes de horno.
- */
+/** Recipe editor helpers with no screen code: material cost, suggested id, reverse recipe and furnace variants. */
 public final class RecipeHelpers {
     private RecipeHelpers() {}
 
-    /** Clave de un ingrediente para el resumen: "#tag" o id del item. */
+    /** Ingredient key for the summary: "#tag" or item id. */
     public static String ingredientKey(ItemStack s) {
         String tag = TagIngredient.tagOf(s);
         if (tag != null) return "#" + tag;
@@ -28,7 +25,7 @@ public final class RecipeHelpers {
         return k == null ? "?" : k.toString();
     }
 
-    /** Cuantos de cada ingrediente pide la receta, en el orden en que aparecen. */
+    /** How many of each ingredient the recipe needs, in order of appearance. */
     public static Map<String, Integer> cost(List<ItemStack> ingredients) {
         Map<String, Integer> out = new LinkedHashMap<>();
         for (ItemStack s : ingredients) {
@@ -38,18 +35,14 @@ public final class RecipeHelpers {
         return out;
     }
 
-    /** "4× iron_ingot, 1× #forge:rods" - sin namespace minecraft para que entre en una linea. */
+    /** "4× iron_ingot, 1× #forge:rods": no minecraft namespace so it fits on one line. */
     public static String describeCost(Map<String, Integer> cost) {
         List<String> parts = new ArrayList<>();
         cost.forEach((k, n) -> parts.add(n + "× " + (k.startsWith("minecraft:") ? k.substring(10) : k)));
         return String.join(", ", parts);
     }
 
-    /**
-     * Id legible a partir del resultado ("create:brass_ingot" -> "brass_ingot"),
-     * con sufijo _2, _3... si ya esta en uso. Mejor que un id aleatorio: en el
-     * script y en JEI se entiende que receta es.
-     */
+    /** Readable id from the result ("create:brass_ingot" -> "brass_ingot"), with a _2, _3... suffix if taken, so the script and JEI show which recipe it is. */
     public static String suggestId(String outputId, Predicate<String> inUse) {
         String base = outputId == null || outputId.isBlank() ? "recipe"
                 : outputId.substring(outputId.indexOf(':') + 1).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_./-]", "_");
@@ -59,10 +52,9 @@ public final class RecipeHelpers {
     }
 
     /**
-     * La receta que deshace esta: si todos los ingredientes son el MISMO item
-     * (tipico bloque de almacenamiento: 9 lingotes -> 1 bloque) y la salida
-     * es 1, devuelve un borrador shapeless "salida -> N ingredientes". null si
-     * no aplica (mezcla de items, tags, o salida multiple).
+     * The recipe that undoes this one: if every ingredient is the SAME item (typical storage block: 9 ingots
+     * -> 1 block) and the output is 1, returns a shapeless draft "output -> N ingredients". null otherwise
+     * (mixed items, tags, or multiple output).
      */
     public static RecipeData reverseOf(RecipeData d) {
         if (d.output == null || d.output.isEmpty() || d.output.getCount() != 1) return null;
@@ -88,7 +80,7 @@ public final class RecipeHelpers {
         return r;
     }
 
-    /** Tipos de coccion vanilla y su tiempo por defecto (ticks), como en las recetas vanilla. */
+    /** Vanilla cooking types and their default time (ticks), as in the vanilla recipes. */
     public static final Map<String, Integer> COOKING_TYPES = new LinkedHashMap<>();
     static {
         COOKING_TYPES.put("minecraft:smelting", 200);
@@ -102,10 +94,9 @@ public final class RecipeHelpers {
     }
 
     /**
-     * Copia de una receta de horno para otro tipo de coccion, con el
-     * {@code cookingtime} escalado en la misma proporcion que vanilla (el alto
-     * horno tarda la mitad). La experiencia y el resto del JSON extra se
-     * conservan. null si {@code d} no es de coccion o ya es de ese tipo.
+     * Copy of a furnace recipe for another cooking type, with {@code cookingtime} scaled in the same ratio
+     * as vanilla (the blast furnace takes half). Experience and the rest of the extra JSON are kept. null
+     * if {@code d} isn't a cooking recipe or is already that type.
      */
     public static RecipeData cookingVariant(RecipeData d, String targetType) {
         if (!isCooking(d) || !COOKING_TYPES.containsKey(targetType) || targetType.equals(d.customTypeId)) return null;

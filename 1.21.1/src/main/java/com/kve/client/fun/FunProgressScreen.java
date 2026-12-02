@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Ventana de carga del aleatorizador: paso actual, barra, porcentaje y tiempo restante; al final, el resumen. */
+/** Randomizer progress window: current step, bar, percentage and time left; the summary at the end. */
 @OnlyIn(Dist.CLIENT)
 public class FunProgressScreen extends Screen {
 

@@ -17,16 +17,14 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public final class MiniItemIcon {
     private MiniItemIcon() {}
 
-    public static final int BORDER = 0xFF2A4A6A;
-    public static final int BG = 0xFF080C18;
 
     /**
-     * Icono de {@code size}px con su interior en (x, y); el borde ocupa
-     * desde (x-1, y-1) hasta (x+size+1, y+size+1). {@code item} null = marco vacio.
+     * Icon of {@code size}px with its inside at (x, y); the border spans from (x-1, y-1) to
+     * (x+size+1, y+size+1). A null {@code item} draws an empty frame.
      */
     public static void draw(GuiGraphics g, int x, int y, int size, Item item) {
-        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, KveGuiStyle.th(BORDER));
-        g.fill(x, y, x + size, y + size, KveGuiStyle.th(BG));
+        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, KveGuiStyle.BORDER_SUBTLE);
+        g.fill(x, y, x + size, y + size, KveGuiStyle.BG_FIELD);
         if (item == null) return;
         float scale = size / 16f;
         g.pose().pushPose();
@@ -36,21 +34,21 @@ public final class MiniItemIcon {
         g.pose().popPose();
     }
 
-    /** Item por id; null si esta vacio, es invalido o no existe. */
+    /** Item by id; null if empty, invalid or missing. */
     public static Item item(String id) {
         ResourceLocation rl = parse(id);
         if (rl == null) return null;
         return BuiltInRegistries.ITEM.getOptional(rl).filter(it -> it != Items.AIR).orElse(null);
     }
 
-    /** Item de un bloque por id (bloques sin item, ej. fuego, -> null). */
+    /** Item of a block by id (blocks without an item, e.g. fire, -> null). */
     public static Item block(String id) {
         ResourceLocation rl = parse(id);
         if (rl == null) return null;
         return BuiltInRegistries.BLOCK.getOptional(rl).map(Block::asItem).filter(it -> it != Items.AIR).orElse(null);
     }
 
-    /** Primer item de un tag de items (con o sin '#'), como representante visual; null si el tag esta vacio o no existe. */
+    /** First item of an item tag (with or without '#') as a visual stand-in; null if the tag is empty or missing. */
     public static Item firstOfItemTag(String tagId) {
         ResourceLocation rl = parse(tagId);
         if (rl == null) return null;
@@ -60,7 +58,7 @@ public final class MiniItemIcon {
                 .orElse(null);
     }
 
-    /** Item para un id que puede ser un tag de items (ofertas de trade, ingredientes). */
+    /** Item for an id that may be an item tag (trade offers, ingredients). */
     public static Item itemOrTag(String id, boolean isTag) {
         if (isTag || (id != null && id.startsWith("#"))) return firstOfItemTag(id);
         return item(id);

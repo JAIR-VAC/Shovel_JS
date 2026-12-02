@@ -23,21 +23,14 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * a GUI-drawn file browser, anchored to {@link ImportRoot#root()}
- * (never the real filesystem root - see that class' doc for the traversal
- * guard this screen relies on), listing every {@code .png} the player has
- * dropped into that folder. Same list/scroll/filter shell as
- * {@code NamespacePickerScreen}, simplified (no {@link com.kve.client.gui.VirtualListWidget}
- * word-index - a flat "drop your PNGs here" folder is never going to have
- * enough entries to need it).
+ * GUI-drawn file browser anchored to {@link ImportRoot#root()} (never the real filesystem root - see
+ * that class for the traversal guard), listing every {@code .png} the player dropped into that folder.
  * <p>
- * Only ever reached two ways: the player explicitly set
- * {@code file_picker=ingame} in the config, or {@link com.kve.client.customitem.TexturePicker}
- * fell back here after the native dialog threw. Either way this screen is the only place a picked path has to pass
- * {@link TextureValidation} before the callback ever fires - blocking
- * errors (wrong extension, too large) refuse the pick outright with
- * {@link #flash}; the non-blocking "not a recommended size" check
- * still lets the pick through but warns.
+ * Reached when the player set {@code file_picker=ingame} in the config, or when
+ * {@link com.kve.client.customitem.TexturePicker} falls back here after the native dialog threw. A
+ * picked path must pass {@link TextureValidation} before the callback fires: blocking errors (wrong
+ * extension, too large) refuse the pick with {@link #flash}; the non-blocking "not a recommended size"
+ * check lets it through with a warning.
  */
 @OnlyIn(Dist.CLIENT)
 public class TexturePickerScreen extends Screen {
@@ -60,7 +53,7 @@ public class TexturePickerScreen extends Screen {
     private String flashMsg = "";
     private long flashAt = 0;
 
-    /** {@code callback} receives the picked file as a root-relative display string (same shape {@link ImportRoot#listPngFiles()} returns) - {@link com.kve.client.customitem.TexturePicker} is the one that resolves it back to an absolute path via {@link ImportRoot#resolveSafe()}, so this screen never has to hand out anything outside root itself. */
+    /** {@code callback} receives the picked file as a root-relative display string (the shape {@link ImportRoot#listPngFiles()} returns); {@link com.kve.client.customitem.TexturePicker} resolves it to an absolute path via {@link ImportRoot#resolveSafe()}, so this screen never hands out anything outside root. */
     public TexturePickerScreen(Screen parent, Consumer<String> callback) {
         super(Lang.c("gui.kve.itemcreator.picker.title"));
         this.parent = parent;
@@ -100,7 +93,7 @@ public class TexturePickerScreen extends Screen {
         if (scrollBar != null) scrollBar.setTotals(filtered.size(), ROWS_VISIBLE);
     }
 
-    /** Validates {@code rel} (blocking checks only - see class doc) and, if it passes, fires the callback and closes; a size warning that isn't blocking still gets flashed first via {@link #pickWithWarning}. */
+    /** Validates {@code rel} (blocking checks only - see the class doc) and, if it passes, fires the callback and closes; a non-blocking size warning is flashed first via {@link #pickWithWarning}. */
     private void pick(String rel) {
         Path abs = ImportRoot.resolveSafe(ImportRoot.root(), rel).orElse(null);
         if (abs == null) { flash(Lang.get("gui.kve.itemcreator.picker.not_png")); return; }

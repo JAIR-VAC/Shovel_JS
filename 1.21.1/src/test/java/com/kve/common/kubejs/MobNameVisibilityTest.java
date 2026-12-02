@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** "nombre visible siempre" sin nombre escrito no debe deshacerse. */
+/** "always show name" without a typed name must not be undone. */
 class MobNameVisibilityTest {
 
     private static String body(KubeJSMobExporter.MobEntry e) {

@@ -20,10 +20,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Informe por mod: "¿que cambie de este mod?". Izquierda, los
- * mods que el proyecto referencia (mas referencias primero); derecha, cada
- * referencia agrupada por editor. Sirve antes de sacar o actualizar un mod
- * del pack: muestra exactamente que recetas/tags/loot/trades se rompen.
+ * Per-mod report: "what did I change of this mod?". Left: the mods the project references (most
+ * references first); right: each reference grouped by editor. Useful before removing or updating a
+ * mod from the pack: shows exactly which recipes/tags/loot/trades break.
  */
 @OnlyIn(Dist.CLIENT)
 public class ModReportScreen extends Screen {

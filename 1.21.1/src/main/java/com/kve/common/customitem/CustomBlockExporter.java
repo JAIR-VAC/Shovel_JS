@@ -73,7 +73,7 @@ public final class CustomBlockExporter {
         return sb.toString();
     }
 
-    /** Tags de herramienta (que herramienta lo pica y desde que nivel) mas los que escribio el jugador. */
+    /** Tool tags (which tool mines it and from which level) plus the ones the player typed. */
     static List<String> blockTags(CustomBlockDraft d) {
         List<String> out = new ArrayList<>();
         if (d.toolType != null && !d.toolType.isEmpty()) out.add("minecraft:mineable/" + d.toolType);

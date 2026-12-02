@@ -45,14 +45,11 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Editor visual de NBT para un ItemStack individual: encantamientos,
- * datos numericos comunes (damage, energy, burn time, etc. via campos
- * personalizados), un contenedor de fluido generico, y un editor de
- * texto NBT/SNBT crudo con validacion. Pensado para usarse desde el
- * grid de recetas (CraftEditorScreen) y desde el selector de items
- * (ItemPickerScreen), de forma que las recetas puedan usar items con
- * encantamientos, energia (RF/FE), fluidos o datos custom de otros mods
- * (AE2, Mekanism, etc.) en vez de perder esa informacion.
+ * Visual NBT editor for a single ItemStack: enchantments, common numeric data (damage, energy, burn
+ * time, etc. via custom fields), a generic fluid container, and a raw NBT/SNBT text editor with
+ * validation. Used from the recipe grid (CraftEditorScreen) and the item picker (ItemPickerScreen),
+ * so recipes can use items with enchantments, energy (RF/FE), fluids or custom data from other mods
+ * (AE2, Mekanism, etc.).
  */
 @OnlyIn(Dist.CLIENT)
 public class NbtEditorScreen extends Screen {
@@ -73,11 +70,9 @@ public class NbtEditorScreen extends Screen {
     private static final String[] RESERVED_NUMERIC_KEYS =
             { "Damage", "Unbreakable", "CustomModelData", "RepairCost" };
 
-    // Bounds for the cheap pre-flight probe run before ever calling
-    // CompoundTag#toString() on an item's tag for the Raw tab - see
-    // isSafeToStringify(). Kept comfortably above what any normal item
-    // needs (a handful to a few hundred NBT nodes) but well short of what
-    // would actually hitch the render thread or risk a stack overflow.
+    // Bounds for the cheap probe run before calling CompoundTag#toString() on an item's tag for the Raw
+    // tab (see isSafeToStringify()): well above any normal item (up to a few hundred NBT nodes) and well
+    // below what would hitch the render thread or risk a stack overflow.
     private static final int RAW_MAX_CHARS = 8000;
     private static final int RAW_SANITY_NODE_LIMIT = 20_000;
     private static final int RAW_SANITY_DEPTH_LIMIT = 64;
@@ -609,15 +604,11 @@ public class NbtEditorScreen extends Screen {
     }
 
     /**
-     * Cheaply checks whether a tag is safe to run through
-     * CompoundTag#toString() for display. Some items (a full written book,
-     * a deeply-nested modded container, a bundle stuffed with NBT-heavy
-     * items, etc.) can carry NBT that's enormous or pathologically nested.
-     * Calling toString() directly on those builds a huge String on the
-     * render thread (visible hitch/freeze) or, for extreme nesting, blows
-     * the stack. This walks the tree counting nodes and tracking depth,
-     * bailing out the instant either limit is crossed - so the worst case
-     * cost is bounded by the limit, not by however big the real tag is.
+     * Cheaply checks whether a tag is safe to run through CompoundTag#toString() for display. Some items
+     * (a full written book, a deeply nested modded container, a bundle of NBT-heavy items) carry NBT
+     * that is enormous or pathologically nested; toString() on those builds a huge String on the render
+     * thread or, with extreme nesting, overflows the stack. This walks the tree counting nodes and depth
+     * and stops as soon as either limit is crossed, so the cost is bounded by the limit.
      */
     private boolean isSafeToStringify(Tag t, int depth, int[] nodeCount) {
         if (depth > RAW_SANITY_DEPTH_LIMIT) return false;
@@ -654,11 +645,8 @@ public class NbtEditorScreen extends Screen {
             fluidLoaded = false;
             return true;
         } catch (Throwable ex) {
-            // Throwable, not just Exception: TagParser is a recursive-descent
-            // parser, so a pathological/deeply-nested SNBT string (typed by
-            // accident or pasted) throws StackOverflowError rather than a
-            // normal Exception. Catching only Exception let that crash the
-            // whole screen instead of showing a validation message.
+            // Throwable, not just Exception: TagParser is recursive descent, so a deeply nested SNBT string
+            // throws StackOverflowError. It must show a validation message, not take down the screen.
             rawErrorMsg = ex instanceof StackOverflowError
                     ? "NBT demasiado anidado"
                     : (ex.getMessage() != null ? ex.getMessage() : "NBT invalido");
@@ -787,13 +775,13 @@ public class NbtEditorScreen extends Screen {
 
         ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(workingStack.getItem());
         if (id != null) {
-            KveGuiStyle.drawTextSafe(g, id.getNamespace() + ":", px, py + 80, PREV_W - 6, 0xFF4A7A99);
+            KveGuiStyle.drawTextSafe(g, id.getNamespace() + ":", px, py + 80, PREV_W - 6, KveGuiStyle.TEXT_MUTED);
             KveGuiStyle.drawTextSafe(g, id.getPath(), px, py + 90, PREV_W - 6, KveGuiStyle.th(0xFF5A8AAA));
         }
 
         int keyCount = hasTag ? workingStack.getComponentsPatch().size() : 0;
         KveGuiStyle.drawTextSafe(g, hasTag ? (keyCount + " " + Lang.get("gui.kve.nbt.keys_label")) : Lang.get("gui.kve.nbt.no_tag"),
-                px, py + 106, PREV_W - 6, hasTag ? 0xFF88CC88 : KveGuiStyle.TEXT_MUTED);
+                px, py + 106, PREV_W - 6, hasTag ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_MUTED);
 
         int enchCount = draftEnchants.size();
         if (enchCount > 0) {
@@ -872,10 +860,10 @@ public class NbtEditorScreen extends Screen {
             int maxLines = 2;
             List<String> lines = KveGuiStyle.wrapTextSafe(font, "\u26A0 " + rawErrorMsg, boxW - 8);
             int shown = Math.min(lines.size(), maxLines);
-            g.fill(cx, labelY, cx + boxW, labelY + shown * 10 + 6, 0xC0331111);
-            g.fill(cx, labelY, cx + boxW, labelY + 1, 0xFFFF6644);
+            g.fill(cx, labelY, cx + boxW, labelY + shown * 10 + 6, KveGuiStyle.withAlpha(KveGuiStyle.dangerBg(), 0xC0));
+            g.fill(cx, labelY, cx + boxW, labelY + 1, KveGuiStyle.TEXT_ERROR);
             for (int i = 0; i < shown; i++) {
-                KveGuiStyle.drawTextSafe(g, lines.get(i), cx + 4, labelY + 3 + i * 10, boxW - 8, 0xFFFF9977);
+                KveGuiStyle.drawTextSafe(g, lines.get(i), cx + 4, labelY + 3 + i * 10, boxW - 8, KveGuiStyle.errorSoft());
             }
         }
     }
@@ -934,9 +922,7 @@ public class NbtEditorScreen extends Screen {
         return KveGuiStyle.smartBtn(x, y, w, label, b -> action.run());
     }
 
-    // sec.4.3: overload con h=12 fijo
-    // colapsa a BTN_H=14 general - el parametro h se ignora a proposito
-    // (queda en la firma solo para no romper los call sites existentes).
+    // the h parameter is ignored on purpose (always BTN_H); it stays in the signature for existing call sites.
     private Button btn(String label, int x, int y, int w, int h, Runnable action) {
         return KveGuiStyle.smartBtn(x, y, w, label, b -> action.run());
     }

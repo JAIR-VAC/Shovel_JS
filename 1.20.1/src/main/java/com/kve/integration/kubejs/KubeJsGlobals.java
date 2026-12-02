@@ -9,19 +9,15 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Nombres que un script de KubeJS puede usar sin declararlos, para
- * {@link RhinoNameCheck}: builtins de JavaScript, los bindings de KubeJS y
- * los que agregan los addons.
+ * Names a KubeJS script can use without declaring them, for {@link RhinoNameCheck}: JavaScript builtins,
+ * KubeJS bindings and those added by addons.
  * <p>
- * Los bindings reales se leen del scope vivo de cada ScriptManager (startup,
- * client y, en singleplayer, server) - asi un addon que agrega su propio
- * binding no aparece como error. Si no hay ningun scope cargado (por ejemplo
- * en un server remoto antes de que corran los client scripts) queda solo la
- * lista fija, y {@link #isGlobal()} no marca nombres que empiezan con mayuscula
- * (asi se llaman casi todos los bindings de addons que no conocemos).
+ * The real bindings are read from each ScriptManager's live scope (startup, client and, in singleplayer,
+ * server), so an addon's own binding isn't flagged. With no scope loaded (e.g. on a remote server before
+ * client scripts run) only the fixed list remains, and {@link #isGlobal()} doesn't flag capitalized names
+ * (almost every unknown addon binding is named that way).
  * <p>
- * Importa clases de KubeJS (compileOnly): solo llamar si
- * {@link KveIntegrations#isKubeJSLoaded()} es true.
+ * Imports KubeJS classes (compileOnly): only call when {@link KveIntegrations#isKubeJSLoaded()} is true.
  */
 public final class KubeJsGlobals {
 
@@ -47,7 +43,7 @@ public final class KubeJsGlobals {
 
     private static volatile Set<String> live = null;
 
-    /** Vacia el cache de bindings vivos (al tocar "Validar": puede haber recargado scripts). */
+    /** Clears the live bindings cache (on "Validate": scripts may have reloaded). */
     public static void clearCache() { live = null; }
 
     public static boolean isGlobal(String name) {

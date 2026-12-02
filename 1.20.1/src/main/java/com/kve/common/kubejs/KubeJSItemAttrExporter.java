@@ -41,9 +41,8 @@ public class KubeJSItemAttrExporter {
     }
 
     /**
-     * Modifier de un slot de Curios ("ring",
-     * "necklace",...). {@code slot} vacio = cualquier slot. Lo aplica
-     * {@code com.kve.common.itemrules.CurioAttributeEnforcer} en runtime.
+     * Modifier of a Curios slot ("ring", "necklace",...). An empty {@code slot} = any slot. Applied at
+     * runtime by {@code com.kve.common.itemrules.CurioAttributeEnforcer}.
      */
     public static class SlotAttrMod {
         public String attrId;
@@ -58,7 +57,7 @@ public class KubeJSItemAttrExporter {
             this.op     = op;
             this.slot   = slot == null ? "" : slot;
         }
-        /** Clave estable "slot|atributo" - identifica una fila en el editor y en {@link ItemEntry#curioRemoved}. */
+        /** Stable "slot|attribute" key: identifies a row in the editor and in {@link ItemEntry#curioRemoved}. */
         public String key() { return key(slot, attrId); }
         public static String key(String slot, String attrId) { return (slot == null ? "" : slot) + "|" + attrId; }
         public SlotAttrMod copy() { return new SlotAttrMod(attrId, value, op, slot); }
@@ -82,13 +81,10 @@ public class KubeJSItemAttrExporter {
     }
 
     /**
-     * Vanilla's {@code FoodProperties} exposed through the editor: nutrition
-     * (hunger restored), saturation modifier, and a list of "eating this has
-     * a chance to also apply a status effect" entries (e.g. rotten flesh's
-     * chance of Hunger, or a modded food's custom buff). {@code null} on
-     * {@link ItemEntry#food} means "no food override" - the item keeps
-     * whatever {@code FoodProperties} it already has (or none, if it isn't
-     * edible to begin with).
+     * Vanilla's {@code FoodProperties} exposed through the editor: nutrition, saturation modifier, and a
+     * list of "eating this may also apply an effect" entries (e.g. rotten flesh's chance of Hunger).
+     * {@code null} on {@link ItemEntry#food} means no food override: the item keeps its own
+     * {@code FoodProperties} (or none if it isn't edible).
      */
     public static class FoodProps {
         public int     nutrition     = 4;
@@ -109,22 +105,17 @@ public class KubeJSItemAttrExporter {
     }
 
     /**
-     * 5 features nuevas del editor de items ("Combate y
-     * efectos"), aplicadas 100% en Java por
-     * {@link com.kve.common.itemrules.ItemCombatEnforcer} (eventos Forge),
-     * no por el script KubeJS: funcionan igual en items vanilla y modded,
-     * sin reinicio de por medio mas alla del de siempre.
+     * Combat and effect features of the item editor, applied entirely in Java by
+     * {@link com.kve.common.itemrules.ItemCombatEnforcer} (Forge events), not by the KubeJS script, so they
+     * work on vanilla and modded items alike.
      * <ol>
-     *   <li>{@link #hitEffects}: efectos que el arma aplica al objetivo al
-     *       golpear cuerpo a cuerpo (con probabilidad propia).</li>
-     *   <li>{@link #passiveEffects}: efectos que recibe el jugador mientras
-     *       sostiene el item (manos) o lo lleva puesto (armadura).</li>
-     *   <li>{@link #lifestealPct}: % del daño final infligido que cura al
-     *       atacante.</li>
-     *   <li>{@link #igniteSeconds}: segundos que el objetivo queda en llamas
-     *       al ser golpeado.</li>
-     *   <li>{@link #useCooldownTicks}: enfriamiento (como la perla de ender)
-     *       tras usar el item con click derecho.</li>
+     *   <li>{@link #hitEffects}: effects the weapon applies to the target on a melee hit (with their own
+     *       chance).</li>
+     *   <li>{@link #passiveEffects}: effects the player gets while holding the item (hands) or wearing it
+     *       (armor).</li>
+     *   <li>{@link #lifestealPct}: % of the final damage dealt that heals the attacker.</li>
+     *   <li>{@link #igniteSeconds}: seconds the target burns when hit.</li>
+     *   <li>{@link #useCooldownTicks}: cooldown (like the ender pearl) after right-click use.</li>
      * </ol>
      */
     public static class CombatProps {
@@ -175,25 +166,21 @@ public class KubeJSItemAttrExporter {
 
         public boolean hideFromCreativeTab     = false;
         public boolean hideFromRecipeViewers   = false;
-        /** Nunca aparece en loot generado (drops, cofres, pesca...) - lo aplica HideFromLootModifier en runtime. */
+        /** Never appears in generated loot (drops, chests, fishing...); applied at runtime by HideFromLootModifier. */
         public boolean hideFromLoot            = false;
 
         /** null = no food override for this item. See {@link FoodProps}. */
         public FoodProps food = null;
 
-        /** null = sin propiedades de combate/efectos. Ver {@link CombatProps}. */
+        /** null = no combat/effect properties. See {@link CombatProps}. */
         public CombatProps combat = null;
 
         /**
-         * Extra lore lines shown below the
-         * item's name in its tooltip. Empty = no override, same convention
-         * as {@link #rarity}/{@link #category}. Exported as its own
-         * {@code ItemEvents.tooltip} block (see {@link #writeScript()}),
-         * NOT inside this entry's {@code event.modify()} block - the KubeJS
-         * wiki's confirmed tooltip API (kubejs.com/wiki/tutorials/tooltips,
-         * {@code event.add(id, [lines])}) lives on a different top-level
-         * event than item modification, same reasoning as
-         * {@link #hideFromCreativeTab} above.
+         * Extra lore lines shown below the item's name in its tooltip. Empty = no override, like
+         * {@link #rarity}/{@link #category}. Exported as its own {@code ItemEvents.tooltip} block (see
+         * {@link #writeScript()}), NOT inside the entry's {@code event.modify()} block: the tooltip API
+         * ({@code event.add(id, [lines])}) lives on a different top-level event than item modification, like
+         * {@link #hideFromCreativeTab}.
          */
         public List<String> tooltip = new ArrayList<>();
 
@@ -204,12 +191,11 @@ public class KubeJSItemAttrExporter {
         public Set<String> addModeAttributes = new LinkedHashSet<>();
 
         /**
-         * Atributos que el item da puesto en un slot de Curios -
-         * solo los que difieren de los que el item trae por defecto (mismo
-         * criterio que {@link #attributes}). Port del editor de 1.21.1.
+         * Attributes the item gives while worn in a Curios slot: only those that differ from the item's
+         * defaults (same rule as {@link #attributes}).
          */
         public List<SlotAttrMod> curioAttributes = new ArrayList<>();
-        /** Claves {@link SlotAttrMod#key()} de modifiers de curio por defecto que el jugador borro sin reemplazo. */
+        /** {@link SlotAttrMod#key()} keys of default curio modifiers the player deleted without replacement. */
         public Set<String> curioRemoved = new LinkedHashSet<>();
 
         public boolean hasCurioEdits() { return !curioAttributes.isEmpty() || !curioRemoved.isEmpty(); }
@@ -279,8 +265,8 @@ public class KubeJSItemAttrExporter {
     private static final Map<String, ItemEntry> ENTRIES = new LinkedHashMap<>();
 
     /**
-     * Lo ultimo aplicado (o cargado al arrancar): lo que se guarda en el estado y lo que leen
-     * los enforcers. Los borradores pendientes viven solo en ENTRIES hasta Aplicar.
+     * The last applied state (or loaded at startup): what is saved and what the enforcers read. Pending
+     * drafts live only in ENTRIES until Apply.
      */
     private static volatile Map<String, ItemEntry> APPLIED = Map.of();
 
@@ -288,7 +274,7 @@ public class KubeJSItemAttrExporter {
     public static ItemEntry getAppliedEntry(String id) { return APPLIED.get(id); }
     public static boolean hasAppliedEntries() { return !APPLIED.isEmpty(); }
 
-    /** Toma la foto de ENTRIES como aplicada; se llama al escribir el script y al cargar el estado. */
+    /** Takes the ENTRIES snapshot as applied; called when the script is written and when the state loads. */
     public static void markApplied() {
         Map<String, ItemEntry> m = new LinkedHashMap<>();
         for (Map.Entry<String, ItemEntry> e : ENTRIES.entrySet()) m.put(e.getKey(), e.getValue().copy());
@@ -302,7 +288,7 @@ public class KubeJSItemAttrExporter {
                 }
             };
 
-    /** Stages an item into ENTRIES (in-memory only, no script/state write). */
+    /** Stages an item into ENTRIES (in memory only, no script/state write). */
     public static void stageItem(ItemEntry e) {
         ItemEntry previous = ENTRIES.get(e.itemId);
         if (previous != null) pushHistory(e.itemId, previous);
@@ -315,13 +301,13 @@ public class KubeJSItemAttrExporter {
         else ENTRIES.remove(id);
     }
 
-    /** Stages an item deletion (in-memory only). */
+    /** Stages an item deletion (in memory only). */
     public static void stageDeleteItem(String id) {
         ENTRIES.remove(id);
         HISTORY.remove(id);
     }
 
-    /** Stages an undo (in-memory only, no script/state write) - see stageItem(). Returns the restored entry, or null if there's nothing to undo. */
+    /** Stages an undo (in memory only, no script/state write) - see stageItem(). Returns the restored entry, or null if there's nothing to undo. */
     public static ItemEntry stageUndo(String id) {
         Deque<ItemEntry> h = HISTORY.get(id);
         if (h == null || h.isEmpty()) return null;
@@ -330,7 +316,7 @@ public class KubeJSItemAttrExporter {
         return restored;
     }
 
-    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores whatever ENTRIES had before the undo (null if it was new). */
+    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores what ENTRIES had before the undo (null if it was new). */
     public static void discardStagedUndo(String id, ItemEntry restored, ItemEntry beforeUndoOrNull) {
         Deque<ItemEntry> h = HISTORY.computeIfAbsent(id, k -> new ArrayDeque<>());
         h.addFirst(restored);
@@ -338,7 +324,7 @@ public class KubeJSItemAttrExporter {
         else ENTRIES.remove(id);
     }
 
-    /** Stages an enabled/disabled toggle (in-memory only, no script/state write) - see stageItem(). Returns false if there's no such entry to toggle. */
+    /** Stages an enabled/disabled toggle (in memory only, no script/state write) - see stageItem(). Returns false if there's no such entry to toggle. */
     public static boolean stageSetEnabled(String id, boolean enabled) {
         ItemEntry e = ENTRIES.get(id);
         if (e == null) return false;
@@ -347,13 +333,13 @@ public class KubeJSItemAttrExporter {
         return true;
     }
 
-    /** Undoes a stageSetEnabled(): restores the previous enabled value (mirrors discardStagedItem()'s "put the old state back" contract). */
+    /** Undoes a stageSetEnabled(): restores the previous enabled value (same "put the old state back" contract as discardStagedItem()). */
     public static void discardStagedSetEnabled(String id, boolean previousEnabled) {
         ItemEntry e = ENTRIES.get(id);
         if (e != null) e.enabled = previousEnabled;
     }
 
-    /** Writes the currently staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
+    /** Writes the staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
     public static void commitItems() {
         writeScript();
         writeHideViewersScript();
@@ -430,12 +416,9 @@ public class KubeJSItemAttrExporter {
                 continue;
             }
             if (!e.category.isEmpty()) sb.append("  // category: ").append(e.category).append("\n");
-            // KubeJS solo edita atributos de Sword/Digger/Armor/Trident (ver
-            // KubeJsItemAttrSupport). Se sigue emitiendo el bloque (el
-            // try/catch de appendItemEntry() ya lo aisla y las demas
-            // propiedades del item si se aplican - los atributos van al
-            // final del cuerpo) pero el jugador se entera por el warning en
-            // vez de descubrirlo en un console.error.
+            // KubeJS only edits attributes of Sword/Digger/Armor/Trident (see KubeJsItemAttrSupport). The block
+            // is still emitted (appendItemEntry()'s try/catch isolates it, the item's other properties still apply,
+            // and attributes go last), but the player gets the warning instead of finding it in a console.error.
             String unsupported = unsupportedAttributesWarning(e);
             if (unsupported != null) {
                 sb.append("  // AVISO: ").append(unsupported).append("\n");
@@ -505,7 +488,7 @@ public class KubeJSItemAttrExporter {
         ScriptWriteGuard.writeIfValid(KveScriptPaths.itemHideViewersFileClient(), buildHideViewersScript(toHide), "shovel_js_item_hide_viewers");
     }
 
-    /** Texto del script cliente de "ocultar de visores" para {@code itemIds} - separado de la escritura a disco para poder testearlo (ver {@link #writeHideViewersScript()} por el porque de cada linea). */
+    /** Text of the client "hide from viewers" script for {@code itemIds}, separate from the disk write so it can be tested (see {@link #writeHideViewersScript()} for why each line is there). */
     static String buildHideViewersScript(List<String> itemIds) {
         StringBuilder sb = new StringBuilder();
         sb.append("// Shovel JS - Hide from Recipe Viewers (AUTO-GENERATED)\n");
@@ -539,11 +522,9 @@ public class KubeJSItemAttrExporter {
     }
 
     /**
-     * Read-only preview of exactly what {@link #writeScript()} would emit
-     * for a single item, without touching disk or the ENTRIES map. Used by
-     * {@link com.kve.client.gui.ItemAttributeScreen}'s "Preview" button, the
-     * same pattern {@code KubeJSExporter#previewRecipeJS} already
-     * established for the recipe editor.
+     * Read-only preview of exactly what {@link #writeScript()} would emit for a single item, without
+     * touching disk or ENTRIES. Used by {@link com.kve.client.gui.properties.ItemAttributeScreen}'s "Preview" button,
+     * like {@code KubeJSExporter#previewRecipeJS} for the recipe editor.
      */
     public static String previewItemJS(ItemEntry e) {
         if (e == null) return "// (sin datos de item)";
@@ -621,11 +602,10 @@ public class KubeJSItemAttrExporter {
     }
 
     /**
-     * Los modifiers que esta entry aplica, en el orden en que se emiten: los
-     * 5 core (si tienen valor y no hay un extra manual con el mismo id que
-     * los pise) y despues los extras. Fuente unica para el script generado
-     * ({@link #appendItemBody()}) y para {@code ItemAttributeEnforcer}, que
-     * aplica exactamente lo mismo en runtime via Forge - ver su javadoc.
+     * The modifiers this entry applies, in emission order: the 5 core ones (if set and not overridden by a
+     * manual extra with the same id) and then the extras. Single source for the generated script
+     * ({@link #appendItemBody()}) and for {@code ItemAttributeEnforcer}, which applies exactly the same at
+     * runtime through Forge.
      */
     public static List<AttrMod> effectiveAttributeMods(ItemEntry e) {
         List<AttrMod> out = new ArrayList<>();
@@ -645,7 +625,7 @@ public class KubeJSItemAttrExporter {
         if (!Double.isNaN(value) && !e.attributes.containsKey(attrId)) out.add(new AttrMod(attrId, value, op));
     }
 
-    /** Atributos por defecto que esta entry borra sin reemplazar (ver {@link ItemEntry#removedAttributes}). */
+    /** Default attributes this entry removes without replacement (see {@link ItemEntry#removedAttributes}). */
     public static List<String> effectiveRemovedAttributes(ItemEntry e) {
         List<String> out = new ArrayList<>();
         for (String removed : e.removedAttributes) {
@@ -714,7 +694,7 @@ public class KubeJSItemAttrExporter {
           .append("').forEach(a => item.removeAttribute('").append(attr).append("', a.id))\n");
     }
 
-    /** True si esta entry toca atributos (los 5 core, los extras, o borra alguno por defecto) - lo que {@link KubeJsItemAttrSupport} decide si KubeJS puede aplicar. */
+    /** True if this entry touches attributes (the 5 core ones, the extras, or removes a default), which {@link KubeJsItemAttrSupport} decides whether KubeJS can apply. */
     public static boolean hasAttributeEdits(ItemEntry e) {
         if (e == null) return false;
         return !Double.isNaN(e.attackDamage) || !Double.isNaN(e.attackSpeed) || !Double.isNaN(e.armor)
@@ -723,11 +703,9 @@ public class KubeJSItemAttrExporter {
     }
 
     /**
-     * Aviso (o null) de que los atributos de esta entry no se van a aplicar.
-     * Desde siempre null: {@code ItemAttributeEnforcer} aplica los
-     * atributos en runtime a CUALQUIER item (via ItemAttributeModifierEvent),
-     * no solo a las clases que KubeJS sabe editar - ver
-     * {@link KubeJsItemAttrSupport}. Se conserva la firma para los callers.
+     * Warning (or null) that this entry's attributes won't apply. Always null: {@code ItemAttributeEnforcer}
+     * applies attributes at runtime to ANY item (via ItemAttributeModifierEvent), not only to the classes
+     * KubeJS can edit - see {@link KubeJsItemAttrSupport}. The signature stays for its callers.
      */
     public static String unsupportedAttributesWarning(ItemEntry e) {
         return null;

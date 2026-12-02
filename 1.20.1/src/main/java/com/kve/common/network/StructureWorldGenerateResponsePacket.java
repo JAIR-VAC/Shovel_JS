@@ -14,7 +14,7 @@ public class StructureWorldGenerateResponsePacket {
 
     public final int requestId;
     public final boolean success;
-    /** Only meaningful when {@link #success} - the placed structure's own bounding box, for arming the client's world-build session. */
+    /** Only meaningful when {@link #success}: the placed structure's bounding box, for arming the client's world-build session. */
     public final BlockPos origin;
     public final int sizeX, sizeY, sizeZ, placedCount;
     /** Lang key for the flash message on failure; empty on success (the screen uses its own success text). */

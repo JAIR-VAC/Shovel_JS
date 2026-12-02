@@ -21,14 +21,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Editor for a single item's {@code FoodProperties}: nutrition (hunger
- * restored), saturation modifier, the always-edible/fast-food/meat flags,
- * and a scrollable list of "chance to also apply this status effect when
- * eaten" entries. Reached from {@link ItemAttributeScreen}'s "Food..."
- * button; writes back via {@link ItemAttributeScreen#applyDraftFood()}.
+ * Editor for a single item's {@code FoodProperties}: nutrition, saturation modifier, the
+ * always-edible/fast-food/meat flags, and a scrollable list of "chance to also apply this effect
+ * when eaten" entries. Reached from {@link ItemAttributeScreen}'s "Food..." button; writes back via
+ * {@link ItemAttributeScreen#applyDraftFood()}.
  * <p>
- * See {@code KubeJSItemAttrExporter#appendFoodBlock} for the caveat on the
- * exact KubeJS {@code FoodJS} method names used when this is exported.
+ * See {@code KubeJSItemAttrExporter#appendFoodBlock} for the KubeJS {@code FoodJS} method names used
+ * on export.
  */
 @OnlyIn(Dist.CLIENT)
 public class ItemFoodScreen extends Screen {
@@ -202,9 +201,8 @@ public class ItemFoodScreen extends Screen {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.food.saturation"), fx0, fy + 2, 66, KveGuiStyle.th(0xFF7BC8E0));
             fy += 20 + 20;
 
-            // Must mirror init(): "+Effect" button at fy, then +18 to sit
-            // right below it (labelY), then +10 reserved for this label
-            // before the entry rows start.
+            // Must mirror init(): "+Effect" button at fy, +18 to sit right below it (labelY), then +10
+            // reserved for this label before the entry rows start.
             int labelY = fy + 18;
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.effect.title") + " (" + effects.size() + "):",
                     fx0, labelY, GUI_W - 20, KveGuiStyle.ACCENT_GOLD);

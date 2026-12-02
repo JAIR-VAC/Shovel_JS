@@ -36,7 +36,7 @@ public final class StructureWorldBuildSession {
     public static BlockPos getGenerateAnchor() { return generateAnchor != null ? generateAnchor : origin; }
     public static int[] getSize() { return new int[]{sizeX, sizeY, sizeZ}; }
 
-    /** Whether {@code pos} falls inside the currently tracked box. False (not a crash) if the session isn't armed. */
+    /** Whether {@code pos} falls inside the tracked box. False (not a crash) if the session isn't armed. */
     public static boolean contains(BlockPos pos) {
         if (!isEnabled()) return false;
         int px = pos.getX(), py = pos.getY(), pz = pos.getZ();
@@ -54,7 +54,7 @@ public final class StructureWorldBuildSession {
         enabled = true;
     }
 
-    /** Actualiza solo el bounding box derivado ({@link #origin}/size) - a diferencia de {@link #start}, nunca toca {@link #generateAnchor} (ver su doc: solo un Generate/Scan explicito lo mueve, no el seguimiento pasivo de colocar/romper). */
+    /** Updates only the derived bounding box ({@link #origin}/size); unlike {@link #start}, it never touches {@link #generateAnchor} (only an explicit Generate/Scan moves it, not passive place/break tracking). */
     private static void setBounds(BlockPos newOrigin, int x, int y, int z) {
         origin = newOrigin.immutable();
         sizeX = Math.max(1, x);
@@ -62,7 +62,7 @@ public final class StructureWorldBuildSession {
         sizeZ = Math.max(1, z);
     }
 
-    /** Called from the "Cancelar" flow, or when a different structure is loaded into the editor - a stale box anchored at the PREVIOUS structure's world position would be actively misleading, same reasoning as {@link StructureGhostPreview#clear()}. */
+    /** Called from the "Cancel" flow, or when a different structure is loaded: a stale box at the PREVIOUS structure's world position would be misleading, same reasoning as {@link StructureGhostPreview#clear()}. */
     public static void clear() {
         enabled = false;
         origin = null;
@@ -73,7 +73,7 @@ public final class StructureWorldBuildSession {
         pendingScanCallback = null;
     }
 
-    /** Vuelca {@code grid} (contenido local, ver {@link StructureVoxelGrid#cellsView()}) a {@link #placedPositions} en espacio de mundo, relativo a {@code worldOrigin} - usado al armar la sesion desde un Generate o un Scan exitoso (ver {@link #start}'s callers), nunca desde seguimiento pasivo. Reemplaza cualquier contenido previo. */
+    /** Copies {@code grid} (local content, see {@link StructureVoxelGrid#cellsView()}) to {@link #placedPositions} in world space, relative to {@code worldOrigin}. Used when the session is armed from a successful Generate or Scan, never from passive tracking. Replaces any previous content. */
     private static void seedPlaced(StructureVoxelGrid grid, BlockPos worldOrigin) {
         placedPositions.clear();
         if (grid == null) return;
@@ -128,15 +128,13 @@ public final class StructureWorldBuildSession {
     public static int lastGenerateShiftY() { return lastGenerateShiftY; }
 
     /**
-     * Sends a {@code StructureWorldGenerateRequestPacket} for the grid's
-     * current content and arms the session on success. {@code onDone} is
-     * called with a non-null failure key on error (permission denied, too
+     * Sends a {@code StructureWorldGenerateRequestPacket} for the grid's current content and arms the
+     * session on success. {@code onDone} gets a non-null failure key on error (permission denied, too
      * large, empty grid), or null on success.
      * <p>
-     * {@code inPlace} viaja tal cual hasta {@code StructureWorldIO#place} -
-     * true = ya hay sesion armada (re-generar in-place, mismo origin de
-     * donde se escaneo, ver {@link #isEnabled()}), false = colocar copia
-     * nueva anclada al crosshair, sin sesion.
+     * {@code inPlace} goes as is to {@code StructureWorldIO#place}: true = a session is armed (regenerate
+     * in place, at the origin it was scanned from, see {@link #isEnabled()}), false = place a new copy
+     * anchored at the crosshair, without a session.
      */
     public static void requestGenerate(StructureVoxelGrid grid, BlockPos origin, boolean inPlace, Consumer<String> onDone) {
         int requestId = nextRequestId++;
@@ -184,12 +182,10 @@ public final class StructureWorldBuildSession {
     private static Consumer<StructureWorldScanResponsePacket> pendingScanCallback;
 
     /**
-     * Sends a {@code StructureWorldScanRequestPacket} for the session's
-     * CURRENT box. {@code onDone} receives the raw response packet so the
-     * caller (the editor screen) can branch on
-     * {@link StructureWorldScanResponsePacket#outcome} itself - success
-     * (merge into the grid), empty (nothing to merge, not an error), or
-     * failure (flash the reason).
+     * Sends a {@code StructureWorldScanRequestPacket} for the session's CURRENT box. {@code onDone} gets the
+     * raw response packet so the caller (the editor screen) branches on
+     * {@link StructureWorldScanResponsePacket#outcome}: success (merge into the grid), empty (nothing to
+     * merge, not an error) or failure (flash the reason).
      */
     public static void requestScan(boolean includeMobs, boolean includeAir, Consumer<StructureWorldScanResponsePacket> onDone) {
         requestScan(includeMobs, includeAir, false, onDone);

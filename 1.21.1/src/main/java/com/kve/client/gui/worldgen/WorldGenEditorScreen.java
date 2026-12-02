@@ -65,7 +65,7 @@ public class WorldGenEditorScreen extends Screen {
     private Screen shellReturnScreen = null;
     private Runnable onEmbeddedExit = null;
 
-    /** Fluent setter, llamado por {@code WorldGenListScreen} al embeber esta pantalla - ver campos de arriba. */
+    /** Fluent setter, called by {@code WorldGenListScreen} when it embeds this screen - see the fields above. */
     public WorldGenEditorScreen withEmbedding(Screen ownerTab, Screen shellReturnScreen, Runnable onEmbeddedExit) {
         this.ownerTab = ownerTab;
         this.shellReturnScreen = shellReturnScreen;
@@ -122,11 +122,10 @@ public class WorldGenEditorScreen extends Screen {
     private boolean isDirty() { return !snapshot().equals(baselineJson); }
 
     /**
-     * Copia cada campo de {@code e} al draft (vetas clonadas, nunca
-     * compartidas con la entry viva de {@link WorldGenExporter}) sin tocar
-     * widgets/init() - compartido por el constructor (pantalla todavia no
-     * abierta) y {@link #loadDraft()} (Undo/Reset sobre pantalla ya abierta),
-     * mismo reparto que EventEditorScreen#applyEntryToDraft().
+     * Copies every field of {@code e} to the draft (veins cloned, never shared with the live
+     * {@link WorldGenExporter} entry) without touching widgets/init(). Shared by the constructor (screen
+     * not open yet) and {@link #loadDraft()} (Undo/Reset on an open screen), like
+     * EventEditorScreen#applyEntryToDraft().
      */
     private void applyEntryToDraft(WorldGenEntry e) {
         currentKey = e.key();
@@ -159,7 +158,7 @@ public class WorldGenEditorScreen extends Screen {
         buildWidgets();
     }
 
-    /** Overload de {@link KveStudioTab}: WorldGenListScreen llama esto directo (sin minecraft.setScreen()) para embeber esta pantalla en el rectangulo que el shell le asigno a la lista. */
+    /** {@link KveStudioTab} overload: WorldGenListScreen calls this directly (without minecraft.setScreen()) to embed this screen in the rectangle the shell assigned to the list. */
     public void init(int x0, int y0, int w, int h) {
         if (this.minecraft == null) {
             this.minecraft = net.minecraft.client.Minecraft.getInstance();
@@ -243,7 +242,7 @@ public class WorldGenEditorScreen extends Screen {
 
         veinsHeaderY = y;
         y += SECTION_H + 2;
-        // dos formas de agregar una veta, con su nombre: desde cero, o eligiendo un mineral de la lista
+        // two ways to add a vein, named: from scratch, or picking an ore from the list
         String addVein = Lang.get("gui.kve.worldgen.editor.add_vein");
         String fromTpl = Lang.get("gui.kve.worldgen.template.menu");
         int addVeinW = KveGuiStyle.btnWidth(addVein), tplMenuW = KveGuiStyle.btnWidth(fromTpl);
@@ -432,7 +431,7 @@ public class WorldGenEditorScreen extends Screen {
         refresh();
     }
 
-    /** Lleva al jugador a la dimension de prueba del preset, parado en la superficie (spreadplayers, no una Y fija). */
+    /** Takes the player to the preset's test dimension, standing on the surface (spreadplayers, not a fixed Y). */
     private boolean inLabDimension() {
         if (minecraft == null || minecraft.level == null) return false;
         ResourceLocation here = minecraft.level.dimension().location();
@@ -577,7 +576,7 @@ public class WorldGenEditorScreen extends Screen {
     private List<String> validateBiomesAgainstRegistry(List<String> biomeIds) {
         List<String> problems = new ArrayList<>();
         RegistryAccess access = resolveRegistryAccess();
-        if (access == null) return problems; // sin mundo cargado: no se puede verificar, no bloquea el guardado.
+        if (access == null) return problems; // no world loaded: it can't be verified, so saving isn't blocked.
         try {
             var registry = access.registryOrThrow(Registries.BIOME);
             for (String id : biomeIds) {
@@ -595,9 +594,8 @@ public class WorldGenEditorScreen extends Screen {
                 }
             }
         } catch (Exception ignored) {
-            // Mismo criterio que BiomePickerScreen#refreshSource: si el
-            // registro no está disponible por la razón que sea, no bloquear
-            // el guardado por algo que no se puede confirmar.
+            // Like BiomePickerScreen#refreshSource: if the registry isn't available for any reason, don't block
+            // saving over something that can't be confirmed.
         }
         return problems;
     }
@@ -631,10 +629,9 @@ public class WorldGenEditorScreen extends Screen {
     }
 
     /**
-     * Un id inexistente en un remove_features/add_spawns no es un
-     * no-op - el HolderSet no decodifica y el mundo no carga. Las placed
-     * features solo existen en el servidor, asi que se chequean contra el
-     * integrado (singleplayer); en multijugador no se puede, no bloquea.
+     * A missing id in remove_features/add_spawns is not a no-op: the HolderSet fails to decode and the
+     * world doesn't load. Placed features only exist on the server, so they are checked against the
+     * integrated one (singleplayer); in multiplayer it can't be checked and doesn't block.
      */
     private List<String> validateExtrasAgainstRegistry(WorldGenEntry e) {
         List<String> problems = new ArrayList<>();
@@ -655,7 +652,7 @@ public class WorldGenEditorScreen extends Screen {
                     }
                 }
             } catch (Exception ignored) {
-                // registro no disponible: no se puede verificar, no bloquea.
+                // registry not available: it can't be verified, so it doesn't block.
             }
         }
         for (WorldGenEntry.SpawnRule r : e.spawns) {
@@ -841,7 +838,7 @@ public class WorldGenEditorScreen extends Screen {
 
     private void exit() {
         if (hosted && onEmbeddedExit != null) { onEmbeddedExit.run(); return; }
-        minecraft.setScreen(parent != null ? parent : new WorldGenListScreen(new KveStudioShell()));
+        minecraft.setScreen(parent != null ? parent : new WorldGenListScreen(KveStudioShell.session()));
     }
 
     @Override public void onClose() { goBack(); }
@@ -985,7 +982,7 @@ public class WorldGenEditorScreen extends Screen {
         g.blit(sketchTexture(s), mapX, mapY, mapSide, mapSide, 0f, 0f, n, n, n, n);
         if (draftBiomeIds.isEmpty()) {
             int cy = mapY + mapSide / 2;
-            g.fill(mapX, cy - 8, mapX + mapSide, cy + 10, 0xB0101418);
+            g.fill(mapX, cy - 8, mapX + mapSide, cy + 10, KveGuiStyle.withAlpha(KveGuiStyle.BG_FIELD, 0xB0));
             KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.worldgen.sketch.pick"), mapX + mapSide / 2, cy - 3, KveGuiStyle.TEXT_PRIMARY);
         }
 
@@ -1052,7 +1049,7 @@ public class WorldGenEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (veinsScrollBar != null && veinsScrollBar.mouseClicked(mx, my, btn)) return true;
         if (super.mouseClicked(mx, my, btn)) return true;

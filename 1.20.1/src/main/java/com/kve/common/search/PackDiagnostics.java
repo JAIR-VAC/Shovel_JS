@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 public final class PackDiagnostics {
     private PackDiagnostics() {}
 
-    /** @param modMissing true = el mod entero no esta cargado; false = el mod esta pero ese id no. */
+    /** @param modMissing true = the whole mod isn't loaded; false = the mod is there but that id isn't. */
     public record Problem(Ref ref, boolean modMissing) {}
 
     public static List<Problem> find(Collection<Ref> refs, Predicate<Ref> exists, Predicate<String> modLoaded) {
@@ -35,7 +35,7 @@ public final class PackDiagnostics {
         return find(ProjectReferences.collect(), PackDiagnostics::existsOrDeclared, PackDiagnostics::isModLoaded);
     }
 
-    /** Problemas solo de las entradas {@code entryIds} (lo que se va a Aplicar). */
+    /** Problems of the {@code entryIds} entries only (what is about to be Applied). */
     public static List<Problem> forEntries(Collection<String> entryIds) {
         List<Ref> refs = new ArrayList<>();
         for (Ref r : ProjectReferences.collect()) if (entryIds.contains(r.entryId())) refs.add(r);
@@ -76,7 +76,7 @@ public final class PackDiagnostics {
         return list == null || list.isLoaded(namespace);
     }
 
-    /** Referencias a un mod agrupadas por editor (sin los ids propios de KVE). */
+    /** References to a mod grouped by editor (without KVE's own ids). */
     public static Map<Domain, List<Ref>> forNamespace(Collection<Ref> refs, String namespace) {
         Map<Domain, List<Ref>> out = new EnumMap<>(Domain.class);
         for (Ref r : refs) {
@@ -86,7 +86,7 @@ public final class PackDiagnostics {
         return out;
     }
 
-    /** Cantidad de referencias por mod, ordenado de mayor a menor (para elegir el mod del informe). */
+    /** Number of references per mod, highest first (to pick the mod for the report). */
     public static Map<String, Integer> namespaceCounts(Collection<Ref> refs) {
         Map<String, Integer> counts = new TreeMap<>();
         for (Ref r : refs) if (r.kind() != Kind.NAME) counts.merge(r.namespace(), 1, Integer::sum);
@@ -97,7 +97,7 @@ public final class PackDiagnostics {
         return sorted;
     }
 
-    /** Entradas distintas afectadas (un receta con 3 ids rotos cuenta una vez). */
+    /** Distinct affected entries (a recipe with 3 broken ids counts once). */
     public static int affectedEntries(Collection<Problem> problems) {
         return (int) problems.stream().map(p -> p.ref().domain() + "|" + p.ref().entryId()).distinct().count();
     }

@@ -18,7 +18,7 @@ public final class TradeBootApplier {
                 CraftEditorMod.LOGGER.info("[Shovel JS] Trades: {} entrada(s) re-aplicada(s) desde shovel_js_trades_state.json al iniciar.", applied);
             }
         } catch (Throwable t) {
-            // Nunca tumbar el arranque del servidor por esto.
+            // This must never stop the server from starting.
             CraftEditorMod.LOGGER.error("[Shovel JS] Trades: fallo re-aplicando trades al iniciar: {}", t.toString());
         }
     }

@@ -7,12 +7,10 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * Registered unconditionally on {@code MinecraftForge.EVENT_BUS} (both
- * sides load this class fine - it only touches server-side types, and only
- * runs its body when the logging-in entity is actually a ServerPlayer,
- * i.e. only ever true on the logical server). Pushes the player's
- * resolved {@link com.kve.common.permission.KvePermissionRole} the moment
- * they join, so the client doesn't have to ask first for the common case.
+ * Registered on {@code MinecraftForge.EVENT_BUS} on both sides (it only touches server-side types, and
+ * only acts when the joining entity is a ServerPlayer). Pushes the player's resolved
+ * {@link com.kve.common.permission.KvePermissionRole} as soon as they join, so the client doesn't have to
+ * ask first.
  */
 public final class ServerPermissionSync {
 

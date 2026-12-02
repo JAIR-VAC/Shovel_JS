@@ -49,10 +49,8 @@ public class StructureChangeHistoryScreen extends Screen {
     private OrbitCamera previewCamera;
 
     /**
-     * @param onContinueEditing called with a row's structure id when the
-     *                           player clicks it, wanting to resume editing
-     *                           that structure; this screen closes itself
-     *                           right after invoking it.
+     * @param onContinueEditing called with a row's structure id when the player clicks it to resume
+     *                           editing that structure; this screen closes itself right after.
      */
     public StructureChangeHistoryScreen(Screen parent, Consumer<String> onContinueEditing) {
         super(Lang.c("gui.kve.structure.change_history.title"));
@@ -279,18 +277,8 @@ public class StructureChangeHistoryScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        // "en el historial de estructuras
-        // modificadas del structure editor en el render no se puede hacer
-        // zoom in/out como en el picker structure" - este render de
-        // preview usa el mismo OrbitCamera/StructureSceneRenderer que
-        // StructurePickerScreen, pero a diferencia de ese, mouseScrolled()
-        // aqui siempre mandaba el delta al scrollBar de la lista sin
-        // importar donde estuviera el cursor. Ahora, igual que en
-        // StructurePickerScreen#mouseScrolled(), si el cursor esta sobre el
-        // panel de preview (pvX/pvY/pvW/pvH) el scroll hace zoom de la
-        // camara en vez de mover la lista - la lista solo se desplaza
-        // cuando el cursor esta sobre ella, nunca robandole el scroll al
-        // render.
+        // Like StructurePickerScreen#mouseScrolled(): with the cursor over the preview panel
+        // (pvX/pvY/pvW/pvH) the wheel zooms the camera; the list only scrolls when the cursor is over it.
         if (previewId != null && KveGuiStyle.isHovered((int) mx, (int) my, pvX, pvY, pvW, pvH)) {
             previewCamera.zoom(-delta);
             return true;

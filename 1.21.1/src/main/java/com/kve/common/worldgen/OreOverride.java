@@ -19,17 +19,17 @@ public class OreOverride {
     public Mode mode = Mode.MODIFY;
     public boolean enabled = true;
 
-    /** Foto del placed feature tal como estaba en el registro al elegirlo. */
+    /** Snapshot of the placed feature as it was in the registry when picked. */
     public JsonObject originalPlaced = new JsonObject();
-    /** Foto del configured feature referenciado (null si el placed lo trae inline). */
+    /** Snapshot of the referenced configured feature (null if the placed one has it inline). */
     public JsonObject originalConfigured;
-    /** Paso de generacion donde aparece ({@code underground_ores}, {@code underground_decoration}...). */
+    /** Generation step it appears in ({@code underground_ores}, {@code underground_decoration}...). */
     public String step = "underground_ores";
-    /** Biomas donde generaba al elegirlo - destino del mineral modificado si {@link #biomeSelectors} esta vacio. */
+    /** Biomes it generated in when picked; target of the modified ore if {@link #biomeSelectors} is empty. */
     public List<String> originalBiomes = new ArrayList<>();
-    /** Biomas/tags elegidos a mano. Vacio = MODIFY: {@link #originalBiomes}; REMOVE: todos los biomas. */
+    /** Biomes/tags picked by hand. Empty = MODIFY: {@link #originalBiomes}; REMOVE: every biome. */
     public List<String> biomeSelectors = new ArrayList<>();
-    /** Fondo y alto de la dimension, para pasar {@code above_bottom}/{@code below_top} a Y absoluta. */
+    /** Dimension bottom and height, to turn {@code above_bottom}/{@code below_top} into absolute Y. */
     public int dimMinY = -64;
     public int dimHeight = 384;
 
@@ -141,13 +141,13 @@ public class OreOverride {
         public List<String> targetBlocks = new ArrayList<>();
     }
 
-    /** Config del ore ({@code minecraft:ore}/{@code scattered_ore}): del configured referenciado o del inline. */
+    /** Ore config ({@code minecraft:ore}/{@code scattered_ore}): from the referenced configured feature or the inline one. */
     public JsonObject oreConfig() {
         JsonObject cf = configuredJson();
         return cf != null && cf.has("config") && cf.get("config").isJsonObject() ? cf.getAsJsonObject("config") : null;
     }
 
-    /** Configured feature efectivo: el inline del placed, o la foto aparte. */
+    /** Effective configured feature: the placed one's inline, or the separate snapshot. */
     public JsonObject configuredJson() {
         if (originalPlaced != null && originalPlaced.has("feature") && originalPlaced.get("feature").isJsonObject()) {
             return originalPlaced.getAsJsonObject("feature");
@@ -155,7 +155,7 @@ public class OreOverride {
         return originalConfigured;
     }
 
-    /** Id del configured referenciado ({@code minecraft:ore_diamond_small}), o null si es inline. */
+    /** Id of the referenced configured feature ({@code minecraft:ore_diamond_small}), or null if inline. */
     public String configuredFeatureId() {
         if (originalPlaced == null || !originalPlaced.has("feature")) return null;
         JsonElement f = originalPlaced.get("feature");
@@ -231,11 +231,7 @@ public class OreOverride {
         return "";
     }
 
-    /**
-     * {@code {"absolute": n}} / {@code {"above_bottom": n}} / {@code {"below_top": n}}
-     * a Y absoluta (misma cuenta que {@code VerticalAnchor} de vanilla:
-     * below_top = fondo + alto - 1 - n). Null si no es un anchor conocido.
-     */
+    /** {@code {"absolute": n}} / {@code {"above_bottom": n}} / {@code {"below_top": n}} to absolute Y (same math as vanilla's {@code VerticalAnchor}: below_top = bottom + height - 1 - n). Null if it isn't a known anchor. */
     public static Integer anchorToAbsolute(JsonElement anchor, int dimMinY, int dimHeight) {
         if (anchor == null || !anchor.isJsonObject()) return null;
         JsonObject a = anchor.getAsJsonObject();
@@ -253,7 +249,7 @@ public class OreOverride {
         return anchor.toString();
     }
 
-    /** "minecraft:trapezoid" -> "trapezoid" para la UI. */
+    /** "minecraft:trapezoid" -> "trapezoid" for the UI. */
     public static String shortType(String t) {
         if (t == null || t.isEmpty()) return "?";
         return t.startsWith("minecraft:") ? t.substring("minecraft:".length()).toLowerCase(Locale.ROOT) : t;

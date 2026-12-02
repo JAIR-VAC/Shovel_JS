@@ -27,18 +27,15 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Biblioteca de plantillas COMPARTIDA entre packs. Las plantillas
- * de mobs ({@link MobTemplateStore}) y de comercios ({@link TradeOfferTemplates})
- * viven dentro de cada pack ({@code kubejs/config}); esta biblioteca guarda
- * paquetes con ellas en la carpeta del usuario ({@code ~/.shovel_js/library}),
- * asi un jefe o un set de comercios armado en un pack se reusa en otro sin
- * copiar archivos a mano. Un paquete es un JSON autocontenido: tambien se
- * puede pasar a otra persona.
+ * Template library SHARED between packs. Mob templates ({@link MobTemplateStore}) and trade templates
+ * ({@link TradeOfferTemplates}) live inside each pack ({@code kubejs/config}); this library stores
+ * bundles of them in the user folder ({@code ~/.shovel_js/library}), so a boss or a trade set built in
+ * one pack can be reused in another without copying files by hand. A bundle is a self-contained JSON
+ * that can also be shared with someone else.
  * <p>
- * Tambien lleva reglas de world gen (vetas, extras de bioma,
- * terreno) - "copiar una regla de un mundo a otro". Al importar no se aplican
- * solas: {@link ImportResult#worldGen()} las devuelve para que la pantalla las
- * encole como cambio pendiente (necesitan volver a entrar al mundo).
+ * It also holds world gen rules (veins, biome extras, terrain). Importing doesn't apply them:
+ * {@link ImportResult#worldGen()} returns them so the screen queues them as a pending change (they need
+ * the world to be re-entered).
  */
 public final class TemplateLibrary {
 
@@ -59,7 +56,7 @@ public final class TemplateLibrary {
 
     public record ImportResult(int mobs, int trades, List<WorldGenEntry> worldGen) {}
 
-    /** Paquete con TODAS las plantillas del pack actual. Devuelve el archivo creado. */
+    /** Bundle with ALL templates of the current pack. Returns the created file. */
     public static Path exportCurrent(String name) throws IOException {
         JsonObject root = new JsonObject();
         root.addProperty("format", FORMAT);
@@ -88,7 +85,7 @@ public final class TemplateLibrary {
         return file;
     }
 
-    /** Paquete con UNA regla de world gen (boton "A la biblioteca" del editor de world gen). */
+    /** Bundle with ONE world gen rule (the world gen editor's "To library" button). */
     public static Path exportWorldGenRule(WorldGenEntry e, String name) throws IOException {
         JsonObject root = new JsonObject();
         root.addProperty("format", FORMAT);
@@ -102,7 +99,7 @@ public final class TemplateLibrary {
         return file;
     }
 
-    /** Cantidad de plantillas de mobs, comercios y reglas de world gen del pack actual (lo que guardaria {@link #exportCurrent()}). */
+    /** Number of mob, trade and world gen templates in the current pack (what {@link #exportCurrent()} would save). */
     public static int[] currentCounts() {
         return new int[]{MobTemplateStore.getAll().size(), TradeOfferTemplates.names().size(), WorldGenExporter.getEntries().size()};
     }
@@ -128,10 +125,7 @@ public final class TemplateLibrary {
         return out;
     }
 
-    /**
-     * Copia las plantillas del paquete al pack actual. Un nombre que ya existe
-     * no se pisa: se importa como "nombre (2)".
-     */
+    /** Copies the bundle's templates into the current pack. An existing name isn't overwritten: it is imported as "name (2)". */
     public static ImportResult importBundle(String fileName) throws IOException {
         Path p = resolve(fileName);
         JsonObject root = JsonParser.parseString(Files.readString(p, StandardCharsets.UTF_8)).getAsJsonObject();

@@ -6,17 +6,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 
-/**
- * Lista "usados recientemente" (el mas nuevo primero, sin repetidos, con
- * tope). Logica pura, sin disco: quien la usa decide donde persistirla.
- */
+/** "Recently used" list (newest first, no duplicates, capped). Pure logic, no disk: the caller decides where to save it. */
 public final class RecentList {
     private final int max;
     private final List<String> items = new ArrayList<>();
 
     public RecentList(int max) { this.max = Math.max(1, max); }
 
-    /** Marca {@code key} como el mas reciente. */
+    /** Marks {@code key} as the most recent. */
     public void touch(String key) {
         if (key == null || key.isEmpty()) return;
         items.remove(key);
@@ -31,7 +28,7 @@ public final class RecentList {
         if (keys != null) for (String k : keys) if (k != null && !k.isEmpty() && !items.contains(k) && items.size() < max) items.add(k);
     }
 
-    /** Posicion en la lista (0 = mas reciente) o -1. */
+    /** Position in the list (0 = most recent) or -1. */
     public int rank(String key) { return items.indexOf(key); }
 
     public <T> List<T> recentFirst(List<T> list, Function<T, String> keyOf) {

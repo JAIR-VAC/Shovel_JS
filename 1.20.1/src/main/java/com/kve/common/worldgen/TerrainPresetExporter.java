@@ -21,32 +21,23 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Archivo que escribe el "terreno" ({@link WorldGenEntry.TerrainPreset}) de una regla.
+ * File written by a rule's "terrain" ({@link WorldGenEntry.TerrainPreset}).
  * <p>
- * Los {@code noise_settings} son por DIMENSION, no por bioma: un preset no puede
- * poner montañas en un bioma suelto sin un editor de density functions (fuera de
- * alcance). Hay dos destinos ({@link WorldGenEntry.PresetTarget}):
+ * {@code noise_settings} are per DIMENSION, not per biome: a preset can't put mountains in a single biome
+ * without a density function editor. There are two targets ({@link WorldGenEntry.PresetTarget}):
  * <ul>
- *   <li><b>Dimension de prueba</b> ({@code LAB}): una dimension nueva
- *       {@code shovel_js:worldgen_preview_<preset>_<regla>} que se visita para ver
- *       el preset; el mundo donde se juega no cambia. FLAT usa el generador plano
- *       de vanilla; HILLY/MOUNTAINOUS/AMPLIFIED los noise_settings vanilla
- *       {@code overworld}/{@code large_biomes}/{@code amplified}; OCEANIC el de
- *       {@code overworld} con el mar mas alto (inline en la dimension).</li>
- *   <li><b>Mundo principal</b>: reemplaza el
- *       {@code minecraft:overworld} de noise_settings con una copia del de vanilla
- *       que corresponde (amplified, large_biomes, o overworld con el mar alto).
- *       El Overworld de un mundo ya creado referencia ese id, asi que los chunks
- *       NUEVOS salen con el terreno nuevo (los ya generados no cambian y puede
- *       quedar un borde). Requiere volver a entrar al mundo: los registros de
- *       worldgen no se recargan con /reload.</li>
+ *   <li><b>Test dimension</b> ({@code LAB}): a new dimension
+ *       {@code shovel_js:worldgen_preview_<preset>_<rule>} visited to see the preset; the world being
+ *       played doesn't change. FLAT uses vanilla's flat generator; HILLY/MOUNTAINOUS/AMPLIFIED the vanilla
+ *       noise_settings {@code overworld}/{@code large_biomes}/{@code amplified}; OCEANIC {@code overworld}
+ *       with a higher sea level (inline in the dimension).</li>
+ *   <li><b>Main world</b>: replaces noise_settings {@code minecraft:overworld} with a copy of the matching
+ *       vanilla one (amplified, large_biomes, or overworld with a high sea). An existing world's Overworld
+ *       references that id, so NEW chunks get the new terrain (existing ones don't change and a seam may
+ *       show). Requires re-entering the world: worldgen registries don't reload with /reload.</li>
  * </ul>
- * La copia sale del pack de datos de vanilla ({@code ServerPacksSource#createVanillaPackSource()}),
- * no del registro en uso: asi no se copia otra vez nuestro propio override ni el
- * de otro mod.
- * <p>
- * Antes OCEANIC solo escribia un biome tag
- * {@code shovel_js:oceanic_favored_<regla>} que nada leia: no cambiaba el mundo.
+ * The copy comes from vanilla's data pack ({@code ServerPacksSource#createVanillaPackSource()}), not the
+ * live registry, so our own override or another mod's isn't copied again.
  */
 public final class TerrainPresetExporter {
 
@@ -54,7 +45,7 @@ public final class TerrainPresetExporter {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    /** Nivel del mar de OCEANIC (vanilla: 63). Con 80 las llanuras y valles bajos quedan bajo el agua. */
+    /** OCEANIC sea level (vanilla: 63). At 80, plains and low valleys end up underwater. */
     public static final int OCEANIC_SEA_LEVEL = 80;
 
     static Function<String, JsonObject> vanillaNoiseSettings = TerrainPresetExporter::readVanillaNoiseSettings;
@@ -62,18 +53,18 @@ public final class TerrainPresetExporter {
     private static Path dataDir() { return Paths.get("kubejs", "data"); }
     private static Path dimensionPath(String ns, String path) { return dataDir().resolve(ns).resolve("dimension").resolve(path + ".json"); }
     private static Path biomeModifierPath(String ns, String path) { return dataDir().resolve(ns).resolve("forge").resolve("biome_modifier").resolve(path + ".json"); }
-    /** El noise_settings del Overworld que pisa el destino "mundo principal". */
+    /** The Overworld noise_settings that the "main world" target overrides. */
     public static Path mainWorldNoisePath() {
         return dataDir().resolve("minecraft").resolve("worldgen").resolve("noise_settings").resolve("overworld.json");
     }
 
-    /** "shovel_js:worldgen_preview_hilly_my_rule" - id de la dimension de prueba de un preset. */
+    /** "shovel_js:worldgen_preview_hilly_my_rule" - a preset's test dimension id. */
     public static String labDimensionId(WorldGenEntry e) {
         String entrySlug = e.id.contains(":") ? e.id.substring(e.id.indexOf(':') + 1) : e.id;
         return "shovel_js:worldgen_preview_" + e.terrainPreset.name().toLowerCase() + "_" + entrySlug;
     }
 
-    /** True si la regla escribe en el mundo principal (y no en una dimension de prueba). */
+    /** True if the rule writes to the main world (not a test dimension). */
     public static boolean targetsMainWorld(WorldGenEntry e) {
         return e.terrainPreset != null && e.terrainPreset.supportsMainWorld()
                 && e.presetTarget == WorldGenEntry.PresetTarget.MAIN_WORLD;
@@ -87,17 +78,13 @@ public final class TerrainPresetExporter {
         };
     }
 
-    /**
-     * Archivo que versiones ANTERIORES escribian para OCEANIC: un biome_modifier
-     * de tipo {@code forge:add_biome_tags}, que no existe. Se conserva la ruta
-     * solo para borrarlo de instancias que ya lo generaron.
-     */
+    /** Leftover OCEANIC file from older versions: a {@code forge:add_biome_tags} biome_modifier, a type that doesn't exist. The path is only kept to delete it from instances that generated it. */
     public static Path legacyOceanicModifierPath(WorldGenEntry e) {
         String entrySlug = e.id.contains(":") ? e.id.substring(e.id.indexOf(':') + 1) : e.id;
         return biomeModifierPath("shovel_js", "oceanic_preview_" + entrySlug);
     }
 
-    /** Borra el biome_modifier invalido de OCEANIC de versiones viejas (si existe). Seguro de llamar siempre. */
+    /** Deletes the leftover invalid OCEANIC biome_modifier (if present). Always safe to call. */
     public static void deleteLegacyOceanicModifier(WorldGenEntry e) {
         if (e == null || e.id == null || e.id.isBlank()) return;
         Path p = legacyOceanicModifierPath(e);
@@ -238,10 +225,7 @@ public final class TerrainPresetExporter {
         return layer;
     }
 
-    /**
-     * Escribe el archivo del preset y devuelve los errores (vacio = ok). Sin preset
-     * no hace nada y no es error.
-     */
+    /** Writes the preset file and returns the errors (empty = ok). Without a preset it does nothing and isn't an error. */
     public static List<String> applyPreset(WorldGenEntry e) {
         List<String> errors = new ArrayList<>();
         Result r = build(e, errors, false);
@@ -267,18 +251,14 @@ public final class TerrainPresetExporter {
         return r == null ? null : r.json;
     }
 
-    /** Vista previa de lo que {@link #applyPreset()} escribiria (con la copia de vanilla resumida). "" sin preset. */
+    /** Preview of what {@link #applyPreset()} would write (with the vanilla copy summarized). "" without a preset. */
     public static String previewPresetJson(WorldGenEntry e) {
         Result r = build(e, new ArrayList<>(), true);
         if (r == null) return "";
         return "// " + r.path + "\n// " + r.comment + "\n" + GSON.toJson(r.json) + "\n";
     }
 
-    /**
-     * Ruta que {@link #applyPreset()} escribiria para {@code e} tal como esta AHORA,
-     * sin escribir ni leer vanilla - para borrar el archivo viejo cuando cambia
-     * el preset o el destino. null sin preset.
-     */
+    /** Path {@link #applyPreset()} would write for {@code e} as it is NOW, without writing or reading vanilla, to delete the old file when the preset or target changes. null without a preset. */
     public static Path resolvedPath(WorldGenEntry e) {
         if (e.terrainPreset == null) return null;
         if (targetsMainWorld(e)) return mainWorldNoisePath();

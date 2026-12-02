@@ -6,7 +6,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Ids que declara el propio proyecto: no son "ids desconocidos" para el validador. */
+/** Ids the project itself declares: not "unknown ids" for the validator. */
 class DeclaredIdsTest {
 
     @Test

@@ -11,25 +11,23 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
- * Escala de GUI propia de las pantallas de Shovel JS. Los editores necesitan
- * {@link #MIN_W}x{@link #MIN_H} unidades de GUI; con la escala del juego alta
- * (Auto en 1080p da 480x270) se salian de la pantalla. Mientras una pantalla
- * del mod esta abierta se usa la escala mas grande que no supere la del
- * jugador y en la que la interfaz entra completa; al salir vuelve la suya.
+ * Own GUI scale for Shovel JS screens. The editors need {@link #MIN_W}x{@link #MIN_H} GUI units; at a
+ * high game scale (Auto at 1080p gives 480x270) they don't fit. While a mod screen is open, the
+ * largest scale that doesn't exceed the player's and fits the whole interface is used; on leaving,
+ * the player's comes back.
  * <p>
- * Se aplica al abrir la pantalla ({@link ScreenEvent.Opening}, antes de su
- * init) y se corrige en el tick si la ventana cambio de tamano (ese camino
- * vuelve a la escala del juego sin pasar por ningun evento).
+ * Applied when the screen opens ({@link ScreenEvent.Opening}, before its init) and corrected on tick
+ * if the window was resized (that path restores the game scale without firing any event).
  */
 @OnlyIn(Dist.CLIENT)
 public final class KveUiScale {
 
     private KveUiScale() {}
 
-    /** Area minima en unidades de GUI que necesitan el Studio y los editores grandes. */
+    /** Minimum area in GUI units the Studio and the large editors need. */
     public static final int MIN_W = 640, MIN_H = 340;
 
-    /** Valores de la opcion: "auto", "game" o una escala fija "1".."4". */
+    /** Option values: "auto", "game" or a fixed scale "1".."4". */
     public static final String[] MODES = {"auto", "game", "1", "2", "3", "4"};
 
     private static boolean applied;
@@ -42,7 +40,7 @@ public final class KveUiScale {
         return mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode());
     }
 
-    /** La escala que corresponde a las pantallas del mod con la opcion y la ventana actuales. */
+    /** The scale mod screens get with the current option and window. */
     public static int desiredScale(Minecraft mc) {
         Window win = mc.getWindow();
         int player = playerScale(mc);
@@ -97,7 +95,7 @@ public final class KveUiScale {
         }
     }
 
-    /** Tras cambiar la opcion en Ajustes: rearma la pantalla abierta con la escala nueva. */
+    /** After changing the option in Settings: rebuilds the open screen with the new scale. */
     public static void reapply() {
         Minecraft mc = Minecraft.getInstance();
         if (!isKveScreen(mc.screen)) return;

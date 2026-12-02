@@ -7,23 +7,22 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * Motor de "Buscar y reemplazar" del editor de codigo.
+ * "Find and replace" engine of the code editor.
  * <p>
- * Puro Java, sin Minecraft, para poder testearlo aparte. Trabaja linea por
- * linea sobre la misma {@code List<String>} que usa el editor: una
- * coincidencia nunca cruza un salto de linea (igual que la busqueda que ya
- * existia), y un reemplazo nunca introduce saltos de linea nuevos.
+ * Pure Java, no Minecraft, so it can be tested on its own. Works line by line over the editor's
+ * {@code List<String>}: a match never crosses a line break, and a replacement never adds new line
+ * breaks.
  */
 public final class TextSearch {
 
     private TextSearch() {}
 
-    /** Opciones de busqueda. */
+    /** Search options. */
     public record Options(boolean matchCase, boolean wholeWord, boolean regex) {
         public static final Options DEFAULT = new Options(false, false, false);
     }
 
-    /** Una coincidencia: linea y rango de columnas [start, end). */
+    /** A match: line and column range [start, end). */
     public record Match(int line, int start, int end) {}
 
     public static Pattern compile(String query, Options opts) {
@@ -34,10 +33,8 @@ public final class TextSearch {
     }
 
     /**
-     * Siguiente coincidencia estrictamente despues de (fromLine, fromCol),
-     * dando la vuelta al principio del archivo si hace falta. Null si no hay
-     * ninguna. Las coincidencias vacias (p.ej. regex {@code a*}) se ignoran
-     * para no quedar clavado en la misma posicion.
+     * Next match strictly after (fromLine, fromCol), wrapping to the start of the file if needed. Null if
+     * there is none. Empty matches (e.g. regex {@code a*}) are ignored so it doesn't get stuck in place.
      */
     public static Match findNext(List<String> lines, int fromLine, int fromCol, Pattern p) {
         int n = lines.size();
@@ -57,7 +54,7 @@ public final class TextSearch {
         return null;
     }
 
-    /** Coincidencia anterior a (fromLine, fromCol), con vuelta al final del archivo. */
+    /** Match before (fromLine, fromCol), wrapping to the end of the file. */
     public static Match findPrevious(List<String> lines, int fromLine, int fromCol, Pattern p) {
         int n = lines.size();
         if (n == 0) return null;
@@ -94,7 +91,7 @@ public final class TextSearch {
         return last;
     }
 
-    /** Cuantas coincidencias hay en total. */
+    /** Total number of matches. */
     public static int count(List<String> lines, Pattern p) {
         int c = 0;
         for (String s : lines) {
@@ -105,8 +102,8 @@ public final class TextSearch {
     }
 
     /**
-     * Texto que reemplaza a {@code match}. Con regex se respetan referencias
-     * {@code $1}; sin regex el reemplazo es literal.
+     * Text that replaces {@code match}. With regex, {@code $1} references are honored; without regex the
+     * replacement is literal.
      */
     public static String replacementFor(String line, Match match, Pattern p, String replacement, Options opts) {
         if (!opts.regex()) return replacement;
@@ -119,7 +116,7 @@ public final class TextSearch {
         return replacement;
     }
 
-    /** Reemplaza una sola coincidencia en su linea y devuelve la columna donde termina el texto insertado. */
+    /** Replaces a single match in its line and returns the column where the inserted text ends. */
     public static int replaceOne(List<String> lines, Match match, Pattern p, String replacement, Options opts) {
         String line = lines.get(match.line());
         String rep = replacementFor(line, match, p, replacement, opts);
@@ -127,7 +124,7 @@ public final class TextSearch {
         return match.start() + rep.length();
     }
 
-    /** Reemplaza todas las coincidencias. Devuelve cuantas se reemplazaron. */
+    /** Replaces every match. Returns how many were replaced. */
     public static int replaceAll(List<String> lines, Pattern p, String replacement, Options opts) {
         String rep = opts.regex() ? replacement : Matcher.quoteReplacement(replacement);
         int total = 0;
@@ -150,7 +147,7 @@ public final class TextSearch {
         return total;
     }
 
-    /** Para mensajes: una etiqueta corta de las opciones activas. */
+    /** For messages: a short label of the active options. */
     public static String describe(Options o) {
         StringBuilder sb = new StringBuilder();
         if (o.matchCase()) sb.append("Aa ");

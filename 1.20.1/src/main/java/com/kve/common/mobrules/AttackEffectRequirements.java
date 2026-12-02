@@ -13,14 +13,10 @@ public final class AttackEffectRequirements {
     private static final Map<String, List<AttackEffectRule>> RULES = new LinkedHashMap<>();
 
     /**
-     * Adds one attack effect for {@code entityId}. Unlike
-     * {@code ExactToolRequirements#register}, this ADDS to whatever's
-     * already registered for {@code entityId} instead of replacing it -
-     * a mob can have several attack effects (matches how the Mob Editor
-     * GUI's attack-effects list already works), so each call to this from
-     * {@code KubeJSMobExporter}'s generated script appends one more rule.
-     * Call {@link #clear(String)} or {@link #clearAll()} first if the
-     * intent is to replace rather than append.
+     * Adds one attack effect for {@code entityId}. Unlike {@code ExactToolRequirements#register}, this ADDS
+     * to what's registered instead of replacing it: a mob can have several attack effects, and each call
+     * from {@code KubeJSMobExporter}'s generated script appends one more. Call {@link #clear(String)} or
+     * {@link #clearAll()} first to replace.
      */
     public static void register(String entityId, AttackEffectRule rule) {
         if (entityId == null || entityId.isBlank() || rule == null) return;
@@ -28,7 +24,6 @@ public final class AttackEffectRequirements {
         RULES.computeIfAbsent(entityId, k -> new ArrayList<>()).add(rule);
     }
 
-    /** Removes every attack effect registered for {@code entityId}. */
     public static void clear(String entityId) {
         RULES.remove(entityId);
     }
@@ -48,7 +43,7 @@ public final class AttackEffectRequirements {
         return rules != null && !rules.isEmpty();
     }
 
-    /** Whether ANY entity has attack effects registered - lets the enforcer's hook short-circuit instantly when the feature is unused. */
+    /** Whether any entity has attack effects registered, so the enforcer's hook can return immediately when the feature is unused. */
     public static boolean anyRegistered() {
         return !RULES.isEmpty();
     }

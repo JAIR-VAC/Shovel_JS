@@ -19,17 +19,13 @@ public final class IdPattern {
         return out;
     }
 
-    /** true si {@code id} cumple UN patron (sin '#' ni '!'). */
+    /** true if {@code id} matches ONE pattern (no '#' or '!'). */
     public static boolean matches(String id, String pattern) {
         String target = pattern.indexOf(':') >= 0 ? id : id.substring(id.indexOf(':') + 1);
         return toRegex(pattern).matcher(target.toLowerCase(Locale.ROOT)).matches();
     }
 
-    /**
-     * Ids de {@code universe} seleccionados por {@code patterns}, en el orden
-     * de {@code universe}. {@code tagMembers} resuelve "#tag" a sus ids (puede
-     * devolver vacio si no conoce el tag).
-     */
+    /** Ids from {@code universe} selected by {@code patterns}, in {@code universe} order. {@code tagMembers} resolves "#tag" to its ids (may return empty for an unknown tag). */
     public static List<String> select(Collection<String> universe, String patterns, Function<String, Collection<String>> tagMembers) {
         List<String> include = new ArrayList<>();
         List<String> exclude = new ArrayList<>();

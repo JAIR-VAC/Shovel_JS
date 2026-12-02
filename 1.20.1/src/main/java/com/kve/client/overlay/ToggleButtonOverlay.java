@@ -1,6 +1,6 @@
 package com.kve.client.overlay;
 
-import com.kve.client.gui.KveClientSettings;
+import com.kve.client.gui.settings.KveClientSettings;
 import com.kve.client.gui.studio.KveStudioShell;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -94,7 +94,7 @@ public class ToggleButtonOverlay {
         double my = event.getMouseY();
 
         if (mx >= btnX && mx <= btnX + BTN_W && my >= btnY && my <= btnY + BTN_H) {
-            com.kve.client.access.KveAccessGate.open(KveStudioShell::new);
+            com.kve.client.access.KveAccessGate.open(KveStudioShell::session);
             event.setCanceled(true);
         }
     }

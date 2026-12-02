@@ -28,7 +28,7 @@ public final class MerchantTypeDetector {
 
     private static final Map<String, Kind> CACHE = new ConcurrentHashMap<>();
 
-    /** Nivel donde instanciar entidades de prueba. El cliente lo reemplaza por el nivel del cliente (ver CraftEditorMod#clientSetup) para no tocar el nivel del server desde el hilo de render. */
+    /** Level to create test entities in. The client replaces it with the client level (see CraftEditorMod#clientSetup) so the server level isn't touched from the render thread. */
     private static volatile Supplier<Level> levelSupplier = MerchantTypeDetector::serverOverworld;
 
     private static Level serverOverworld() {
@@ -40,7 +40,7 @@ public final class MerchantTypeDetector {
         }
     }
 
-    /** Client-side hook: prefiere el nivel del cliente y cae al del server integrado si no hay. */
+    /** Client-side hook: prefers the client level and falls back to the integrated server's if there is none. */
     public static void setLevelSupplier(Supplier<Level> supplier) {
         Supplier<Level> fallback = MerchantTypeDetector::serverOverworld;
         levelSupplier = supplier == null ? fallback : () -> {
@@ -50,7 +50,7 @@ public final class MerchantTypeDetector {
         };
     }
 
-    /** Test-only: fija el resultado para un id sin necesitar un nivel real. */
+    /** Tests only: fixes the result for an id without needing a real level. */
     public static void putForTests(String entityTypeId, Kind kind) { CACHE.put(entityTypeId, kind); }
 
     public static void clearCache() { CACHE.clear(); }
@@ -78,19 +78,14 @@ public final class MerchantTypeDetector {
         }
     }
 
-    /** Clasificacion de una instancia ya existente (tambien usada en runtime por el injector). */
+    /** Classification of an existing instance (also used at runtime by the injector). */
     public static Kind classify(Entity e) {
         if (e instanceof AbstractVillager && e instanceof VillagerDataHolder) return Kind.VILLAGER_LIKE;
         if (e instanceof Merchant) return Kind.MERCHANT;
         return Kind.NOT_MERCHANT;
     }
 
-    /**
-     * Id de la profesion de {@code e}, o "" si no tiene / no se pudo
-     * resolver. {@code getterPath} (opcional, del descriptor) es una cadena
-     * de metodos publicos sin argumentos separados por '.', p.ej.
-     * {@code "getRibbitData.getProfession()"}.
-     */
+    /** Profession id of {@code e}, or "" if it has none / can't be resolved. {@code getterPath} (optional, from the descriptor) is a chain of public no-arg methods separated by '.', e.g. {@code "getRibbitData.getProfession()"}. */
     public static String professionOf(Entity e, String getterPath) {
         if (e == null) return "";
         if (e instanceof VillagerDataHolder vdh) {
@@ -165,11 +160,7 @@ public final class MerchantTypeDetector {
         return s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") ? s : "";
     }
 
-    /**
-     * Profesiones conocidas para el picker de un tipo MERCHANT: las del
-     * descriptor + las observadas en instancias vivas de ese tipo en el nivel
-     * cargado (el mod no expone un registro generico que listar).
-     */
+    /** Known professions for a MERCHANT type's picker: the descriptor's plus those seen on live instances of that type in the loaded level (the mod exposes no generic registry to list). */
     public static List<String> knownProfessions(String entityTypeId, List<String> declared, String getterPath) {
         Set<String> out = new LinkedHashSet<>();
         if (declared != null) for (String d : declared) if (d != null && !d.isBlank()) out.add(d.trim());

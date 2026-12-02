@@ -28,17 +28,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Quitar muchas recetas de una vez por filtro.
- * Filtros combinables (todos
- * los que tengan texto deben cumplirse): resultado, ingrediente, mod y tipo
- * de receta. La vista previa muestra en vivo cuantas recetas cumplen y las
- * primeras de la lista; "Encolar" las manda como UN solo cambio pendiente
- * (ver {@link RecipeRemovalQueue#queueBulk()}), que se puede descartar entero.
+ * Remove many recipes at once by filter. Filters combine (every filled one must match): result,
+ * ingredient, mod and recipe type. The preview shows live how many recipes match and the first ones;
+ * "Queue" sends them as ONE pending change (see {@link RecipeRemovalQueue#queueBulk()}) that can be
+ * discarded whole.
  * <p>
- * Se resuelve a ids concretos en el momento (en vez de escribir un
- * {@code event.remove({...})} con el filtro) para que la vista previa sea
- * exactamente lo que se quita, y para que cada receta quitada aparezca
- * igual que las quitadas a mano en el resto del editor.
+ * Resolved to concrete ids right away (instead of writing an {@code event.remove({...})} with the
+ * filter) so the preview is exactly what gets removed, and each removed recipe shows like the ones
+ * removed by hand elsewhere in the editor.
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipeBulkRemoveScreen extends Screen {

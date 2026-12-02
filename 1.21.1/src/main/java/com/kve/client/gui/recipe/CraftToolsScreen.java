@@ -24,6 +24,12 @@ public class CraftToolsScreen extends Screen {
 
     private final CraftEditorScreen editor;
     private boolean templatesPage = false;
+
+    /** Opens straight on the templates page (from the editor's "More" menu). */
+    public CraftToolsScreen onTemplates() {
+        templatesPage = true;
+        return this;
+    }
     private int cx, cy;
 
     public CraftToolsScreen(CraftEditorScreen editor) {

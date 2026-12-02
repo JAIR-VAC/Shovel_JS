@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Lista de mods con contenido: clic marca o desmarca un mod como excluido del aleatorizador. */
+/** List of mods with content: clicking toggles a mod as excluded from the randomizer. */
 @OnlyIn(Dist.CLIENT)
 public class FunModPickerScreen extends Screen {
 

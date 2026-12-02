@@ -6,14 +6,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Golden/snapshot tests for {@link KubeJSBlockAttrExporter#previewBlockJS()}
- * (the same read-only preview path used by the in-game "Preview" button
- * and by IdUsageScreen). Pins the exact {@code MutableBlock} property names
- * - {@code destroySpeed}, {@code explosionResistance}, {@code lightEmission},
- * {@code friction}, {@code requiredTool} - confirmed against
- * https://kubejs.com/wiki/ref/MutableBlock, so a refactor that silently
- * renames or reorders one of these is caught immediately here instead of
- * only being noticed in-game after a restart.
+ * Golden tests for {@link KubeJSBlockAttrExporter#previewBlockJS()} (the read-only preview used by the
+ * "Preview" button and IdUsageScreen). Pins the {@code MutableBlock} property names ({@code destroySpeed},
+ * {@code explosionResistance}, {@code lightEmission}, {@code friction}, {@code requiredTool}, see
+ * https://kubejs.com/wiki/ref/MutableBlock), so renaming or reordering one fails here instead of only
+ * in-game.
  */
 class KubeJSBlockAttrExporterGoldenTest {
 

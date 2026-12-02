@@ -5,16 +5,16 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
- * Pantalla que aloja editores como pestanias (el Studio, la edicion de varias recetas a la vez).
- * Los editores alojados vuelven a su contenedor al cerrar un picker via
- * {@link KveStudioShell#reclaimIfHosted} y salen con {@link KveStudioShell#exitIfHosted}.
+ * Screen that hosts editors as tabs (the Studio, editing several recipes at once). Hosted editors
+ * return to their container when a picker closes via {@link KveStudioShell#reclaimIfHosted} and leave
+ * with {@link KveStudioShell#exitIfHosted}.
  */
 @OnlyIn(Dist.CLIENT)
 public interface KveTabHost {
 
-    /** True si {@code tab} es un editor que esta pantalla muestra ahora mismo. */
+    /** True if {@code tab} is an editor this screen is showing right now. */
     boolean hostsActive(Screen tab);
 
-    /** Cierra el contenedor (lo que hace "Volver" desde un editor alojado). */
+    /** Closes the container (what "Back" does from a hosted editor). */
     void exitHost();
 }

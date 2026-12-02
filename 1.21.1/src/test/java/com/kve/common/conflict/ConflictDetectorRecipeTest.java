@@ -56,8 +56,8 @@ class ConflictDetectorRecipeTest {
 
     @Test
     void shapedPatternIsComparedWhereverItSitsAndMirrored() {
-        // un palo vertical en la columna izquierda de un 3x3 == el mismo palo en un 1x2;
-        // un "L" y su espejo son la misma receta para la mesa
+        // a vertical stick in the left column of a 3x3 == the same stick in a 1x2;
+        // an "L" and its mirror are the same recipe for the table
         RecipeData a = shaped("a", Items.STICK, 3, 3, Items.OAK_PLANKS, null, null, Items.OAK_PLANKS, null, null, null, null, null);
         RecipeData b = shaped("b", Items.TORCH, 1, 2, Items.OAK_PLANKS, Items.OAK_PLANKS);
         RecipeData c = shaped("c", Items.STONE, 2, 2, Items.DIRT, null, Items.DIRT, Items.COBBLESTONE);

@@ -3,16 +3,15 @@ package com.kve.common.code;
 import java.util.Collection;
 
 /**
- * Sugerencia "quisiste decir" para un id que no existe: el id conocido mas
- * parecido del MISMO namespace, a lo sumo {@link #MAX_DISTANCE} ediciones.
- * Java puro (sin Minecraft) para poder testearlo.
+ * "Did you mean" suggestion for an id that doesn't exist: the closest known id in the SAME namespace,
+ * at most {@link #MAX_DISTANCE} edits away. Pure Java (no Minecraft) to be testable.
  */
 public final class IdSuggest {
     private IdSuggest() {}
 
     public static final int MAX_DISTANCE = 2;
 
-    /** Id mas cercano a {@code id} dentro de {@code known}, o null si ninguno esta a {@value #MAX_DISTANCE} ediciones o menos. */
+    /** Closest id to {@code id} in {@code known}, or null if none is within {@value #MAX_DISTANCE} edits. */
     public static String nearest(String id, Collection<String> known) {
         if (id == null || known == null) return null;
         int colon = id.indexOf(':');

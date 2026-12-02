@@ -37,12 +37,9 @@ public class LootEntryEditScreen extends Screen {
     private int currentFnIdx = 0;
     private String flashMsg = "";
 
-    // mismo hueco y mismo mecanismo que
-    // MobEquipmentBuildScreen#itemBtn - este boton tampoco muestra el
-    // icono del item, asi que sin esto no habia forma de pasar el mouse
-    // por encima y ver su tooltip real (encantamientos/lore) antes de
-    // decidir si re-elegirlo. Se recrea en cada init(), por eso se guarda
-    // la referencia en vez de calcular su rectangulo a mano en render().
+    // Like MobEquipmentBuildScreen#itemBtn, this button doesn't show the item icon, so hovering it is
+    // the way to see the item's real tooltip (enchantments/lore) before re-picking it. Recreated on
+    // every init(), so the reference is kept instead of computing its rectangle by hand in render().
     private Button itemBtn;
 
     public LootEntryEditScreen(Screen parent, LootTableExporter.LootEntryData existing,
@@ -153,7 +150,7 @@ public class LootEntryEditScreen extends Screen {
         minecraft.setScreen(new ItemAttributeScreen(draft.itemId).withReturnScreen(this));
     }
 
-    /** Preview ItemStack para el tooltip de {@link #itemBtn} - sin NBT porque LootEntryData no guarda ninguno para el item en si (solo id/weight/min/max + functions, ver LootTableExporter.LootEntryData). */
+    /** Preview ItemStack for the {@link #itemBtn} tooltip, without NBT because LootEntryData stores none for the item itself (only id/weight/min/max + functions, see LootTableExporter.LootEntryData). */
     private ItemStack itemStackForTooltip() {
         if (draft.itemId == null || draft.itemId.isEmpty()) return ItemStack.EMPTY;
         ResourceLocation rl = ResourceLocation.tryParse(draft.itemId);
@@ -267,7 +264,7 @@ public class LootEntryEditScreen extends Screen {
         }
 
         if (!flashMsg.isEmpty()) {
-            KveGuiStyle.drawTextSafe(g, flashMsg, L + 6, T + GUI_H - 30, GUI_W - 12, 0xFFFF8888);
+            KveGuiStyle.drawTextSafe(g, flashMsg, L + 6, T + GUI_H - 30, GUI_W - 12, KveGuiStyle.TEXT_ERROR);
         }
 
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);

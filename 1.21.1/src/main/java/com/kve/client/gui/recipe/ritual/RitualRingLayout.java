@@ -4,15 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pure-geometry helper for the "ritual_ring" editor view
- * positions N
- * "offering" slots evenly around a center point, plus hit-testing against
- * those positions and the center/output slots.
+ * Pure geometry helper for the "ritual_ring" editor view: places N "offering" slots evenly around a
+ * center point and hit-tests those positions and the center/output slots.
  * <p>
- * Deliberately has zero dependency on any mod's classes (Minecraft,
- * Forge, RecipeData, etc.) - it only knows about pixel rectangles - so it
- * can be unit-tested in plain JUnit and reused by any screen that wants a
- * ring layout, not just {@code MachineRecipeEditScreen}.
+ * No dependency on any mod classes (Minecraft, Forge, RecipeData, etc.); it only knows pixel
+ * rectangles, so it can be unit-tested and reused by any screen that wants a ring layout.
  */
 public final class RitualRingLayout {
     private RitualRingLayout() {}
@@ -29,8 +25,8 @@ public final class RitualRingLayout {
     }
 
     /**
-     * One offering position: top-left (x, y) of its {@value #OFFERING_SLOT}px
-     * square, in the same coordinate space as {@code centerX}/{@code centerY}.
+     * One offering position: top-left (x, y) of its {@value #OFFERING_SLOT}px square, in the same
+     * coordinate space as {@code centerX}/{@code centerY}.
      */
     public static final class Offering {
         public final int x, y;
@@ -38,11 +34,9 @@ public final class RitualRingLayout {
     }
 
     /**
-     * Computes {@code n} offering positions evenly spaced in a circle
-     * around (centerX, centerY), first slot straight up, going clockwise -
-     * exactly the formula
-     * {@code n} is clamped to at least 1 so callers never have to special-
-     * case "zero offerings" themselves.
+     * Computes {@code n} offering positions evenly spaced in a circle around (centerX, centerY), first
+     * slot straight up, going clockwise. {@code n} is clamped to at least 1 so callers never special-case
+     * zero offerings.
      */
     public static List<Offering> computeRingPositions(int centerX, int centerY, int n) {
         int count = Math.max(1, n);
@@ -57,13 +51,10 @@ public final class RitualRingLayout {
     }
 
     /**
-     * Posiciones FIJAS declaradas por el descriptor en vez
-     * del circulo uniforme. Goety, por ejemplo, pone el ingrediente 0 arriba, el 1
-     * a la derecha, el 2 abajo, el 3 a la izquierda y recien despues las
-     * diagonales - llenar un circulo en sentido horario no se parece en nada.
-     * Los offsets de JEI estan pensados para slots de 16px y pueden quedar a 15px
-     * entre si; se escalan lo justo para que dos slots de {@value #OFFERING_SLOT}px
-     * no se pisen.
+     * FIXED positions declared by the descriptor instead of the uniform circle. Goety, for example, puts
+     * ingredient 0 on top, 1 on the right, 2 at the bottom, 3 on the left and only then the diagonals;
+     * filling a circle clockwise looks nothing like it. JEI offsets assume 16px slots and can sit 15px
+     * apart; they are scaled just enough that two {@value #OFFERING_SLOT}px slots don't overlap.
      */
     public static List<Offering> computeCustomPositions(int centerX, int centerY, List<int[]> offsets) {
         List<Offering> out = new ArrayList<>(offsets.size());
@@ -89,10 +80,9 @@ public final class RitualRingLayout {
     }
 
     /**
-     * Posicion del anillo para la ofrenda {@code i} de {@code n} al abrir una receta
-     * que no trae posiciones guardadas (receta de otro mod): repartidas de forma
-     * uniforme, como las dibuja JEI (Botania, Ars Nouveau...), en vez de amontonadas
-     * en las primeras posiciones en sentido horario.
+     * Ring position for offering {@code i} of {@code n} when opening a recipe without saved positions
+     * (another mod's recipe): spread evenly, as JEI draws them (Botania, Ars Nouveau...), instead of
+     * bunched into the first clockwise positions.
      */
     public static int spreadSlot(int i, int n, int max) {
         if (n <= 0 || max <= 0) return 0;
@@ -106,11 +96,9 @@ public final class RitualRingLayout {
     }
 
     /**
-     * Hit-tests (mx, my) against a precomputed set of offering positions.
-     * Returns the index of the offering under the cursor, or -1. Callers
-     * pass exactly as many positions as they're currently rendering
-     * (existing offerings + the trailing "add" slot, if any) - this class
-     * doesn't know or care which index means "add a new one".
+     * Hit-tests (mx, my) against a precomputed set of offering positions. Returns the index of the
+     * offering under the cursor, or -1. Callers pass exactly as many positions as they render (existing
+     * offerings + the trailing "add" slot, if any); this class doesn't know which index means "add".
      */
     public static int hitTestRing(double mx, double my, List<Offering> positions) {
         for (int i = 0; i < positions.size(); i++) {

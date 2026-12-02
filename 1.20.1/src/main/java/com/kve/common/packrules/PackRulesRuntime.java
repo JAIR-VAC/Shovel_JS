@@ -108,10 +108,7 @@ public final class PackRulesRuntime {
         applyGameRules(event.getServer());
     }
 
-    /**
-     * Pura, para tests: las reglas que todavia hay que aplicar en este mundo
-     * (nunca aplicadas, o aplicadas con otro valor por defecto).
-     */
+    /** Pure, for tests: the rules still to apply in this world (never applied, or applied with another default value). */
     static Map<String, String> pending(Map<String, String> wanted, Map<String, String> alreadyApplied) {
         Map<String, String> out = new LinkedHashMap<>();
         wanted.forEach((k, v) -> {
@@ -159,7 +156,7 @@ public final class PackRulesRuntime {
         CraftEditorMod.LOGGER.warn("[Shovel JS] Valor invalido para la gamerule {}: {}", rule, value);
     }
 
-    /** Lo ya aplicado en ESTE mundo, guardado en data/kve_default_gamerules.dat. */
+    /** What has already been applied in THIS world, stored in data/kve_default_gamerules.dat. */
     static final class AppliedRules extends SavedData {
         final Map<String, String> values = new LinkedHashMap<>();
 

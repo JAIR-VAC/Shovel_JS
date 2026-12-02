@@ -14,10 +14,8 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * el navegador de recetas ya tenia 2 herramientas sueltas
- * (conflictos, quitar en masa) en su fila de botones y sumaban 3 mas - en vez
- * de desbordar esa fila, un solo boton "Herramientas" abre esta lista, cada
- * una con una linea que explica para que sirve.
+ * A single "Tools" button in the recipe browser opens this list instead of overflowing its button
+ * row; each tool has a line explaining what it is for.
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipeToolsScreen extends Screen {

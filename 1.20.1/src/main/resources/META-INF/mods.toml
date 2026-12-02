@@ -1,6 +1,6 @@
-# ARCHIVO DE DESARROLLO (runClient): declara los dos mods juntos porque en
-# dev comparten source set. Los jars usan src/packaging/runtime y
-# src/packaging/editor (ver build.gradle) - mantener los tres en sync.
+# DEVELOPMENT FILE (runClient): declares both mods together because they share
+# a source set in dev. The jars use src/packaging/runtime and
+# src/packaging/editor (see build.gradle) - keep the three in sync.
 modLoader="javafml"
 loaderVersion="[47,)"
 license="MIT"
@@ -11,7 +11,7 @@ issueTrackerURL="https://github.com/JAIR-VAC/shovel_js/issues"
 
 [[mods]]
 modId="shovel_api"
-version="1.0.1"
+version="1.0.2"
 displayName="Shovel API"
 authors="Jairvac"
 logoFile="logo_api.png"
@@ -47,11 +47,9 @@ Some features require KubeJS (and its addons) - run /reload after applying chang
     modId="kubejs"
     mandatory=false
     versionRange="[2001,)"
-    # AFTER (not NONE): when KubeJS IS present we want it fully constructed
-    # before KVE's own mod-init runs, since our optional integration
-    # (com.kve.integration.kubejs) assumes KubeJS's classes are safe to
-    # touch once ModList.get().isLoaded("kubejs") is true. Harmless either
-    # way when KubeJS is absent.
+    # AFTER: when KubeJS is present it must be fully constructed before KVE's
+    # mod init, since com.kve.integration.kubejs touches KubeJS classes once
+    # ModList.get().isLoaded("kubejs") is true.
     ordering="AFTER"
     side="BOTH"
 
@@ -59,25 +57,21 @@ Some features require KubeJS (and its addons) - run /reload after applying chang
     modId="jade"
     mandatory=false
     versionRange="[11,)"
-    # Jade discovers plugins itself via its own @WailaPlugin annotation
-    # scan (see KveJadePlugin's class doc) rather than anything Forge's
-    # mod-loading order controls, so AFTER/BEFORE/NONE make no functional
-    # difference here - AFTER kept only for consistency with the kubejs
-    # entry above. side=BOTH because Jade itself supports being installed
-    # on just the client (tooltips are a client-only feature), but KVE's
-    # own compat needs BOTH present when the requirement was declared on a
-    # dedicated server - see BlockToolRuleSyncPacket's class doc.
+    # Jade finds plugins through its @WailaPlugin scan, so the ordering makes no
+    # difference (AFTER matches the kubejs entry). side=BOTH: Jade can be
+    # client-only, but KVE's compat needs it on both sides when the requirement
+    # is declared on a dedicated server - see BlockToolRuleSyncPacket.
     ordering="AFTER"
     side="BOTH"
 
 [[mods]]
 modId="shovel_js"
-version="1.0.1"
+version="1.0.2"
 displayName="Shovel JS"
 authors="Jairvac"
 logoFile="logo.png"
 displayURL="https://github.com/JAIR-VAC/shovel_js"
-# El editor es opcional en cada lado: no marcar el servidor como incompatible si falta.
+# The editor is optional on each side: don't mark the server incompatible if it's missing.
 displayTest="IGNORE_ALL_VERSION"
 description='''
 Shovel JS is an in-game visual studio for modpack makers on Forge 1.20.1.
@@ -92,8 +86,8 @@ everything you made keeps working with the runtime alone.
 [[dependencies.shovel_js]]
     modId="shovel_api"
     mandatory=true
-    versionRange="[1.0.1,)"
-    # El runtime se construye antes (carga KVEConfig y el estado que el editor usa).
+    versionRange="[1.0.2,)"
+    # The runtime is constructed first (it loads KVEConfig and the state the editor uses).
     ordering="AFTER"
     side="BOTH"
 

@@ -13,12 +13,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Resumen legible de {@link KubeJSItemAttrExporter.CombatProps}
- * para el tooltip del item ("Al golpear: Veneno II (5s, 30%)", "Robo de
- * vida: 10%"...). Sin esto las 5 features de combate serian invisibles para
- * el jugador en el juego. Lo usan {@link ItemTooltipEnforcer} (tooltip real)
- * y la vista previa en vivo de ItemAttributeScreen, asi que ambos muestran
- * exactamente lo mismo. Componentes traducibles (tooltip.kve.combat.*).
+ * Readable summary of {@link KubeJSItemAttrExporter.CombatProps} for the item tooltip ("On hit: Poison II
+ * (5s, 30%)", "Life steal: 10%"...), so combat features are visible to the player in game. Used by
+ * {@link ItemTooltipEnforcer} (real tooltip) and ItemAttributeScreen's live preview, so both show exactly
+ * the same. Translatable components (tooltip.kve.combat.*).
  */
 public final class ItemCombatTooltip {
 

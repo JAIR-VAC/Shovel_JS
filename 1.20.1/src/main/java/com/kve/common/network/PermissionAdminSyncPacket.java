@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Server -> Client. Answers {@link PermissionAdminRequestPacket} with every currently-online player's resolved role, plus the config's fallback settings for display. */
+/** Server -> Client. Answers {@link PermissionAdminRequestPacket} with every online player's resolved role, plus the config's fallback settings for display. */
 public class PermissionAdminSyncPacket {
 
     public static final class Entry {

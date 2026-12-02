@@ -16,7 +16,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Reemplazar, copiar/cortar/pegar region, vista por capas y lista de materiales del editor de estructuras. */
+/** Replace, copy/cut/paste region, layer view and materials list of the structure editor. */
 @ExtendWith(MinecraftBootstrapExtension.class)
 class StructureVoxelGridToolsTest {
 
@@ -99,7 +99,7 @@ class StructureVoxelGridToolsTest {
         StructureVoxelGrid g = new StructureVoxelGrid();
         for (int x = 0; x < 3; x++) g.setBlock(new BlockPos(x, 0, 0), Blocks.STONE.defaultBlockState());
         g.setBlock(new BlockPos(0, 1, 0), Blocks.DIRT.defaultBlockState());
-        g.breakCell(new BlockPos(1, 0, 0)); // queda como aire tallado: no cuenta
+        g.breakCell(new BlockPos(1, 0, 0)); // left as carved air: doesn't count
         List<Map.Entry<Block, Integer>> counts = g.materialCounts();
         assertEquals(Blocks.STONE, counts.get(0).getKey());
         assertEquals(2, counts.get(0).getValue());

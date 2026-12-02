@@ -1,11 +1,11 @@
 package com.kve.client.keybind;
 
-import com.kve.client.gui.CraftEditorScreen;
-import com.kve.client.gui.ItemAttributeScreen;
-import com.kve.client.gui.LootTableEditorScreen;
-import com.kve.client.gui.MobEditorScreen;
+import com.kve.client.gui.recipe.CraftEditorScreen;
+import com.kve.client.gui.properties.ItemAttributeScreen;
+import com.kve.client.gui.loot.LootTableEditorScreen;
+import com.kve.client.gui.mob.MobEditorScreen;
 import com.kve.client.gui.studio.KveStudioShell;
-import com.kve.client.gui.TagEditorScreen;
+import com.kve.client.gui.tag.TagEditorScreen;
 import com.kve.client.overlay.ToggleButtonOverlay;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -14,11 +14,10 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * Polls the key bindings once per client tick. Registered ONLY on
- * MinecraftForge.EVENT_BUS, since TickEvent.ClientTickEvent is a regular
- * Forge-bus event (not IModBusEvent) - keeping this separate from
- * KeyBindings (which handles the mod-bus RegisterKeyMappingsEvent) avoids
- * Forge rejecting the class for mixing bus types.
+ * Polls the key bindings once per client tick. Registered ONLY on the Forge event bus, since
+ * ClientTickEvent is a regular Forge-bus event (not IModBusEvent); keeping it apart from KeyBindings
+ * (which handles the mod-bus RegisterKeyMappingsEvent) avoids Forge rejecting the class for mixing
+ * bus types.
  */
 @OnlyIn(Dist.CLIENT)
 public class KeyTickHandler {
@@ -30,7 +29,7 @@ public class KeyTickHandler {
         if (mc.player == null) return;
 
         while (KeyBindings.openEditor.consumeClick()) {
-            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(KveStudioShell::new);
+            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(KveStudioShell::session);
         }
         while (KeyBindings.toggleButton.consumeClick()) {
             ToggleButtonOverlay.toggle();
@@ -51,19 +50,19 @@ public class KeyTickHandler {
             if (mc.screen == null) com.kve.client.access.KveAccessGate.open(LootTableEditorScreen::new);
         }
         while (KeyBindings.openCode.consumeClick()) {
-            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.CodeEditorScreen::new);
+            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.code.CodeEditorScreen::new);
         }
         while (KeyBindings.openEvents.consumeClick()) {
-            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.EventEditorScreen::new);
+            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.event.EventEditorScreen::new);
         }
         while (KeyBindings.openTrades.consumeClick()) {
-            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.TradeEditorScreen::new);
+            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.trade.TradeEditorScreen::new);
         }
         while (KeyBindings.openWorldGen.consumeClick()) {
-            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(() -> new com.kve.client.gui.WorldGenListScreen(null));
+            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(() -> new com.kve.client.gui.worldgen.WorldGenListScreen(null));
         }
         while (KeyBindings.openBlocks.consumeClick()) {
-            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.BlockAttributeScreen::new);
+            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.gui.properties.BlockAttributeScreen::new);
         }
         while (KeyBindings.openStructures.consumeClick()) {
             if (mc.screen == null) com.kve.client.access.KveAccessGate.open(com.kve.client.structure.StructureEditorScreen::new);

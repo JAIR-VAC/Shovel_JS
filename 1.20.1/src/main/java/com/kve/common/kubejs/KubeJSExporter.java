@@ -26,8 +26,8 @@ public class KubeJSExporter {
     private static final List<String>     REMOVED = new ArrayList<>();
 
     /**
-     * Lo ultimo aplicado (o cargado al arrancar): lo que se guarda en el estado y lo que leen
-     * los enforcers. Los borradores pendientes viven solo en ADDED/REMOVED hasta Aplicar.
+     * The last applied state (or loaded at startup): what is saved and what the enforcers read. Pending
+     * drafts live only in ADDED/REMOVED until Apply.
      */
     private static volatile List<RecipeData> APPLIED_ADDED = List.of();
     private static volatile List<String> APPLIED_REMOVED = List.of();
@@ -54,7 +54,7 @@ public class KubeJSExporter {
                 }
             };
 
-    /** @deprecated recetas ahora viven bajo {@link KveScriptPaths#recipesDir()}, separadas por mod. */
+    /** @deprecated recipes live under {@link KveScriptPaths#recipesDir()}, split by mod. */
     @Deprecated
     public static Path getScriptDir() {
         return KveScriptPaths.recipesDir();
@@ -89,13 +89,10 @@ public class KubeJSExporter {
     }
 
     /**
-     * Validates a recipe before it's written to disk, catching the most
-     * common ways an in-progress edit can produce a broken/no-op recipe
-     * script (empty id, no output, shaped grid with no ingredients at all,
-     * shapeless with zero ingredients, combination missing its center, a
-     * custom-mod recipe with no recipe type chosen, etc.). Returns a list
-     * of human-readable problems; an empty list means the recipe is OK to
-     * save.
+     * Validates a recipe before it is written, catching the common ways an in-progress edit produces a
+     * broken or no-op script (empty id, no output, shaped grid without ingredients, shapeless with zero
+     * ingredients, combination without its center, a modded recipe without a type, etc.). Returns a list
+     * of human-readable problems; an empty list means the recipe can be saved.
      */
     public static boolean isPositionalCustomType(String typeId) {
         if (typeId == null) return false;
@@ -103,7 +100,7 @@ public class KubeJSExporter {
         return t.contains("smithing") || "create:mechanical_crafting".equals(t) || "twilightforest:uncrafting".equals(t);
     }
 
-    /** Mensaje de validación en el idioma del juego; fuera del juego (tests) queda el inglés. */
+    /** Validation message in the game language; outside the game (tests) the English text is used. */
     private static String validationMsg(String key, String fallback, Object... args) {
         try {
             String s = com.kve.common.Lang.get("gui.kve.recipe.validate." + key, args);
@@ -182,11 +179,9 @@ public class KubeJSExporter {
             }
         }
 
-        // Semantic layer, on top of the structural checks above: are the ids
-        // this recipe references actually well-formed (and, when a registry
-        // is available to check against, do they actually exist)? See
-        // SemanticValidator for why registry checks degrade gracefully
-        // instead of failing every id when there's nothing to check against.
+        // Semantic layer on top of the structural checks above: are the ids this recipe references
+        // well-formed (and, when a registry is available, do they exist)? See SemanticValidator for why
+        // registry checks degrade gracefully when there is nothing to check against.
         errors.addAll(semanticErrors(d));
 
         return errors;
@@ -296,7 +291,7 @@ public class KubeJSExporter {
         CraftEditorState.save();
     }
 
-    /** Stages a recipe into ADDED (in-memory only, no script/state write). */
+    /** Stages a recipe into ADDED (in memory only, no script/state write). */
     public static void stageRecipe(RecipeData data) {
         RecipeData previous = ADDED.stream().filter(r -> r.recipeId.equals(data.recipeId)).findFirst().orElse(null);
         if (previous != null) pushHistory(data.recipeId, previous);
@@ -311,19 +306,19 @@ public class KubeJSExporter {
         if (previousOrNull != null) ADDED.add(previousOrNull);
     }
 
-    /** Stages a recipe removal (in-memory only). */
+    /** Stages a recipe removal (in memory only). */
     public static void stageDeleteRecipe(String recipeId) {
         ADDED.removeIf(r -> r.recipeId.equals(recipeId));
         HISTORY.remove(recipeId);
     }
 
-    /** Writes the currently staged ADDED list to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply - never directly from an editor Save/Delete button. */
+    /** Writes the staged ADDED list to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply, never directly from an editor Save/Delete button. */
     public static void commitAdded() {
         writeAddScript();
         CraftEditorState.save();
     }
 
-    /** Stages a vanilla-recipe removal (in-memory only). */
+    /** Stages a vanilla recipe removal (in memory only). */
     public static void stageRemoveVanilla(String recipeId) {
         if (!REMOVED.contains(recipeId)) REMOVED.add(recipeId);
     }
@@ -342,7 +337,7 @@ public class KubeJSExporter {
         if (!REMOVED.contains(recipeId)) REMOVED.add(recipeId);
     }
 
-    /** Writes the currently staged REMOVED list to disk. Only called from a PendingChange's onApply. */
+    /** Writes the staged REMOVED list to disk. Only called from a PendingChange's onApply. */
     public static void commitRemoved() {
         writeRemoveScript();
         CraftEditorState.save();
@@ -491,7 +486,7 @@ public class KubeJSExporter {
         } catch (IOException ignored) {}
     }
 
-    /** Public boot-time entry point for {@code CraftEditorMod#commonSetup} - same cleanup as {@link #deleteLegacyAddScript()}, reachable before any Recipe Editor Save this session. */
+    /** Boot-time entry point for {@code CraftEditorMod#commonSetup}: same cleanup as {@link #deleteLegacyAddScript()}, reachable before any Recipe Editor Save this session. */
     public static void deleteLegacyAddScriptOnBoot() { deleteLegacyAddScript(); }
 
     private static void writeRemoveScript() {
@@ -550,11 +545,8 @@ public class KubeJSExporter {
     }
 
     /**
-     * Renders the exact KubeJS script line(s) a recipe would produce,
-     * without writing anything to disk or touching ADDED/history - used by
-     * the "Preview" button in the editor so the player can see the real
-     * generated code before saving. Pure/read-only: safe to call every
-     * frame or on every keystroke.
+     * Renders the exact KubeJS script lines a recipe would produce, without writing to disk or touching
+     * ADDED/history. Used by the editor's "Preview" button. Read-only: safe to call every frame or keystroke.
      */
     public static String previewRecipeJS(RecipeData r) {
         if (r == null) return "// (sin datos de receta)";
@@ -964,16 +956,11 @@ public class KubeJSExporter {
     }
 
     /**
-     * Dedicated raw-JSON export for {@code twilightforest:uncrafting}
-     * Shape confirmed against the real jar
-     * (twilightforest-1.20.1-4.3.2508: UncraftingRecipe$Serializer.fromJson
-     * + data/twilightforest/recipes/uncrafting/tipped_arrow.json):
-     * {@code cost} (int, required), {@code input} = {@code {"ingredient":
-     * <Ingredient>, "count"?: n}} (count defaults to 1), plus a vanilla-style
-     * {@code pattern}/{@code key}. In the editor the grid is what the
-     * Uncrafting Table GIVES BACK and the output slot is the item being
-     * uncrafted (its stack size = the required count) - the only mapping
-     * that fits KVE's grid + one-item model.
+     * Dedicated raw-JSON export for {@code twilightforest:uncrafting}: {@code cost} (int, required), the
+     * {@code input} item and its required count, plus a vanilla-style {@code pattern}/{@code key}. The input
+     * shape follows the Twilight Forest version of each Minecraft version (checked against the real jar).
+     * In the editor the grid is what the Uncrafting Table GIVES BACK and the output slot is the item being
+     * uncrafted (its stack size = the required count), the only mapping that fits the grid + one item model.
      */
     private static String customJsonTwilightUncrafting(RecipeData r) {
         String inputId = itemId(r.output);
@@ -1067,25 +1054,11 @@ public class KubeJSExporter {
         String template = d.dedicatedCall.argsTemplate;
         if (template == null || template.isBlank()) return null;
 
-        // {output}/{input}/{input2}/{inputs} are populated from the
-        // CUSTOM_JSON-only r.output/r.shapelessIngredients fields, which
-        // are ALWAYS empty for CUSTOM_MACHINE recipes (see the comment
-        // below) - i.e. every recipe type that has a slotLayout (routed
-        // to the typed-slot machine editor). Since most descriptors write
-        // these exact singular tokens because they match the real addon's
-        // KubeJS call signature 1:1 (e.g. createCrushing(output, input),
-        // mekanism.pulverizer(output, input), thermal.smelter(output,
-        // input)), falling straight through to "null -> bail out" here
-        // meant the dedicated call NEVER fired for almost any machine-
-        // editor recipe type, no matter the mod/addon/preferOverRawJson -
-        // silently falling back to the generic raw-JSON export instead
-        // (which uses made-up "inputs"/"outputs" keys that don't match
-        // most mods' real codec). Falling back to the machine slots here
-        // (same item/fluid/tag data, just read from machineOutputs/
-        // machineInputs instead) makes those already-correct templates
-        // actually usable, without changing anything for genuine
-        // CUSTOM_JSON recipes (whose machineInputs/machineOutputs are
-        // themselves always empty, so this fallback is a no-op for them).
+        // {output}/{input}/{input2}/{inputs} come from the CUSTOM_JSON-only r.output/r.shapelessIngredients,
+        // which are always empty for CUSTOM_MACHINE recipes (every type with a slotLayout). Descriptors use
+        // these singular tokens to match the addon's KubeJS call signature (e.g. createCrushing(output, input)),
+        // so they fall back here to the machine slots (machineOutputs/machineInputs). For real CUSTOM_JSON
+        // recipes those lists are empty, so this fallback is a no-op.
         String outputJs = itemJs(r.output);
         if (outputJs == null) outputJs = firstMachineSlotJs(r.machineOutputs);
         if (template.contains("{output}") && outputJs == null) return null;
@@ -1252,18 +1225,9 @@ public class KubeJSExporter {
             } else {
                 if (isBlankStringElement(val)) continue;
                 if (!tmpl.contains("{value}")) {
-                    // Presence-by-boolean template (e.g. Create Deploying's
-                    // ".keepHeldItem"): the real addon method takes NO
-                    // arguments - its mere presence in the chain IS the
-                    // flag, unlike every other extra field where {value}
-                    // is threaded into the call. A template author signals
-                    // this by simply omitting {value} from the template.
-                    // Only emit the call when the field is actually
-                    // true - emitting it unconditionally would mean the
-                    // dedicated call always enables the flag regardless of
-                    // what the player picked; false (or any non-boolean
-                    // value) means "don't call it at all", same as if the
-                    // extra field were never set.
+                    // Presence-by-boolean template (e.g. Create Deploying's ".keepHeldItem"): the addon method takes NO
+                    // arguments; its presence in the chain IS the flag. A template signals this by omitting {value}. The
+                    // call is only emitted when the field is true; false (or a non-boolean) means not calling it at all.
                     boolean truthy = val.isJsonPrimitive() && val.getAsJsonPrimitive().isBoolean() && val.getAsBoolean();
                     if (truthy) sb.append(tmpl);
                     continue;
@@ -1533,10 +1497,9 @@ public class KubeJSExporter {
     }
 
     /**
-     * Raw-JSON-style fragment for customJson()'s ingredient/ingredients
-     * fields: { item: 'id'[, count: N][, nbt: '...'] }. Kept separate from
-     * itemJs() (which produces Item.of(...) expressions) because addJson
-     * expects plain JSON objects, not KubeJS builder expressions.
+     * Raw-JSON fragment for customJson()'s ingredient/ingredients fields: { item: 'id'[, count: N][, nbt: '...'] }.
+     * Separate from itemJs() (which produces Item.of(...) expressions) because addJson expects plain JSON
+     * objects, not KubeJS builder expressions.
      */
     private static String itemToJsonFragment(ItemStack s) {
         String id = itemId(s);
@@ -1568,11 +1531,9 @@ public class KubeJSExporter {
     }
 
     /**
-     * Builds the KubeJS expression for a stack, preserving count and NBT
-     * (enchantments, energy/fluid tags from mods like Mekanism or Applied
-     * Energistics, etc.) instead of emitting a bare item id string that
-     * silently discards them. Falls back to a plain quoted id when there's
-     * no extra data to preserve, so simple recipes stay simple to read.
+     * Builds the KubeJS expression for a stack, keeping count and NBT (enchantments, energy/fluid data from
+     * mods like Mekanism or Applied Energistics) instead of a bare item id that would drop them. Uses a
+     * plain quoted id when there is no extra data, so simple recipes stay simple to read.
      */
     public static String itemJs(ItemStack stack) {
         String id = itemId(stack);

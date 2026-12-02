@@ -125,7 +125,7 @@ public class EventEditorScreen extends Screen {
     private Screen shellReturnScreen = null;
     private Runnable onEmbeddedExit = null;
 
-    /** Fluent setter, llamado por {@code EventListScreen} al embeber esta pantalla. */
+    /** Fluent setter, called by {@code EventListScreen} when it embeds this screen. */
     public EventEditorScreen withEmbedding(Screen ownerTab, Screen shellReturnScreen, Runnable onEmbeddedExit) {
         this.ownerTab = ownerTab;
         this.shellReturnScreen = shellReturnScreen;
@@ -143,9 +143,8 @@ public class EventEditorScreen extends Screen {
     }
 
     /**
-     * Opens the editor already loaded with {@code preload} (an existing saved event
-     * or a freshly-created template draft) - replaces the old pattern of
-     * constructing blank then calling a private loadDraft() from outside.
+     * Opens the editor already loaded with {@code preload} (an existing saved event or a fresh template
+     * draft).
      */
     public EventEditorScreen(Screen returnScreen, EventEntry preload) {
         this(returnScreen);
@@ -154,9 +153,8 @@ public class EventEditorScreen extends Screen {
     }
 
     /**
-     * Fluent setter so callers can send "Volver" back to a specific screen
-     * (defaults to KveStudioShell), same convention as
-     * TagEditorScreen#withReturnScreen().
+     * Fluent setter so callers can send "Back" to a specific screen (defaults to KveStudioShell), same
+     * convention as TagEditorScreen#withReturnScreen().
      */
     public EventEditorScreen withReturnScreen(Screen s) {
         this.returnScreen = s;
@@ -164,10 +162,9 @@ public class EventEditorScreen extends Screen {
     }
 
     /**
- * shows the "Plantilla aplicada..." hint once, on this
-     * screen's first render after being opened from {@link EventListScreen}'s
-     * template picker - consumed on the first init() so later init() reruns
-     * (toggling a card, editing a field) don't re-flash it.
+     * Shows the "Template applied..." hint once, on the first render after being opened from
+     * {@link EventListScreen}'s template picker. Consumed on the first init() so later reruns (toggling
+     * a card, editing a field) don't flash it again.
      */
     public EventEditorScreen withAppliedTemplateHint() {
         this.pendingFlash = Lang.get("gui.kve.event.template.applied_hint");
@@ -182,7 +179,7 @@ public class EventEditorScreen extends Screen {
         buildWidgets(width - OUTER_PAD * 2, height - OUTER_PAD * 2, true, 0, 0);
     }
 
-    /** Overload de KveStudioTab: EventListScreen llama esto directo (sin minecraft.setScreen()) para embeber esta pantalla en el rectangulo asignado a la lista. */
+    /** KveStudioTab overload: EventListScreen calls this directly (without minecraft.setScreen()) to embed this screen in the rectangle assigned to the list. */
     public void init(int x0, int y0, int w, int h) {
         if (this.minecraft == null) {
             this.minecraft = net.minecraft.client.Minecraft.getInstance();
@@ -262,7 +259,7 @@ public class EventEditorScreen extends Screen {
         cachedRefWarnings = draft.referenceWarnings();
     }
 
-    /** Lineas que ocupa la fila de acciones (mismo calculo que el ButtonRow): Guardar, Mas y Eliminar. */
+    /** Lines taken by the action row (same math as ButtonRow): Save, More and Delete. */
     private int actionButtonRowLines() {
         String[] labels = {Lang.get("gui.kve.btn.save"), Lang.get("gui.kve.actions.more"), Lang.get("gui.kve.btn.delete")};
         int maxX = cardX + cardW - 4, x = cardX, lines = 1;
@@ -390,10 +387,8 @@ public class EventEditorScreen extends Screen {
         if (expandedCard == CardId.LIMITS) {
             oncePerPlayerRowY = ly.row();
             if (addWidgets) {
-                addRenderableWidget(btn(
-                        draftOncePerPlayer ? Lang.get("gui.kve.event.once_per_player_on")
-                                : Lang.get("gui.kve.event.once_per_player_off"),
-                        cardX, oncePerPlayerRowY, 0, this::toggleOncePerPlayer));
+                addRenderableWidget(com.kve.client.gui.KveToggle.of(cardX, oncePerPlayerRowY, Lang.get("gui.kve.event.once_per_player"),
+                        draftOncePerPlayer, v -> toggleOncePerPlayer()));
             }
             limitsFieldY = ly.row();
             if (addWidgets) {
@@ -1120,7 +1115,7 @@ public class EventEditorScreen extends Screen {
 
     private void goBack() {
         if (hosted && onEmbeddedExit != null) { onEmbeddedExit.run(); return; }
-        minecraft.setScreen(returnScreen != null ? returnScreen : new EventListScreen(new KveStudioShell()));
+        minecraft.setScreen(returnScreen != null ? returnScreen : new EventListScreen(KveStudioShell.session()));
     }
 
     /** ESC acts as "back" here instead of closing the whole GUI. */
@@ -1193,24 +1188,23 @@ public class EventEditorScreen extends Screen {
             int condHeaderMaxW = cardW - 90 - 16;
             String condHeaderDrawn = KveGuiStyle.truncate(font,
                     Lang.get("gui.kve.event.conditions_header", draftConditions.size()), condHeaderMaxW);
-            KveGuiStyle.drawTextSafe(g, condHeaderDrawn, cardX, condHeaderTextY, condHeaderMaxW, 0xFF88CC88);
+            KveGuiStyle.drawTextSafe(g, condHeaderDrawn, cardX, condHeaderTextY, condHeaderMaxW, KveGuiStyle.TEXT_OK);
             KveGuiStyle.helpIcon(g, cardX + font.width(condHeaderDrawn) + 3, condHeaderTextY - 1, mx, my,
                     Lang.c("gui.kve.event.cond.and_hint"));
             for (int i = 0; i < Math.min(COND_ROWS_MAX, draftConditions.size()); i++) {
                 EventEntry.Condition c = draftConditions.get(i);
                 int ry = condListY + i * COND_ROW_H;
-                // cont. (mismo indicador [!] que EventListScreen ya usa a
-                // nivel de evento, ahora a nivel de fila condición) - leído de
-                // brokenRefCache (ver #refreshRefWarnings()), nunca recalculado acá.
+                // cont. (same [!] marker EventListScreen uses per event, here per condition row), read from
+                // brokenRefCache (see #refreshRefWarnings()), never recomputed here.
                 boolean brokenRef = brokenRefCache.conditionIndices().contains(i);
                 String condLine = (brokenRef ? "[!] " : "") + conditionSummary(c);
-                KveGuiStyle.drawTextSafe(g, condLine, cardX + 58, ry + 2, cardW - 62, brokenRef ? KveGuiStyle.TEXT_WARN : 0xFFAADDAA);
+                KveGuiStyle.drawTextSafe(g, condLine, cardX + 58, ry + 2, cardW - 62, brokenRef ? KveGuiStyle.TEXT_WARN : KveGuiStyle.okSoft());
             }
 
             int actionsHeaderMaxW = cardW - 90 - 16;
             String actionsHeaderDrawn = KveGuiStyle.truncate(font,
                     Lang.get("gui.kve.event.actions_header", draftActions.size()), actionsHeaderMaxW);
-            KveGuiStyle.drawTextSafe(g, actionsHeaderDrawn, cardX, actionsHeaderTextY, actionsHeaderMaxW, 0xFF88CC88);
+            KveGuiStyle.drawTextSafe(g, actionsHeaderDrawn, cardX, actionsHeaderTextY, actionsHeaderMaxW, KveGuiStyle.TEXT_OK);
             KveGuiStyle.helpIcon(g, cardX + font.width(actionsHeaderDrawn) + 3, actionsHeaderTextY - 1, mx, my,
                     Lang.c("gui.kve.event.action.order_hint"));
             for (int i = 0; i < ACTION_ROWS_VISIBLE; i++) {
@@ -1221,7 +1215,7 @@ public class EventEditorScreen extends Screen {
                 int ry = actionsListY + i * ACTION_ROW_H;
                 boolean brokenRef = brokenRefCache.actionIndices().contains(idx);
                 String actionLine = (brokenRef ? "[!] " : "") + actionSummary(a);
-                KveGuiStyle.drawTextSafe(g, actionLine, cardX + 72, ry + 2, cardW - 76, brokenRef ? KveGuiStyle.TEXT_WARN : 0xFFAADDAA);
+                KveGuiStyle.drawTextSafe(g, actionLine, cardX + 72, ry + 2, cardW - 76, brokenRef ? KveGuiStyle.TEXT_WARN : KveGuiStyle.okSoft());
             }
             if (draftActions.size() > ACTION_ROWS_VISIBLE) {
                 KveGuiStyle.drawTextSafe(g,
@@ -1553,7 +1547,7 @@ public class EventEditorScreen extends Screen {
                 case LIMITS -> limits.add(translated);
                 case OTHER -> {
                     /*
-                     * no dedicated card - still blocks Save via saveBtn.active, just no badge home
+                     * no dedicated card: still blocks Save via saveBtn.active, just without a badge
                      */ }
             }
         }
@@ -1772,7 +1766,7 @@ public class EventEditorScreen extends Screen {
         return false;
     }
 
-    /** El menu "Mas" abierto recibe el clic antes que lo que tenga debajo. */
+    /** An open "More" menu gets the click before whatever is under it. */
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;

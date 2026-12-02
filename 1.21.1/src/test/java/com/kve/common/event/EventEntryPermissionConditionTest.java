@@ -4,11 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * {@link EventEntry.Condition#permissionLevel()} resuelve el nodo a un
- * nivel vanilla real (0-4 o "op"), y {@link EventEntry#validate()} debe
- * rechazar cualquier otra cosa.
- */
+/** {@link EventEntry.Condition#permissionLevel()} resolves the node to a real vanilla level (0-4 or "op"), and {@link EventEntry#validate()} must reject anything else. */
 class EventEntryPermissionConditionTest {
 
     private static EventEntry.Condition permission(String node) {

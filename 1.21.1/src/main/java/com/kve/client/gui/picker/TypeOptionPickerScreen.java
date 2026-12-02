@@ -18,7 +18,7 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class TypeOptionPickerScreen extends Screen {
 
-    /** One selectable row: a human label, an optional plain-language sub-text explanation, and what to do when picked. */
+    /** One selectable row: a human label, an optional plain-language explanation, and what to do when picked. */
     public static final class Option {
         final String label;
         final String subtext;
@@ -48,7 +48,7 @@ public class TypeOptionPickerScreen extends Screen {
 
     /**
      * @param parent        screen to return to on confirm/cancel/ESC
-     * @param titleText     window title, already resolved (caller does Lang.get(...))
+     * @param titleText     window title, already resolved (the caller does Lang.get(...))
      * @param options       rows to show, top to bottom, in the order given
      * @param selectedIndex index to highlight as "currently chosen" (-1 for none)
      */
@@ -106,7 +106,7 @@ public class TypeOptionPickerScreen extends Screen {
             boolean hov = KveGuiStyle.isHovered(mx, my, L + 6, ry, GUI_W - 12, ROW_H - 2);
             g.fill(L + 6, ry, L + GUI_W - 6, ry + ROW_H - 2, (sel || hov) ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
             if (sel) g.vLine(L + 6, ry, ry + ROW_H - 3, KveGuiStyle.ACCENT_GOLD);
-            KveGuiStyle.drawTextSafe(g, opt.label, L + 12, ry + 3, GUI_W - 24, sel ? KveGuiStyle.ACCENT_GOLD : 0xFFFFFFFF);
+            KveGuiStyle.drawTextSafe(g, opt.label, L + 12, ry + 3, GUI_W - 24, sel ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_STRONG);
             if (!opt.subtext.isEmpty()) {
                 KveGuiStyle.drawTextSafe(g, opt.subtext, L + 12, ry + 14, GUI_W - 24, KveGuiStyle.TEXT_LABEL);
             }

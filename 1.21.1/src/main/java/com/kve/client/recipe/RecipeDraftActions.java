@@ -14,9 +14,8 @@ public final class RecipeDraftActions {
     private RecipeDraftActions() {}
 
     /**
-     * Un tipo "noOutput" (aether:repairing, placement bans,
-     * apotheosis:spawner_modifier/reforging...) no produce ningun item -
-     * exigir salida hacia imposible guardarlo desde el editor.
+     * A "noOutput" type (aether:repairing, placement bans, apotheosis:spawner_modifier/reforging...)
+     * produces no item; requiring an output would make it impossible to save from the editor.
      */
     public static boolean typeHasNoOutput(RecipeData.RecipeType type, String customTypeId) {
         return (type == RecipeData.RecipeType.CUSTOM_JSON || type == RecipeData.RecipeType.CUSTOM_MACHINE) && customTypeId != null
@@ -24,9 +23,8 @@ public final class RecipeDraftActions {
     }
 
     /**
-     * Clave de lang del motivo por el que no se puede guardar el borrador,
-     * o null si se puede. {@code requireType}: Guardar exige elegir el tipo
-     * de "Otros mods"; Duplicar no.
+     * Lang key of the reason the draft can't be saved, or null if it can. {@code requireType}: Save
+     * requires choosing the "Other mods" type; Duplicate doesn't.
      */
     public static String saveBlocker(boolean canEdit, boolean outputEmpty, RecipeData.RecipeType type,
                                      String customTypeId, boolean requireType) {
@@ -39,9 +37,8 @@ public final class RecipeDraftActions {
     }
 
     /**
-     * Id para una copia: "{base}_copy", y si ya esta en uso (duplicar dos
-     * veces sin guardar) "{base}_copy2", "_copy3"... Determinista porque el
-     * jugador ve y puede editar el id antes de guardar.
+     * Id for a copy: "{base}_copy", and if taken (duplicating twice without saving) "{base}_copy2",
+     * "_copy3"... Deterministic because the player sees and can edit the id before saving.
      */
     public static String nextCopyId(String base, Predicate<String> inUse) {
         String b = base == null ? "" : base.trim();
@@ -78,7 +75,7 @@ public final class RecipeDraftActions {
         return action;
     }
 
-    /** Encola el borrado de una receta propia (las vanilla/de mod van por la pestana Quitar). */
+    /** Queues deleting one of your recipes (vanilla/modded ones go through the Remove tab). */
     public static void queueDelete(String id, Runnable afterDiscard) {
         RecipeData previous = findAdded(id);
         KubeJSExporter.stageDeleteRecipe(id);

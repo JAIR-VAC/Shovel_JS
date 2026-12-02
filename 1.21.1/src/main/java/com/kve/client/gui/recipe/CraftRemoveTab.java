@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 @OnlyIn(Dist.CLIENT)
 final class CraftRemoveTab {
 
-    /** Lo que la pestana necesita de la pantalla que la contiene. */
+    /** What the tab needs from the screen that hosts it. */
     interface Host {
         void flash(String msg);
         void refreshScreen();
@@ -52,7 +52,7 @@ final class CraftRemoveTab {
     ScrollBar queuedScrollBar;
     int removeSelected = -1;
     int queueSelected = -1;
-    /** Texto del buscador: filtra las dos listas por id de receta o nombre del resultado. */
+    /** Search text: filters both lists by recipe id or result name. */
     String filter = "";
 
     private int listRows = 8;
@@ -100,7 +100,7 @@ final class CraftRemoveTab {
         add.accept(clear);
     }
 
-    /** Y donde empiezan las filas de la cola - compartido por dibujo y hit-testing para que nunca diverjan. */
+    /** Y where the queue rows start: shared by drawing and hit-testing so they never diverge. */
     static int queueListTopY(int ex, int top) {
         KveGuiStyle.Layout ly = new KveGuiStyle.Layout(ex, top + 32, 14);
         ly.row(14);
@@ -130,7 +130,7 @@ final class CraftRemoveTab {
 
     void queueRemove(String id) {
         if (!ClientPermissionState.canEdit()) { host.flash(Lang.get("gui.kve.perm.denied")); return; }
-        // ya quitada o en la cola: un segundo pendiente haria que descartar uno deshaga la quita del otro
+        // already removed or queued: a second pending change would make discarding one undo the other's removal
         if (KubeJSExporter.getRemovedRecipes().contains(id)) { host.flash(Lang.get("gui.kve.remove.already", id)); return; }
         KubeJSExporter.stageRemoveVanilla(id);
         PendingChangeManager.queue(PendingChange.of(PendingDomain.RECIPES, id, PendingChange.Action.DELETE, false,
@@ -161,10 +161,9 @@ final class CraftRemoveTab {
     }
 
     /**
-     * Saca un id de la COLA (sin Aplicar): descarta su PendingChange en vez de
-     * encolar un "unremove" encima de un "remove" que nunca se aplico - eso
-     * dejaba un EDIT fantasma contando en "Cambios pendientes (N)". Si el id
-     * vino en un lote, solo el sale; el resto del lote sigue en la cola.
+     * Takes an id out of the QUEUE (before Apply): discards its PendingChange instead of queueing an
+     * "unremove" on top of a "remove" that was never applied, which would leave a phantom EDIT in the
+     * pending count. If the id came in a batch, only it leaves; the rest stays queued.
      */
     private void cancelQueued(String id) {
         PendingChange own = PendingChangeManager.entriesForDomain(PendingDomain.RECIPES).stream()
@@ -264,7 +263,7 @@ final class CraftRemoveTab {
     void drawQueuePanel(GuiGraphics g, int ex, int top, int mx, int my) {
         Font font = host.font();
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.remove.hint"), ex, top + 34, queueW, KveGuiStyle.TEXT_MUTED);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.remove.queue_header", queuedRemoveList.size()), ex, top + 47, queueW, 0xFFFF9966);
+        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.remove.queue_header", queuedRemoveList.size()), ex, top + 47, queueW, KveGuiStyle.TEXT_WARN);
         int listY = queueListTopY(ex, top);
         if (queuedRemoveList.isEmpty()) {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.remove.queue_empty"), ex + 2, listY + 4, queueW, KveGuiStyle.BORDER_SUBTLE);
@@ -279,12 +278,12 @@ final class CraftRemoveTab {
             int ry = listY + i * ROW_H;
             boolean sel = (i + scroll) == queueSelected;
             boolean hov = mx >= ex && mx < ex + queueW && my >= ry && my < ry + ROW_H - 1;
-            g.fill(ex, ry, ex + queueW, ry + ROW_H - 1, sel ? 0xFF5A3030 : hov ? 0xFF3A2020 : KveGuiStyle.BG_FIELD);
+            g.fill(ex, ry, ex + queueW, ry + ROW_H - 1, sel ? KveGuiStyle.dangerBgHover() : hov ? KveGuiStyle.dangerBg() : KveGuiStyle.BG_FIELD);
             MiniItemIcon.draw(g, ex + 3, ry + 3, 9, RecipeOutputLookup.outputOf(id));
             int textRight = ex + queueW - 4;
             if (hov) {
                 boolean onX = overCancelGlyph(mx, ry);
-                KveGuiStyle.drawTextSafe(g, "x", ex + queueW - 9, ry + 4, 8, onX ? 0xFFFF5555 : 0xFFCC7766);
+                KveGuiStyle.drawTextSafe(g, "x", ex + queueW - 9, ry + 4, 8, onX ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.errorSoft());
                 textRight -= 12;
                 if (!onX) hovered = id;
             }
@@ -294,7 +293,7 @@ final class CraftRemoveTab {
                 KveGuiStyle.drawTextSafe(g, type, textRight - typeW, ry + 4, typeW, KveGuiStyle.TEXT_MUTED);
                 textRight -= typeW + 6;
             }
-            KveGuiStyle.drawTextSafe(g, id, ex + 16, ry + 4, textRight - (ex + 16), sel ? 0xFFFFBB99 : 0xFFFF7755);
+            KveGuiStyle.drawTextSafe(g, id, ex + 16, ry + 4, textRight - (ex + 16), sel ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.errorSoft());
         }
         if (queuedScrollBar != null) queuedScrollBar.render(g);
         if (hovered != null) g.renderComponentTooltip(font, rowTooltip(hovered, "gui.kve.remove.queued_row_hint"), mx, my);

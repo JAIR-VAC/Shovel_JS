@@ -133,13 +133,9 @@ public final class StructureNbtIO {
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING,
                     java.nio.file.StandardCopyOption.ATOMIC_MOVE);
         } catch (java.nio.file.AtomicMoveNotSupportedException ex) {
-            // Backstop: algunos filesystems/configuraciones no soportan
-            // atomic move (ej. tmp y destino en volumenes distintos, poco
-            // probable aca porque resolveSibling() los deja en el mismo
-            // directorio, pero mejor no asumir en produccion). Sin la flag
-            // vuelve al comportamiento anterior - sigue siendo mejor que
-            // nada, y con el fsync de arriba al menos el contenido en si ya
-            // esta completo en disco antes de este segundo intento.
+            // Fallback: some filesystems/setups don't support an atomic move (e.g. tmp and target on different
+            // volumes; unlikely since resolveSibling() keeps them in the same directory). With the fsync above the
+            // content is already complete on disk before this second attempt.
             Files.move(tmp, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
         grid.markClean();
@@ -213,15 +209,11 @@ public final class StructureNbtIO {
     }
 
     /**
-     * Server-side counterpart to {@link #readFromGameResources()}: reads the
-     * same {@code data/<ns>/structures/<path>.nbt} resource, but via an
-     * already-known {@code MinecraftServer} (a dedicated server has one,
-     * unlike a remote client) rather than the client's integrated server.
-     * This is what answers a {@code StructureRemoteRequestPacket} - see
-     * {@link #fromRemoteBytes()} for the client-side half of that round
-     * trip. Returns null (never throws) if the resource doesn't exist or
-     * can't be read; the packet handler turns that into a "not found"
-     * response rather than an error.
+     * Server-side counterpart of {@link #readFromGameResources()}: reads the same
+     * {@code data/<ns>/structures/<path>.nbt} resource through a known {@code MinecraftServer} (a dedicated
+     * server has one, a remote client doesn't). Answers a {@code StructureRemoteRequestPacket}; see
+     * {@link #fromRemoteBytes()} for the client side. Returns null (never throws) if the resource is missing
+     * or unreadable; the packet handler turns that into a "not found" response.
      */
     public static byte[] readRawBytesFromServer(net.minecraft.server.MinecraftServer server, ResourceLocation id) {
         if (server == null) return null;
@@ -272,15 +264,10 @@ public final class StructureNbtIO {
     }
 
     /**
-     * Public wrapper around {@link #scanOverrideIds()}, used by
-     * {@link StructureUsageIndex}'s (re)build pass to enumerate every
-     * structure it needs to scan once, up front - rather than that class
-     * duplicating the same {@code kubejs/data/**}-walking logic. Deliberately
-     * scoped to KVE-managed overrides only (never vanilla/mod/datapack
-     * resources reachable only via a loaded world's resource manager, see
-     * {@link #readFromGameResources()}) - same "KVE's own entries, not the
-     * whole modpack's registries" scope every other domain's usage-search
-     * already keeps to (see {@code IdUsageIndex}'s class doc).
+     * Public wrapper around {@link #scanOverrideIds()}, used by {@link StructureUsageIndex}'s (re)build to list
+     * every structure to scan. Only KVE-managed overrides, never vanilla/mod/datapack resources reachable
+     * through a loaded world (see {@link #readFromGameResources()}), the same scope as the other domains'
+     * usage search (see {@code IdUsageIndex}).
      */
     public static List<ResourceLocation> listOverrideIds() {
         return scanOverrideIds();
@@ -315,13 +302,9 @@ public final class StructureNbtIO {
     }
 
     /**
-     * "Acción restaurar = borrar el.nbt en kubejs + recarga
-     * recursos.": deletes the override file so the id falls back to whatever
-     * the game would otherwise use. The recarga (resource/datapack reload)
-     * itself is outside this method's reach from client code - callers must
-     * still tell the player to run {@code /reload} (or rejoin the world) for
-     * a running server to pick the change up; this only prepares the file
-     * change that reload will pick up.
+     * Restore: deletes the override file so the id falls back to whatever the game would otherwise use. The
+     * resource/datapack reload isn't reachable from client code: callers must tell the player to run
+     * {@code /reload} (or rejoin) for a running server to pick up the change.
      */
     public static boolean restore(ResourceLocation id) throws IOException {
         Path path = resolvePath(id);
@@ -339,12 +322,9 @@ public final class StructureNbtIO {
 
     /**
      * Public wrapper around {@link #fromTag()} for the world-build scan flow
-     * ({@code StructureWorldScanResponsePacket}): parses a
-     * {@code StructureWorldIO#scan}-produced tag (same shape {@link #toTag()}
-     * writes) into a throwaway grid whose id is just a placeholder - the
-     * caller (screen's scan handler) only ever pulls CELLS back out via
-     * {@link StructureVoxelGrid#copyCellsFrom}, which ignores id entirely,
-     * so what's stamped here is never shown to the player.
+     * ({@code StructureWorldScanResponsePacket}): parses a {@code StructureWorldIO#scan} tag (same shape
+     * {@link #toTag()} writes) into a throwaway grid with a placeholder id. The caller only copies CELLS out
+     * via {@link StructureVoxelGrid#copyCellsFrom}, which ignores the id.
      */
     public static StructureVoxelGrid fromScanTag(CompoundTag root) {
         return fromTag(root, new ResourceLocation("shovel_js", "world_scan_result"));
@@ -355,7 +335,7 @@ public final class StructureNbtIO {
         grid.setId(id.toString());
 
         ListTag paletteTag = root.getList("palette", 10 );
-        // plantillas con varias paletas (naufragios vanilla...) guardan "palettes"; se usa la primera
+        // templates with several palettes (vanilla shipwrecks...) store "palettes"; the first one is used
         if (paletteTag.isEmpty() && root.contains("palettes", 9)) {
             ListTag palettes = root.getList("palettes", 9);
             if (!palettes.isEmpty()) paletteTag = palettes.getList(0);

@@ -26,7 +26,7 @@ public final class TradeEntityPreview {
     private static final Map<String, LivingEntity> CACHE = new HashMap<>();
     private static Level cacheLevel = null;
 
-    /** Dibuja el mob de {@code e} dentro de la caja (x,y,w,h). No dibuja nada si no se puede resolver. */
+    /** Draws the mob of {@code e} inside the box (x,y,w,h). Draws nothing if it can't be resolved. */
     public static void draw(GuiGraphics g, TradeEntry e, int x, int y, int w, int h) {
         drawLiving(g, entityFor(e), x, y, w, h);
     }
@@ -51,9 +51,8 @@ public final class TradeEntityPreview {
     }
 
     /**
-     * Aldeano con la profesion {@code professionId} (sin profesion si
-     * esta vacia o no existe), para la vista previa del selector de profesiones.
-     * Mismo cache que el resto de este helper.
+     * Villager with profession {@code professionId} (no profession if empty or missing), for the
+     * profession picker preview. Same cache as the rest of this helper.
      */
     public static LivingEntity villager(String professionId) {
         Level level = Minecraft.getInstance().level;
@@ -69,7 +68,7 @@ public final class TradeEntityPreview {
         return created;
     }
 
-    /** La entidad {@code entityId}, cacheada (vista previa de los oficios de un mod). */
+    /** The entity {@code entityId}, cached (preview of a mod's professions). */
     public static LivingEntity entity(String entityId) {
         return entityById(entityId);
     }

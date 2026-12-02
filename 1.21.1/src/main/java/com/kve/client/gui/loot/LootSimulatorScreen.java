@@ -16,12 +16,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Read-only simulator for a {@link LootTableExporter.LootTableEntry}
- * snapshot (may be unsaved). Runs N rolls in Java using
- * {@link LootTableExporter#simulate} - the exact same weight/condition
- * logic the real export uses - and shows how often each item actually
- * came out, plus how often nothing dropped at all. Never touches the
- * exporter's saved entries or the real exported files.
+ * Read-only simulator for a {@link LootTableExporter.LootTableEntry} snapshot (may be unsaved). Runs
+ * N rolls in Java with {@link LootTableExporter#simulate}, the same weight/condition logic the real
+ * export uses, and shows how often each item came out and how often nothing dropped. Never touches
+ * the exporter's saved entries or the exported files.
  */
 @OnlyIn(Dist.CLIENT)
 public class LootSimulatorScreen extends Screen {
@@ -61,12 +59,8 @@ public class LootSimulatorScreen extends Screen {
         setFocused(null);
 
         int by = T + 18;
-        // §7.5: migrado de cursor manual (simCx +=
-        // btnWidth()+BTN_GAP) a KveGuiStyle.ButtonRow - fila real de 3-4
-        // botones de texto (10/100/1000/Looting: N), candidata de riesgo
-        // real porque "Looting: N" crece si lootingLevel llega a 2+
-        // digitos en el futuro. maxX = L+GUI_W-6, mismo margen derecho
-        // que ya usaba el resto de la pantalla.
+        // A ButtonRow instead of a manual cursor: the 10/100/1000/Looting: N buttons can grow when
+        // lootingLevel reaches two digits. maxX = L+GUI_W-6, the same right margin as the rest of the screen.
         KveGuiStyle.ButtonRow simRow = new KveGuiStyle.ButtonRow(L + 6, by, L + GUI_W - 6);
         addRenderableWidget(simRow.add(0, "10", b -> runSim(10)));
         addRenderableWidget(simRow.add(0, "100", b -> runSim(100)));
@@ -122,7 +116,7 @@ public class LootSimulatorScreen extends Screen {
                 int barX = L + 180, barW = 84, barH = 8;
                 g.fill(barX, ry + 1, barX + barW, ry + 1 + barH, KveGuiStyle.BG_FIELD);
                 int fillW = (int) Math.round(barW * Math.min(1.0, pct / 100.0));
-                if (fillW > 0) g.fill(barX, ry + 1, barX + fillW, ry + 1 + barH, 0xFF66DD99);
+                if (fillW > 0) g.fill(barX, ry + 1, barX + fillW, ry + 1 + barH, KveGuiStyle.TEXT_OK);
                 g.hLine(barX, barX + barW - 1, ry + 1, KveGuiStyle.BORDER_FIELD);
                 g.hLine(barX, barX + barW - 1, ry + 1 + barH, KveGuiStyle.BORDER_FIELD);
             }

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Server -> Client. Answers {@link PermissionAdminRequestPacket} with every currently-online player's resolved role, plus the config's fallback settings for display. */
+/** Server -> Client. Answers {@link PermissionAdminRequestPacket} with every online player's resolved role, plus the config's fallback settings for display. */
 public class PermissionAdminSyncPacket implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<PermissionAdminSyncPacket> TYPE =

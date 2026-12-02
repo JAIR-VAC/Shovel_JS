@@ -16,19 +16,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * (el default, ver
- * {@link KubeJSItemAttrExporter.ItemEntry#addModeAttributes}) es un stat
- * propio del item y se muestra sin signo, en verde, como el dano base de una
- * espada ({@code " 18.5 Dano por golpe"}); solo el modo "Sumar" se ve como
- * modifier aparte ({@code "+1 Alcance"}).
+ * An attribute in the default mode (see {@link KubeJSItemAttrExporter.ItemEntry#addModeAttributes}) is the
+ * item's own stat and shows unsigned, in green, like a sword's base damage ({@code " 18.5 Attack Damage"});
+ * only the "Add" mode shows as a separate modifier ({@code "+1 Reach"}).
  * <p>
- * Vanilla solo hace eso para dano/velocidad de ataque y solo si el UUID es la
- * instancia exacta de {@code Item.BASE_ATTACK_*_UUID} (ver
- * {@code ItemAttributeEnforcer#uuidFor}). Para el resto (y para la vista
- * previa del editor, cuyos modifiers vienen de NBT y nunca pasan ese ==), se
- * reescribe la linea {@code attribute.modifier.plus/take.0} del atributo.
- * El numero mostrado es el mismo que el campo del editor: modifier + la base
- * del jugador para los stats que el editor muestra como valor final.
+ * Vanilla only does that for attack damage/speed, and only when the UUID is the exact
+ * {@code Item.BASE_ATTACK_*_UUID} instance (see {@code ItemAttributeEnforcer#uuidFor}). For the rest (and
+ * the editor preview, whose modifiers come from NBT and never pass that ==), the attribute's
+ * {@code attribute.modifier.plus/take.0} line is rewritten. The number shown matches the editor field:
+ * modifier + the player's base for stats the editor shows as a final value.
  */
 public final class ItemAttrTooltipStyle {
     private ItemAttrTooltipStyle() {}

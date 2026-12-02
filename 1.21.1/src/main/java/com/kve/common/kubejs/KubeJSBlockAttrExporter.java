@@ -17,11 +17,11 @@ public class KubeJSBlockAttrExporter {
         public boolean enabled  = true;
         public String  category = "";
 
-        /** -1 = no change (block keeps its vanilla/mod value). */
+        /** -1 = no change (the block keeps its vanilla/mod value). */
         public double  destroySpeed         = -1;
         /** -1 = no change. */
         public double  explosionResistance  = -1;
-        /** -1 = no change; valid range once set is 0-15. */
+        /** -1 = no change; once set, the valid range is 0-15. */
         public int     lightEmission        = -1;
         /** -1 = no change. */
         public double  friction             = -1;
@@ -29,36 +29,30 @@ public class KubeJSBlockAttrExporter {
         public boolean requiresTool    = false;
         public boolean requiresToolSet = false;
 
-        /** Zero or more of {@link #HARVEST_TOOLS} (excluding "" itself) - "any of these tool types can mine the block". Empty = no change. */
+        /** Zero or more of {@link #HARVEST_TOOLS} (excluding "") - any of these tool types can mine the block. Empty = no change. */
         public List<String> harvestTools = new ArrayList<>();
-        /** 0=wood 1=stone 2=iron 3=diamond 4=netherite, or -1 = no change. Shared minimum tier across every tool in harvestTools. */
+        /** 0=wood 1=stone 2=iron 3=diamond 4=netherite, or -1 = no change. Shared minimum tier for every tool in harvestTools. */
         public int    harvestLevel = -1;
         public List<String> harvestToolItems = new ArrayList<>();
 
         public boolean requireExactHarvestTool = false;
 
         /**
- * Same convention/export path as
-         * {@link KubeJSItemAttrExporter.ItemEntry#tooltip} - a block's
-         * tooltip is really its {@code BlockItem}'s tooltip, and KubeJS'
-         * {@code ItemEvents.tooltip} takes an item id, so this is exported
-         * against {@link #blockId} directly (blocks registered the normal
- * way - {@code event.create(id,...)} - always get a BlockItem
-         * under that SAME id, same assumption {@code BlockAttributeScreen}
-         * already makes elsewhere when it resolves an icon for blockId via
-         * {@code BuiltInRegistries.ITEM}).
+         * Same convention/export path as {@link KubeJSItemAttrExporter.ItemEntry#tooltip}: a block's tooltip is
+         * really its {@code BlockItem}'s, and KubeJS' {@code ItemEvents.tooltip} takes an item id, so it is exported
+         * against {@link #blockId} (blocks registered normally always get a BlockItem under the same id).
          */
         public List<String> tooltip = new ArrayList<>();
 
-        /** Multiplicador de velocidad al caminar encima (arena de almas = 0.4); -1 = sin cambio. */
+        /** Walking speed multiplier on top of it (soul sand = 0.4); -1 = no change. */
         public double  speedFactor = -1;
-        /** Multiplicador de salto (bloque de miel = 0.5); -1 = sin cambio. */
+        /** Jump multiplier (honey block = 0.5); -1 = no change. */
         public double  jumpFactor  = -1;
-        /** Nombre de SoundType (ver {@link #SOUND_TYPES}); "" = sin cambio. */
+        /** SoundType name (see {@link #SOUND_TYPES}); "" = no change. */
         public String  soundType   = "";
-        /** null = sin cambio; false = se puede atravesar. */
+        /** null = no change; false = can be walked through. */
         public Boolean hasCollision = null;
-        /** null = sin cambio; true = recibe ticks aleatorios (como cultivos). */
+        /** null = no change; true = gets random ticks (like crops). */
         public Boolean randomlyTicking = null;
 
         public boolean hasPhysicsTweaks() {
@@ -83,11 +77,10 @@ public class KubeJSBlockAttrExporter {
     }
 
     /**
-     * Sonidos aceptados por {@code block.setSoundType(...)}: KubeJS los resuelve
-     * por nombre de campo estatico de {@code SoundType} en minusculas
-     * (SoundTypeWrapper) y cualquier nombre desconocido cae EN SILENCIO a
-     * {@code SoundType.EMPTY} (bloque mudo) - por eso lista cerrada, validada
-     * contra la clase real en SoundTypeListTest.
+     * Sounds accepted by {@code block.setSoundType(...)}: KubeJS resolves them by the lowercase name of a
+     * static {@code SoundType} field (SoundTypeWrapper), and any unknown name falls back SILENTLY to
+     * {@code SoundType.EMPTY} (a mute block), hence a closed list, checked against the real class in
+     * SoundTypeListTest.
      */
     public static final String[] SOUND_TYPES = {
             "stone", "wood", "gravel", "grass", "sand", "wool", "glass", "metal", "snow",
@@ -96,9 +89,9 @@ public class KubeJSBlockAttrExporter {
             "amethyst", "copper", "deepslate", "mud", "sculk", "cherry_wood", "powder_snow"
     };
 
-    /** Cycle order for the harvest-tool picker in {@code BlockAttributeScreen}; "" (first) means "sin cambios / cualquiera". */
+    /** Cycle order for the harvest-tool picker in {@code BlockAttributeScreen}; "" (first) means "no change / any". */
     public static final String[] HARVEST_TOOLS = { "", "pickaxe", "axe", "shovel", "hoe" };
-    /** Cycle order for the harvest-level picker; index doubles as the KubeJS harvestLevel value, -1 (first) means "sin cambios". */
+    /** Cycle order for the harvest-level picker; the index doubles as the KubeJS harvestLevel value, -1 (first) means "no change". */
     public static final String[] HARVEST_LEVELS = { "-1", "0", "1", "2", "3", "4" };
 
     /** Semantic validation: is {@code blockId} a real, well-formed block? A failing entry is skipped at write time - see {@link #writeScript()}. */
@@ -134,8 +127,8 @@ public class KubeJSBlockAttrExporter {
     private static final Map<String, BlockEntry> ENTRIES = new LinkedHashMap<>();
 
     /**
-     * Lo ultimo aplicado (o cargado al arrancar): lo que se guarda en el estado y lo que leen
-     * los enforcers. Los borradores pendientes viven solo en ENTRIES hasta Aplicar.
+     * The last applied state (or loaded at startup): what is saved and what the enforcers read. Pending
+     * drafts live only in ENTRIES until Apply.
      */
     private static volatile Map<String, BlockEntry> APPLIED = Map.of();
 
@@ -143,7 +136,7 @@ public class KubeJSBlockAttrExporter {
     public static BlockEntry getAppliedEntry(String id) { return APPLIED.get(id); }
     public static boolean hasAppliedEntries() { return !APPLIED.isEmpty(); }
 
-    /** Toma la foto de ENTRIES como aplicada; se llama al escribir el script y al cargar el estado. */
+    /** Takes the ENTRIES snapshot as applied; called when the script is written and when the state loads. */
     public static void markApplied() {
         Map<String, BlockEntry> m = new LinkedHashMap<>();
         for (Map.Entry<String, BlockEntry> e : ENTRIES.entrySet()) m.put(e.getKey(), e.getValue().copy());
@@ -173,7 +166,7 @@ public class KubeJSBlockAttrExporter {
         CraftEditorState.save();
     }
 
-    /** Stages an enabled/disabled toggle (in-memory only, no script/state write) - see stageBlock(). Returns false if there's no such entry to toggle. */
+    /** Stages an enabled/disabled toggle (in memory only, no script/state write) - see stageBlock(). Returns false if there's no such entry to toggle. */
     public static boolean stageSetEnabled(String id, boolean enabled) {
         BlockEntry e = ENTRIES.get(id);
         if (e == null) return false;
@@ -182,13 +175,13 @@ public class KubeJSBlockAttrExporter {
         return true;
     }
 
-    /** Undoes a stageSetEnabled(): restores the previous enabled value (mirrors discardStagedBlock()'s "put the old state back" contract). */
+    /** Undoes a stageSetEnabled(): restores the previous enabled value (same "put the old state back" contract as discardStagedBlock()). */
     public static void discardStagedSetEnabled(String id, boolean previousEnabled) {
         BlockEntry e = ENTRIES.get(id);
         if (e != null) e.enabled = previousEnabled;
     }
 
-    /** Stages a block into ENTRIES (in-memory only, no script/state write). */
+    /** Stages a block into ENTRIES (in memory only, no script/state write). */
     public static void stageBlock(BlockEntry e) {
         BlockEntry previous = ENTRIES.get(e.blockId);
         if (previous != null) pushHistory(e.blockId, previous);
@@ -201,13 +194,13 @@ public class KubeJSBlockAttrExporter {
         else ENTRIES.remove(id);
     }
 
-    /** Stages a block-entry deletion (in-memory only). */
+    /** Stages a block entry deletion (in memory only). */
     public static void stageDeleteBlock(String id) {
         ENTRIES.remove(id);
         HISTORY.remove(id);
     }
 
-    /** Stages an undo (in-memory only, no script/state write) - see stageBlock(). Returns the restored entry, or null if there's nothing to undo. */
+    /** Stages an undo (in memory only, no script/state write) - see stageBlock(). Returns the restored entry, or null if there's nothing to undo. */
     public static BlockEntry stageUndo(String id) {
         Deque<BlockEntry> h = HISTORY.get(id);
         if (h == null || h.isEmpty()) return null;
@@ -216,7 +209,7 @@ public class KubeJSBlockAttrExporter {
         return restored;
     }
 
-    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores whatever ENTRIES had before the undo (null if it was new). */
+    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores what ENTRIES had before the undo (null if it was new). */
     public static void discardStagedUndo(String id, BlockEntry restored, BlockEntry beforeUndoOrNull) {
         Deque<BlockEntry> h = HISTORY.computeIfAbsent(id, k -> new ArrayDeque<>());
         h.addFirst(restored);
@@ -224,7 +217,7 @@ public class KubeJSBlockAttrExporter {
         else ENTRIES.remove(id);
     }
 
-    /** Writes the currently staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
+    /** Writes the staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
     public static void commitBlocks() {
         writeScript();
         CraftEditorState.save();
@@ -297,15 +290,10 @@ public class KubeJSBlockAttrExporter {
 
         writeTooltipScript();
 
-        // harvestTool/harvestLevel aren't MutableBlock properties, so they
-        // can't go inside the BlockEvents.modification block above - they're
-        // written as tag additions in their own SERVER script instead (see
-        // serverTagsDir()'s javadoc for why this MUST be a separate file,
-        // not just a separate top-level block in the same startup file),
-        // and only when at least one already-exportable entry actually set
-        // one of the two fields (an empty/missing file is harmless but
-        // pointless noise otherwise - and also avoids leaving a stale tags
-        // file with old entries around once every block stops needing one).
+        // harvestTool/harvestLevel aren't MutableBlock properties, so they can't go inside the
+        // BlockEvents.modification block above: they are written as tag additions in their own SERVER
+        // script (see serverTagsDir() for why it MUST be a separate file), and only when at least one
+        // exportable entry sets one of the two fields, so no stale tags file is left around.
         List<BlockEntry> withHarvestTags = new ArrayList<>();
         for (BlockEntry e : exportable) {
             boolean hasTool  = e.harvestTools != null && !e.harvestTools.isEmpty();
@@ -386,9 +374,8 @@ public class KubeJSBlockAttrExporter {
     }
 
     /**
-     * Read-only preview of exactly what {@link #writeScript()} would emit
-     * for a single block, without touching disk or the ENTRIES map. Same
-     * role as {@link KubeJSItemAttrExporter#previewItemJS}, used by
+     * Read-only preview of exactly what {@link #writeScript()} would emit for a single block, without
+     * touching disk or ENTRIES. Same role as {@link KubeJSItemAttrExporter#previewItemJS}, used by
      * {@code BlockAttributeScreen}'s "Preview" button.
      */
     public static String previewBlockJS(BlockEntry e) {

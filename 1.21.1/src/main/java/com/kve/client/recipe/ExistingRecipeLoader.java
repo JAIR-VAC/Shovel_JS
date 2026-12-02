@@ -67,18 +67,10 @@ public final class ExistingRecipeLoader {
             }
         } else {
             d.type = RecipeData.RecipeType.CUSTOM_JSON;
-            // Same registry mismatch as RecipeTypePickerScreen: getType()
-            // is almost always one of vanilla's ~7 RecipeType buckets, so looking it up in RECIPE_TYPE either
-            // resolved to "minecraft:crafting" or, if the mod's Recipe
-            // subclass returns a RecipeType instance that was never actually
-            // registered, silently to null - leaving customTypeId blank,
-            // which is why the type picker showed "(elige un tipo de
-            // receta)" and the station icon fell back to a plain crafting
-            // table instead of resolving the mod's real station. The
-            // RecipeSerializer, by contrast, MUST be registered (the
-            // RecipeManager couldn't have loaded this recipe otherwise), and
-            // its id is what a recipe JSON's "type" field - and this mod's
-            // own customTypeId - actually mean.
+            // getType() is almost always one of vanilla's ~7 RecipeType buckets, or an unregistered instance
+            // (null on lookup), so it can't identify the mod's recipe type. The RecipeSerializer MUST be
+            // registered (the RecipeManager couldn't have loaded the recipe otherwise), and its id is what a
+            // recipe JSON's "type" field, and this mod's customTypeId, mean.
             ResourceLocation typeId = net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER
                     .getKey(recipe.getSerializer());
             d.customTypeId = typeId != null ? typeId.toString() : "";
@@ -102,7 +94,7 @@ public final class ExistingRecipeLoader {
                     : d.shapelessIngredients.isEmpty();
             var descriptorForExtra = com.kve.common.recipetype.RecipeTypeDescriptorRegistry.find(d.customTypeId);
             boolean needsExtraFields = descriptorForExtra.isPresent() && !descriptorForExtra.get().extraFields.isEmpty();
-            // Los fluidos y quimicos nunca salen de getIngredients(): con slotLayout siempre hay que leer el JSON
+            // Fluids and chemicals never come out of getIngredients(): with a slotLayout the JSON must always be read
             boolean hasLayout = descriptorForExtra.isPresent() && descriptorForExtra.get().hasSlotLayout();
             if (needsRawJson || needsExtraFields || hasLayout) {
                 tryFillFromRawJson(id, d);
@@ -292,7 +284,7 @@ public final class ExistingRecipeLoader {
         return fixed;
     }
 
-    /** Un elemento JSON de la receta como slot del editor de maquina; null si no se puede leer. */
+    /** A JSON element of the recipe as a machine editor slot; null if it can't be read. */
     private static RecipeData.MachineSlot toMachineSlot(com.google.gson.JsonElement el,
                                                         com.kve.common.recipetype.RecipeTypeDescriptor.SlotDef def) {
         if (el == null || el.isJsonNull()) return null;
@@ -400,11 +392,10 @@ public final class ExistingRecipeLoader {
     }
 
     /**
-     * Items de un tag de items leyendo sus JSON (todos los datapacks/mods, en
-     * orden) e IGNORANDO las referencias que faltan - o sea, lo que el tag
-     * tendria si un mod no lo hubiera roto. Primero usa el tag cargado si
-     * tiene items. Necesita el servidor integrado (singleplayer/LAN): en un
-     * servidor dedicado el cliente no ve los datapacks y devuelve vacio.
+     * Items of an item tag read from its JSON files (all datapacks/mods, in order) IGNORING missing
+     * references, i.e. what the tag would hold if a mod hadn't broken it. Uses the loaded tag first if it
+     * has items. Needs the integrated server (singleplayer/LAN): on a dedicated server the client can't
+     * see the datapacks and it returns empty.
      */
     public static List<net.minecraft.world.item.Item> lenientTagMembers(String tagId) {
         java.util.LinkedHashSet<net.minecraft.world.item.Item> acc = new java.util.LinkedHashSet<>();

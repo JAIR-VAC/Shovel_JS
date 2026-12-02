@@ -15,21 +15,19 @@ import static com.kve.CraftEditorMod.NAME;
 import static com.kve.CraftEditorMod.VERSION;
 
 /**
- * Arranque SOLO de cliente, separado de CraftEditorMod: cualquier referencia a Minecraft/ClientLevel/
- * KeyMapping dentro de la clase principal hacia que un servidor dedicado
- * intentara cargar esas clases al verificarla y el mod no arrancaba.
+ * Client-only setup, kept out of CraftEditorMod: any reference to Minecraft/ClientLevel/KeyMapping
+ * in the main class makes a dedicated server try to load those classes while verifying it.
  */
 @OnlyIn(Dist.CLIENT)
 public final class KveClientSetup {
     private KveClientSetup() {}
 
-    /** Constructor del mod: los KeyMapping tienen que existir antes de RegisterKeyMappingsEvent (ver CraftEditorMod). */
+    /** Mod constructor: KeyMappings must exist before RegisterKeyMappingsEvent (see CraftEditorMod). */
     public static void registerModBus(IEventBus modBus) {
         KeyBindings.register();
         modBus.register(KeyBindings.class);
     }
 
-    /** FMLClientSetupEvent. */
     public static void applyUiConfig() {
         com.kve.client.gui.KveGuiStyle.applyTheme(com.kve.client.gui.KveGuiStyle.Theme.fromId(KVEConfig.theme));
         if (!KVEConfig.customAccentColor.isBlank()) {
@@ -39,7 +37,7 @@ public final class KveClientSetup {
         com.kve.client.keybind.KveShellKeybinds.loadFromConfig();
     }
 
-    /** El runtime pregunta por EditPermission; aca se conecta al rol negociado con el servidor. */
+    /** The runtime asks EditPermission; this wires it to the role negotiated with the server. */
     public static void installPermissionHooks() {
         com.kve.common.permission.EditPermission.canEdit = com.kve.client.permission.ClientPermissionState::canEdit;
         com.kve.common.permission.EditPermission.canApply = com.kve.client.permission.ClientPermissionState::canApply;
@@ -52,15 +50,12 @@ public final class KveClientSetup {
         com.kve.common.kubejs.ExternalScriptScanner.setMainThreadExecutor(net.minecraft.client.Minecraft::getInstance);
         MinecraftForge.EVENT_BUS.register(ToggleButtonOverlay.class);
         MinecraftForge.EVENT_BUS.register(KeyTickHandler.class);
-            // -
-            // ver Javadoc de la clase para el por que no alcanza con
-            // cancelar el evento de tecla.
+            // see the class Javadoc for why cancelling the key event is not enough.
         MinecraftForge.EVENT_BUS.register(com.kve.client.keybind.KveTypingKeyGuard.class);
         MinecraftForge.EVENT_BUS.register(WorldChangeListener.class);
-            // Comerciantes modded: el Trade Editor clasifica entidades y
-            // lista oficios observados usando el nivel del CLIENTE (no el del server
-            // integrado desde el hilo de render). Codigo comun no puede referenciar
-            // ClientLevel, por eso se inyecta aca.
+            // Modded merchants: the Trade Editor classifies entities and lists seen professions using the
+            // CLIENT level (not the integrated server's, from the render thread). Common code cannot
+            // reference ClientLevel, so it is injected here.
             com.kve.common.trade.MerchantTypeDetector.setLevelSupplier(
                     () -> net.minecraft.client.Minecraft.getInstance().level);
             com.kve.common.trade.MerchantTypeDetector.setEntitySupplier(() -> {

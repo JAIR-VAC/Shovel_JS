@@ -44,12 +44,9 @@ public class FluidPickerScreen extends Screen {
     }
 
     /**
-     * modo
-     * "quimico" - lista los registros de Mekanism ({@code mekanism:gas},
-     * {@code mekanism:slurry}...) en vez de {@link ForgeRegistries#FLUIDS}.
-     * Antes un tanque de gas de Mekanism abria este mismo selector de
-     * fluidos, que nunca lista un solo gas: elegir "mekanism:hydrogen" era
-     * imposible desde la GUI. Vacio = modo fluido de siempre.
+     * Chemical mode: lists Mekanism registries ({@code mekanism:gas}, {@code mekanism:slurry}...)
+     * instead of {@link ForgeRegistries#FLUIDS}, so a Mekanism gas tank can pick e.g.
+     * "mekanism:hydrogen". Blank = plain fluid mode.
      */
     private final List<String> chemicalKinds;
 
@@ -195,7 +192,7 @@ public class FluidPickerScreen extends Screen {
             boolean hov = mx >= L + 4 && mx < L + GUI_W - 12 && my >= ry && my < ry + ROW_H - 1;
             g.fill(L + 4, ry, L + GUI_W - 12, ry + ROW_H - 1, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
 
-            int nsColor = e.namespace.equals("minecraft") ? 0xFF7DE0B0 : 0xFFE0B07D;
+            int nsColor = e.namespace.equals("minecraft") ? KveGuiStyle.TEXT_OK : KveGuiStyle.ACCENT_GOLD;
             KveGuiStyle.drawTextSafe(g, e.namespace + ":", L + 8, ry + 3, GUI_W - 20, nsColor);
             int nameX = L + 8 + font.width(e.namespace + ": ");
             int kindW = e.kind == null ? 0 : font.width(e.kind) + 6;
@@ -238,7 +235,7 @@ public class FluidPickerScreen extends Screen {
         scrollBar.mouseScrolled(delta); return true;
     }
 
-    /** Enter: the only match, else a valid typed id, else the first match - so "mekanism:hydrogen" + Enter works without reaching for the mouse. */
+    /** Enter: the only match, else a valid typed id, else the first match - so "mekanism:hydrogen" + Enter works without the mouse. */
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {

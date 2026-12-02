@@ -11,7 +11,7 @@ import java.nio.file.StandardOpenOption;
 public final class SafeFiles {
     private SafeFiles() {}
 
-    /** Crea las carpetas padre si faltan y reemplaza {@code target} atomicamente. */
+    /** Creates missing parent folders and replaces {@code target} atomically. */
     public static void writeAtomic(Path target, String content) throws IOException {
         Path parent = target.toAbsolutePath().getParent();
         if (parent != null) Files.createDirectories(parent);
@@ -21,7 +21,7 @@ public final class SafeFiles {
         moveReplacing(tmp, target);
     }
 
-    /** Renombra {@code tmp} sobre {@code target}; si el filesystem no soporta rename atomico, cae a un move normal. */
+    /** Renames {@code tmp} over {@code target}; if the filesystem doesn't support an atomic rename, falls back to a normal move. */
     public static void moveReplacing(Path tmp, Path target) throws IOException {
         try {
             Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

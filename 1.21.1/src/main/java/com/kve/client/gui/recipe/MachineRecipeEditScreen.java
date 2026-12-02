@@ -51,27 +51,18 @@ import java.util.Locale;
 /**
  * Dedicated editor for {@link RecipeData.RecipeType#CUSTOM_MACHINE} recipes.
  * <p>
- * Renders inputs/outputs as a clickable 18x18 icon grid (item render /
- * fluid sprite / tag badge) in the slot's real position, instead of a
- * scrollable text list - the same slot look-and-feel JEI/REI/EMI use for
- * *displaying* a recipe, except every slot here is directly editable:
- * left-click a filled slot to replace its value, right-click to clear it,
- * scroll over it to bump the amount, or click the trailing dashed "+"
- * slot to add a new one. This is a from-scratch renderer built against
- * vanilla/Forge rendering calls only ({@code GuiGraphics#renderItem()},
- * atlas sprite blitting for fluids) - KVE does not depend on JEI, REI or
- * EMI at compile or runtime.
+ * Renders inputs/outputs as a clickable 18x18 icon grid (item render / fluid sprite / tag badge) in
+ * each slot's real position, the same look JEI/REI/EMI use to display recipes, but every slot is
+ * editable: left-click a filled slot to replace it, right-click to clear it, scroll to bump the
+ * amount, or click the trailing dashed "+" slot to add one. Built on vanilla/Forge rendering only
+ * ({@code GuiGraphics#renderItem()}, atlas sprites for fluids); KVE does not depend on JEI, REI or EMI.
  * <p>
- * The concrete recipe type (which machine, from any mod) is still picked
- * through the existing registry-generic {@link RecipeTypePickerScreen},
- * and slot values are picked through the existing {@link ItemPickerScreen},
- * {@link FluidPickerScreen} and {@link TagPresetPickerScreen} - no new
- * pickers were needed for this rewrite.
+ * The recipe type (which machine, from any mod) is picked with {@link RecipeTypePickerScreen}, and
+ * slot values with {@link ItemPickerScreen}, {@link FluidPickerScreen} and
+ * {@link TagPresetPickerScreen}.
  * <p>
- * Reached from CraftEditorScreen's "Maquina (fluidos/tags)" button (new
- * recipe) or by clicking a saved CUSTOM_MACHINE recipe in its list
- * (existing recipe) - never touches CraftEditorScreen's ItemStack grid
- * state, so nothing about the existing vanilla/EC/CUSTOM_JSON flow changes.
+ * Reached from CraftEditorScreen's machine button (new recipe) or by clicking a saved CUSTOM_MACHINE
+ * recipe in its list; it never touches CraftEditorScreen's ItemStack grid state.
  */
 @OnlyIn(Dist.CLIENT)
 public class MachineRecipeEditScreen extends Screen {
@@ -113,7 +104,7 @@ public class MachineRecipeEditScreen extends Screen {
     private String draftExtraJson = "";
     private String pendingAddonToggleLabel = null;
     private String pendingAddonWarning = null;
-    /** Rect {btnX,btnY,btnW,btnH} del boton "Aceptar" de {@link #pendingAddonWarning}, recalculado cada frame en render - null cuando no hay aviso mostrandose (ningun rect que hit-testear en mouseClicked()). */
+    /** Rect {btnX,btnY,btnW,btnH} of the "OK" button of {@link #pendingAddonWarning}, recomputed every frame in render; null when no warning is shown. */
     private int[] pendingAddonWarningBtn = null;
     private final List<RecipeData.MachineSlot> draftInputs  = new ArrayList<>();
     private final List<RecipeData.MachineSlot> draftOutputs = new ArrayList<>();
@@ -131,7 +122,7 @@ public class MachineRecipeEditScreen extends Screen {
 
     private EditBox recipeIdBox, categoryBox, extraJsonBox;
 
-    /** Ranuras y campos que el formato nativo del mod exige y faltan; se marcan en rojo después de un guardado rechazado. */
+    /** Slots and fields the mod's native format requires and are missing; marked in red after a rejected save. */
     private java.util.Set<String> problemSlots = java.util.Set.of();
     private java.util.Set<String> problemFields = java.util.Set.of();
 
@@ -166,7 +157,7 @@ public class MachineRecipeEditScreen extends Screen {
     private Runnable onExitEmbedded;
 
     /** Fluent setter - see {@link #onExitEmbedded}. */
-    /** Estacion del borrador actual ("" si no se eligio ninguna). */
+    /** Station of the current draft ("" if none was chosen). */
     public String draftTypeId() { return draftCustomTypeId == null ? "" : draftCustomTypeId; }
 
     public MachineRecipeEditScreen withExitEmbedded(Runnable r) {
@@ -183,21 +174,11 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
-     * @param preselectTypeId When {@code editing} is null (a brand new
-     *                        recipe) and this is non-blank, immediately
-     *                        applies this recipe type - same as if the
-     *                        player had opened blank and clicked "Tipo:
-     *                        Elegir..." themselves - instead of opening
-     *                        with no type picked yet. Used by
-     *                        {@code CraftEditorScreen#openRecipeTypePicker}
-     *                        so picking a type with a real {@code slotLayout}
-     *                        from "Otros Mods" lands directly in this
-     *                        screen already showing that type's custom
-     *                        layout, instead of silently falling into the
-     *                        generic ItemStack pattern grid that has no
-     *                        idea what a {@code slotLayout} even is.
-     *                        Ignored (same as the old single-arg
-     *                        constructor) when {@code editing} is not null.
+     * @param preselectTypeId When {@code editing} is null (a new recipe) and this is non-blank, applies
+     *                        this recipe type right away, as if the player had clicked "Type:
+     *                        Choose...". Used by {@code CraftEditorScreen#openRecipeTypePicker} so a
+     *                        type with a {@code slotLayout} opens directly with its custom layout.
+     *                        Ignored when {@code editing} is not null.
      */
     public MachineRecipeEditScreen(CraftEditorScreen parent, RecipeData editing, String preselectTypeId) {
         super(Lang.c("gui.kve.machine.title"));
@@ -218,7 +199,7 @@ public class MachineRecipeEditScreen extends Screen {
         return this;
     }
 
-    /** Primer item de salida del borrador (para abrir el grafo desde el editor de recetas), o vacio. */
+    /** First output item of the draft (to open the graph from the recipe editor), or empty. */
     public ItemStack primaryOutputItem() {
         for (RecipeData.MachineSlot s : draftOutputs) {
             if (s.type == RecipeData.MachineSlotType.ITEM && s.item != null && !s.item.isEmpty()) return s.item.copy();
@@ -239,17 +220,11 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
-     * Dry-run of buildWidgets()'s vertical {@link KveGuiStyle.Layout} cursor
-     * (throwaway Layout starting at y=0, no side effects on row1Y/
-     * inputsGridY/bottomBtnY/etc.) to measure how tall the CURRENT
-     * activeLayout/ritualMode actually needs - same principle
-     * CraftEditorScreen's own {@code computeMinGuiW()} already uses for its
-     * dimension (measure real content via the same helpers buildWidgets()
-     * uses, zero invented numbers). Must mirror that method's row sequence
-     * exactly or the two can drift apart. Calls resolveActiveLayout()/
-     * resolveRitualView() itself so it can run before buildWidgets() (which
-     * calls them again right after - cheap, and both need the same
-     * activeLayout/ritualMode fields regardless of call order).
+     * Dry run of buildWidgets()'s vertical {@link KveGuiStyle.Layout} cursor (a throwaway Layout starting
+     * at y=0, no side effects on row1Y/inputsGridY/bottomBtnY/etc.) to measure how tall the current
+     * activeLayout/ritualMode needs, like CraftEditorScreen's {@code computeMinGuiW()}. Must mirror that
+     * method's row sequence exactly or the two drift apart. Calls resolveActiveLayout()/
+     * resolveRitualView() itself so it can run before buildWidgets().
      */
     private int computeMinGuiH() {
         resolveActiveLayout();
@@ -298,15 +273,11 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
- * KveStudioShell embed - same overload contract as
-     * {@link CraftEditorScreen#init(int, int, int, int)}/
-     * {@code LootTableEditorScreen}'s own: CraftEditorScreen calls this
-     * directly (never via {@code Minecraft#setScreen()}) to hand this
-     * instance the rectangle of its own mid column instead of letting it
-     * center against {@code Screen#width}/{@code height} (which would stay
-     * 0 anyway, since this instance's own {@code Screen#init(Minecraft,
-     * int, int)} never runs while embedded - same bootstrap gap
-     * {@code KveStudioShell#reclaimIfHosted}'s Javadoc documents, hueco #1).
+     * KveStudioShell embed, same overload contract as {@link CraftEditorScreen#init(int, int, int, int)}:
+     * CraftEditorScreen calls this directly (never via {@code Minecraft#setScreen()}) to give this
+     * instance the rectangle of its middle column instead of centering against {@code Screen#width}/
+     * {@code height}, which stay 0 because {@code Screen#init(Minecraft, int, int)} never runs while
+     * embedded (see {@code KveStudioShell#reclaimIfHosted}).
      */
     public void init(int x0, int y0, int w, int h) {
         if (this.minecraft == null) {
@@ -328,7 +299,7 @@ public class MachineRecipeEditScreen extends Screen {
         else init();
     }
 
-    /** Lo que le falta al borrador para el formato nativo del mod, o null si el tipo no usa plantilla nativa. */
+    /** What the draft is missing for the mod's native format, or null if the type doesn't use a native template. */
     private com.kve.common.kubejs.RawJsonTemplate.Result nativeCheck(RecipeData d) {
         if (activeDescriptor == null || !activeDescriptor.hasRawJson()) return null;
         try {
@@ -338,7 +309,7 @@ public class MachineRecipeEditScreen extends Screen {
         }
     }
 
-    /** Solo después de un guardado rechazado: así las marcas desaparecen a medida que se completan. */
+    /** Only after a rejected save: that way the marks disappear as things are filled in. */
     private void recheckNativeProblems() {
         if (problemSlots.isEmpty() && problemFields.isEmpty()) return;
         var res = nativeCheck(buildDraftRecipeData());
@@ -470,7 +441,7 @@ public class MachineRecipeEditScreen extends Screen {
         }
 
         KveGuiStyle.ButtonRow actionRow = new KveGuiStyle.ButtonRow(ax, bottomBtnY, L + GUI_W - 4);
-        // mismo orden que el resto de editores: Guardar, simbolos, volver, y Eliminar al final y separado
+        // same order as the other editors: Save, symbols, back, and Delete last and apart
         KveGuiStyle.ActionBar bar = new KveGuiStyle.ActionBar(actionRow, this::addRenderableWidget);
         bar.primary(Lang.get("gui.kve.btn.save"), b -> save());
         bar.button(Lang.get("gui.kve.btn.preview"), b -> previewRecipe());
@@ -507,17 +478,12 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
-     * Resolves {@link #ritualMode}/{@link #ritualCenterMode}/
-     * {@link #ritualCenterExtraField} from {@link #activeDescriptor},
-     * following the priority order in
-     * an explicit {@code ritualView.centerField} or
-     * {@code centerSlotId} wins if present; otherwise fall back to a
-     * slotLayout slot literally named like a center, then a required
-     * item-typed extraField named like a reagent/activation item, then
-     * (last resort) just the first input slot. Leaves
-     * {@link #ritualCenterMode} at {@code NONE} (center drawn locked,
-     * non-interactive) if nothing at all can be resolved - a malformed
-     * ritualView block can only degrade the view, never crash the editor.
+     * Resolves {@link #ritualMode}/{@link #ritualCenterMode}/{@link #ritualCenterExtraField} from
+     * {@link #activeDescriptor}: an explicit {@code ritualView.centerField} or {@code centerSlotId} wins;
+     * otherwise a slotLayout slot named like a center, then a required item-typed extraField named like
+     * a reagent/activation item, then the first input slot. Leaves {@link #ritualCenterMode} at
+     * {@code NONE} (center drawn locked) if nothing resolves, so a malformed ritualView only degrades the
+     * view, never crashes the editor.
      */
     private void resolveRitualView() {
         ritualMode = activeDescriptor != null && activeDescriptor.hasRitualView();
@@ -699,7 +665,7 @@ public class MachineRecipeEditScreen extends Screen {
 
     private int slotScreenY(int sectionTop, int rawY) { return isStationCanvas() ? stationCanvas.sy(sectionTop, rawY) : sectionTop + rawY; }
 
-    /** The first {@code repeatable} def in a section (its designated overflow anchor), or null if none. Only the first one counts - see {@link RecipeTypeDescriptor.SlotDef#repeatable}. */
+    /** The first {@code repeatable} def in a section (its overflow anchor), or null if none. Only the first one counts - see {@link RecipeTypeDescriptor.SlotDef#repeatable}. */
     private static RecipeTypeDescriptor.SlotDef firstRepeatableDef(List<RecipeTypeDescriptor.SlotDef> defs) {
         for (RecipeTypeDescriptor.SlotDef d : defs) if (d.repeatable) return d;
         return null;
@@ -744,7 +710,7 @@ public class MachineRecipeEditScreen extends Screen {
         return lines;
     }
 
-    /** Lineas de aviso para un tag sin items (vacio o roto segun el log). Las usa CraftEditorScreen. */
+    /** Warning lines for a tag without items (empty, or broken according to the log). Used by CraftEditorScreen. */
     public static List<Component> brokenTagLines(String tagId) {
         List<Component> out = new ArrayList<>();
         String reason = com.kve.common.recipe.BrokenTagLog.reason(tagId);
@@ -1003,12 +969,9 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
- * (paso Preview): extraido de {@link #save} sin
-     * cambiar ninguna linea de logica - arma el {@link RecipeData} del
-     * draft actual para que {@link #save} y {@link #previewRecipe()}
-     * lean exactamente lo mismo del formulario, mismo patron que
-     * CraftEditorScreen#buildDraftRecipeData(). No stagea ni valida nada -
-     * eso sigue siendo responsabilidad de cada caller.
+     * Builds the {@link RecipeData} of the current draft so {@link #save} and {@link #previewRecipe()}
+     * read exactly the same from the form, like CraftEditorScreen#buildDraftRecipeData(). It neither
+     * stages nor validates; that stays with each caller.
      */
     private RecipeData buildDraftRecipeData() {
         RecipeData d = new RecipeData();
@@ -1074,23 +1037,16 @@ public class MachineRecipeEditScreen extends Screen {
         problemSlots = java.util.Set.of();
         problemFields = java.util.Set.of();
 
-        // solo es renombrar si la receta original es una de las tuyas (las de mods se reemplazan via pendingRemovalId)
+        // it's only a rename if the original recipe is one of yours (modded ones are replaced via pendingRemovalId)
         RecipeData renamedOriginal = editing == null || editing.recipeId == null || editing.recipeId.equals(d.recipeId) ? null
                 : KubeJSExporter.getAddedRecipes().stream().filter(r -> r.recipeId.equals(editing.recipeId)).findFirst().orElse(null);
         String renamedFromId = renamedOriginal != null ? renamedOriginal.recipeId : null;
         RecipeData previous = KubeJSExporter.getAddedRecipes().stream()
                 .filter(r -> r.recipeId.equals(d.recipeId)).findFirst().orElse(null);
-        // renamedFromId != null means the player changed the ID box while
-        // editing an existing recipe (not just leaving it as-is, which is
-        // the normal "EDIT" case below). If `previous` is ALSO non-null
-        // here, that means the new ID the player typed already belongs to
-        // a totally different recipe - without this check, the code below
-        // would silently stage-delete the recipe under the OLD id and
-        // stageRecipe() this one over the top of that unrelated recipe,
-        // destroying it with no warning at all. Block the save instead and
-        // let the player pick a free ID, same as the "no recipe type
-        // chosen"/"no output" validation errors above.
-        // un ID que ya usa OTRA receta (al renombrar o en una receta nueva) pisaria esa receta sin avisar
+        // renamedFromId != null means the player changed the ID box while editing an existing recipe. If
+        // `previous` is ALSO non-null, the new ID already belongs to a different recipe: saving would
+        // stage-delete the old id and overwrite that unrelated recipe without warning. Block the save and
+        // let the player pick a free ID, same as the other validation errors above.
         boolean sameRecipe = editing != null && d.recipeId.equals(editing.recipeId);
         if (previous != null && !sameRecipe) {
             flash(Lang.get("gui.kve.recipe.id_taken", d.recipeId));
@@ -1111,7 +1067,7 @@ public class MachineRecipeEditScreen extends Screen {
                 },
                 () -> {
                     KubeJSExporter.discardStagedRecipe(d.recipeId, previous);
-                    // se restaura la receta original capturada antes de guardar, no el borrador actual
+                    // the original recipe captured before saving is restored, not the current draft
                     if (renamedOriginal != null) KubeJSExporter.stageRecipe(renamedOriginal);
                     if (removalId != null) KubeJSExporter.discardStagedRemoveVanilla(removalId);
                 }));
@@ -1131,7 +1087,7 @@ public class MachineRecipeEditScreen extends Screen {
 
     private void delete() {
         if (!ClientPermissionState.canEdit()) { flash(Lang.get("gui.kve.perm.denied")); return; }
-        // receta de un mod cargada desde "Receta existente": borrarla es quitarla, igual que en el editor normal
+        // a modded recipe loaded from "Existing recipe": deleting it means removing it, same as in the normal editor
         if (pendingRemovalId != null && !pendingRemovalId.isEmpty()) {
             String removal = pendingRemovalId;
             minecraft.setScreen(new KveConfirmScreen(
@@ -1352,8 +1308,8 @@ public class MachineRecipeEditScreen extends Screen {
         if (draftCustomTypeId != null && !draftCustomTypeId.isEmpty()) {
             String status = com.kve.common.recipetype.RecipeTypeDescriptorRegistry.dedicatedCallStatusLine(draftCustomTypeId);
             if (!status.isEmpty()) {
-                int col = status.charAt(0) == '\u2713' ? 0xFF66DD99
-                        : status.charAt(0) == '\u26a0' ? 0xFFFFAA55
+                int col = status.charAt(0) == '\u2713' ? KveGuiStyle.TEXT_OK
+                        : status.charAt(0) == '\u26a0' ? KveGuiStyle.TEXT_WARN
                         : KveGuiStyle.th(0xFF8899BB);
                 KveGuiStyle.drawTextSafe(g, status, ax, bottomBtnY - 22, GUI_W - 20, col);
             }
@@ -1454,7 +1410,7 @@ public class MachineRecipeEditScreen extends Screen {
         int sy = slotScreenY(sectionTop, cfs.y);
         boolean hov = mx >= sx && mx < sx + SLOT && my >= sy && my < sy + SLOT;
         ItemStack stack = resolveItemFromId(getExtraFieldRawValue(containerFieldSlotField.key));
-        KveGuiStyle.drawSlotGlow(g, sx, sy, SLOT, hov, 0xFF77BBEE);
+        KveGuiStyle.drawSlotGlow(g, sx, sy, SLOT, hov, KveGuiStyle.CAT_BLUE);
         int ix = sx + 1, iy = sy + 1;
         if (!stack.isEmpty()) {
             try {
@@ -1514,7 +1470,7 @@ public class MachineRecipeEditScreen extends Screen {
             int[] r = fieldTankRect(ft);
             if (stationSlotOutOfView(r[0], r[1], r[2], r[3], boxX0, boxX1, boxY0, boxY1)) continue;
             boolean hov = mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
-            int glow = ft.isOutput() ? 0xFFE0A040 : 0xFF4FC3E0;
+            int glow = ft.isOutput() ? KveGuiStyle.CAT_ORANGE : KveGuiStyle.CAT_CYAN;
             String id = fieldTankId(ft);
             if (id.isBlank()) drawAddSlot(g, r[0], r[1], hov, r[3]);
             else drawFluidTank(g, id, fieldTankAmount(ft), r[0], r[1], r[3], hov, glow);
@@ -1542,13 +1498,13 @@ public class MachineRecipeEditScreen extends Screen {
             int[] r = decorItemRect(di);
             if (stationSlotOutOfView(r[0], r[1], r[2], r[3], bx0, bx1, by0, by1)) continue;
             boolean hov = mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
-            KveGuiStyle.drawSlotGlowRect(g, r[0], r[1], SLOT, SLOT, hov, 0xFF8A7A4A);
+            KveGuiStyle.drawSlotGlowRect(g, r[0], r[1], SLOT, SLOT, hov, KveGuiStyle.textHint());
             ItemStack st = resolveItemFromId(di.item);
             if (!st.isEmpty()) {
                 com.kve.client.gui.SafeItemRender.render(g, st, r[0] + 1, r[1] + 1);
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 200);
-                g.fill(r[0] + 1, r[1] + 1, r[0] + SLOT - 1, r[1] + SLOT - 1, hov ? 0x20000000 : 0x55101418);
+                g.fill(r[0] + 1, r[1] + 1, r[0] + SLOT - 1, r[1] + SLOT - 1, hov ? 0x20000000 : KveGuiStyle.withAlpha(KveGuiStyle.BG_FIELD, 0x55));
                 g.pose().popPose();
             }
         }
@@ -1735,8 +1691,8 @@ public class MachineRecipeEditScreen extends Screen {
                     if (activeLayout != null && activeLayout.heatSourceHint) drawHeatGlyph(g, hx + size / 2, hy + size);
                 }
             } else {
-                // El bloque de la estacion va al costado del contenido (derecha, o izquierda si no entra),
-                // nunca encima de la flecha: ahi tapaba slots de entrada y se cortaba contra el borde superior.
+                // The station block goes beside the content (right, or left if it doesn't fit), never above the
+                // arrow, where it would cover input slots and get cut at the top edge.
                 int size = 24;
                 int heat = activeLayout != null && activeLayout.heatSourceHint ? 9 : 2;
                 int contentLeft = slotScreenX(0), contentRight = slotScreenX(unifiedWidth());
@@ -1796,7 +1752,7 @@ public class MachineRecipeEditScreen extends Screen {
     private void drawArrowBox(GuiGraphics g, int cx, int cy, String direction) {
         boolean down = "down".equalsIgnoreCase(direction);
         int w = down ? 12 : 18, h = down ? 18 : 12;
-        g.fill(cx, cy, cx + w, cy + h, 0xFF23283A);
+        g.fill(cx, cy, cx + w, cy + h, KveGuiStyle.BG_FIELD);
         if (down) {
             g.fill(cx + 2, cy + 2, cx + w - 2, cy + 8, KveGuiStyle.th(0xFF8899BB));
             g.fill(cx + 4, cy + 8, cx + w - 4, cy + 14, KveGuiStyle.th(0xFF8899BB));
@@ -1891,15 +1847,15 @@ public class MachineRecipeEditScreen extends Screen {
 
     private void drawAddSlot(GuiGraphics g, int x, int y, boolean hov, int tankH, boolean required) {
         int w = tankH > 0 ? TANK_W : SLOT, h = tankH > 0 ? tankH : SLOT;
-        int accent = required && !hov ? 0xFFFFAA55 : 0xFF66DD99;
+        int accent = required && !hov ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_OK;
         KveGuiStyle.drawSlotGlowRect(g, x, y, w, h, hov || required, accent);
-        int col = hov ? KveGuiStyle.TEXT_OK : required ? 0xFFFFAA55 : KveGuiStyle.TEXT_MUTED;
+        int col = hov ? KveGuiStyle.TEXT_OK : required ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_MUTED;
         KveGuiStyle.drawTextSafe(g, "+", x + w / 2 - 2, y + h / 2 - 4, 12, col);
     }
 
     private void drawLockedSlot(GuiGraphics g, int x, int y, int tankH) {
         int w = tankH > 0 ? TANK_W : SLOT, h = tankH > 0 ? tankH : SLOT;
-        KveGuiStyle.drawSlotGlowRect(g, x, y, w, h, false, 0xFF3A4250);
+        KveGuiStyle.drawSlotGlowRect(g, x, y, w, h, false, KveGuiStyle.BORDER_SUBTLE);
     }
 
     private static int tankHOf(RecipeTypeDescriptor.SlotDef d) { return d != null && d.tank ? tankHeight(d.h) : 0; }
@@ -1907,8 +1863,8 @@ public class MachineRecipeEditScreen extends Screen {
     private void drawFilledSlot(GuiGraphics g, RecipeData.MachineSlot slot, int x, int y, boolean hov, int tankH) {
         int glow = switch (slot.type) {
             case ITEM -> KveGuiStyle.th(0xFF60A8F0);
-            case FLUID -> 0xFF4FC3E0;
-            case TAG -> 0xFFB07FE0;
+            case FLUID -> KveGuiStyle.CAT_CYAN;
+            case TAG -> KveGuiStyle.CAT_PURPLE;
         };
         if (tankH > 0 && slot.type == RecipeData.MachineSlotType.FLUID) {
             drawFluidTank(g, slot.fluidId, slot.fluidAmount, x, y, tankH, hov, glow);
@@ -1918,7 +1874,7 @@ public class MachineRecipeEditScreen extends Screen {
         int ix = x + 1, iy = y + 1;
         switch (slot.type) {
             case ITEM -> {
-                // Render protegido (ver SafeItemRender): un item de un mod roto se marca, no crashea.
+                // Protected render (see SafeItemRender): an item from a broken mod is marked instead of crashing.
                 if (SafeItemRender.render(g, slot.item, ix, iy)) SafeItemRender.decorations(g, font, slot.item, ix, iy);
                 if (slot.item != null && !slot.item.isEmpty()) {
                     int mx = (int) KveGuiStyle.mouseX(), my = (int) KveGuiStyle.mouseY();
@@ -1934,22 +1890,22 @@ public class MachineRecipeEditScreen extends Screen {
                 var members = slot.tagId == null ? List.<net.minecraft.world.item.Item>of()
                         : com.kve.common.recipe.TagIngredient.members(slot.tagId);
                 if (members.isEmpty()) {
-                    // Rojo: el tag no tiene items (roto o vacio) - ver el tooltip.
-                    g.fill(ix, iy, ix + 16, iy + 16, 0xFF3A1820);
-                    KveGuiStyle.drawTextSafe(g, "#", ix + 5, iy + 4, 12, 0xFFFF6B6B);
+                    // Red: the tag has no items (broken or empty) - see the tooltip.
+                    g.fill(ix, iy, ix + 16, iy + 16, KveGuiStyle.dangerBg());
+                    KveGuiStyle.drawTextSafe(g, "#", ix + 5, iy + 4, 12, KveGuiStyle.TEXT_ERROR);
                 } else {
                     int i = (int) ((System.currentTimeMillis() / 1000) % members.size());
                     try {
                         SafeItemRender.render(g, new ItemStack(members.get(i)), ix, iy);
                     } catch (Throwable ignored) {
-                        g.fill(ix, iy, ix + 16, iy + 16, 0xFF2A1C40);
+                        g.fill(ix, iy, ix + 16, iy + 16, KveGuiStyle.tagBg());
                     }
                 }
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 300);
                 if (!members.isEmpty()) {
                     g.fill(x + 1, y + SLOT - 8, x + 7, y + SLOT - 1, 0xCC000000);
-                    g.drawString(font, "#", x + 1, y + SLOT - 9, 0xFFCFA8FF, false);
+                    g.drawString(font, "#", x + 1, y + SLOT - 9, KveGuiStyle.CAT_PURPLE, false);
                 }
                 if (slot.tagCount > 1) drawAmountBadge(g, x, y, SLOT, formatAmount(slot.tagCount));
                 g.pose().popPose();
@@ -1964,8 +1920,8 @@ public class MachineRecipeEditScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         int w = Math.round(font.width(text) * 0.6f) + 2;
-        g.fill(x + 1, y + 1, x + 1 + w, y + 7, 0xC0101018);
-        KveGuiStyle.drawTextSafeScaled(g, text, x + 2, y + 1, SLOT, 0xFFFFD866, 0.6f);
+        g.fill(x + 1, y + 1, x + 1 + w, y + 7, KveGuiStyle.withAlpha(KveGuiStyle.BG_FIELD, 0xC0));
+        KveGuiStyle.drawTextSafeScaled(g, text, x + 2, y + 1, SLOT, KveGuiStyle.ACCENT_GOLD, 0.6f);
         g.pose().popPose();
     }
 
@@ -2001,8 +1957,8 @@ public class MachineRecipeEditScreen extends Screen {
         Fluid fluid = resolveFluid(fluidId);
         if (fluid == Fluids.EMPTY) {
             if (renderChemicalIcon(g, fluidId, x, y)) return;
-            g.fill(x, y, x + 16, y + 16, 0xFF33445A);
-            KveGuiStyle.drawTextSafe(g, fluidId != null && fluidId.startsWith("#") ? "#" : "?", x + 5, y + 4, 12, 0xFFAABBCC);
+            g.fill(x, y, x + 16, y + 16, KveGuiStyle.BORDER_FIELD);
+            KveGuiStyle.drawTextSafe(g, fluidId != null && fluidId.startsWith("#") ? "#" : "?", x + 5, y + 4, 12, KveGuiStyle.TEXT_LABEL);
             return;
         }
         try {
@@ -2017,7 +1973,7 @@ public class MachineRecipeEditScreen extends Screen {
             g.blit(x, y, 0, 16, 16, sprite);
             g.setColor(1f, 1f, 1f, 1f);
         } catch (Throwable t) {
-            g.fill(x, y, x + 16, y + 16, 0xFF335544);
+            g.fill(x, y, x + 16, y + 16, KveGuiStyle.okBg());
         }
     }
 
@@ -2244,13 +2200,10 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
-     * Opens the picker for a brand-new slot value of {@code type} and hands
-     * the built slot to {@code onPicked}. Mejora compat: con
-     * {@code chemicalSpec} no vacio (slot de gas/slurry/pigmento/infusion de
-     * Mekanism), el selector abre en modo quimico - lista el registro real
-     * de Mekanism, no los fluidos de Forge (que nunca incluian un gas) - y la
-     * cantidad inicial es 1, la escala de las recetas de gas reales del jar
-     * (ej. purifying: 1 de oxigeno), no los 1000 mB de un cubo.
+     * Opens the picker for a new slot value of {@code type} and hands the built slot to {@code onPicked}.
+     * With a non-empty {@code chemicalSpec} (a Mekanism gas/slurry/pigment/infusion slot) the picker opens
+     * in chemical mode, listing Mekanism's registry instead of Forge fluids, and the initial amount is 1,
+     * the scale of real gas recipes in the jar (e.g. purifying: 1 oxygen), not a bucket's 1000 mB.
      */
     private void pickNewSlot(RecipeData.MachineSlotType type, String chemicalSpec, boolean allowTag,
                              java.util.function.Consumer<RecipeData.MachineSlot> onPicked) {
@@ -2452,7 +2405,7 @@ public class MachineRecipeEditScreen extends Screen {
         return true;
     }
 
-    /** Item o tag, segun lo que devolvio el selector: con la opcion Tag el stack trae la marca de tag. */
+    /** Item or tag, depending on what the picker returned: with the Tag option the stack carries the tag mark. */
     private static void fillFromPick(RecipeData.MachineSlot s, ItemStack stack) {
         String tag = com.kve.common.recipe.TagIngredient.tagOf(stack);
         if (tag != null) {
@@ -2465,7 +2418,7 @@ public class MachineRecipeEditScreen extends Screen {
         }
     }
 
-    /** Las salidas no aceptan tags; todo lo demas (entradas, ofrendas, centro del ritual) si. */
+    /** Outputs don't accept tags; everything else (inputs, offerings, ritual center) does. */
     private boolean isInputSlot(RecipeData.MachineSlot slot) {
         for (RecipeData.MachineSlot o : draftOutputs) if (o == slot) return false;
         return true;
@@ -2490,15 +2443,10 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
-     * Label del boton de un {@link #ritualOptionFields} - "key: X"
-     * truncado al ancho del boton (mismo helper que el resto de botones
-     * "Tipo:" de esta pantalla, ver {@code KveGuiStyle.truncate}).
-     * Prefijo generico ({@code field.key}, no un texto fijo tipo "Tipo:")
-     * porque ahora puede haber mas de un boton en pantalla a la vez (ej.
-     * Goety: {@code ritualType} Y {@code craftType}) y cada uno necesita
-     * distinguirse del resto de un vistazo. Muestra el valor CRUDO actual
-     * (puede ser un id custom no listado en {@code options}, escrito a
-     * mano en el cuadro de Extra JSON - ver javadoc de {@link #ritualOptionFields}).
+     * Label of a {@link #ritualOptionFields} button: "key: X" truncated to the button width. The prefix is
+     * the generic {@code field.key} because several such buttons can be on screen at once (e.g. Goety's
+     * {@code ritualType} and {@code craftType}). Shows the current RAW value, which may be a custom id
+     * not listed in {@code options}, typed in the Extra JSON box.
      */
     private String ritualOptionFieldButtonLabel(RecipeTypeDescriptor.ExtraField field) {
         String raw = getExtraFieldRawValue(field.key);
@@ -2517,12 +2465,9 @@ public class MachineRecipeEditScreen extends Screen {
     }
 
     /**
-     * Reads one key's raw string value out of {@link #draftExtraJson} - a
-     * freeform JSON-object FRAGMENT (no outer braces, same format
-     * {@code SemanticValidator#validateExtraJson} parses), by wrapping it
-     * in {} before parsing. Returns "" for a missing key, blank/absent
-     * box, or unparsable JSON - never throws, matching every other
-     * malformed-input path in this class.
+     * Reads one key's raw string value out of {@link #draftExtraJson}, a JSON object FRAGMENT (no outer
+     * braces, the format {@code SemanticValidator#validateExtraJson} parses), by wrapping it in {}.
+     * Returns "" for a missing key, a blank box or unparsable JSON; never throws.
      */
     private String getExtraFieldRawValue(String key) {
         JsonObject obj = parseExtraJsonFragment(draftExtraJson);
@@ -2552,7 +2497,7 @@ public class MachineRecipeEditScreen extends Screen {
         }
     }
 
-    /** Serializes a JsonObject back to the bare-fragment style (no outer braces) every other extraJson box in this codebase uses. */
+    /** Serializes a JsonObject back to the bare-fragment style (no outer braces) the extraJson boxes use. */
     private static String fragmentFromObject(JsonObject obj) {
         StringBuilder sb = new StringBuilder();
         boolean first = true;
@@ -2663,13 +2608,9 @@ public class MachineRecipeEditScreen extends Screen {
     @Override public boolean keyPressed(int key, int scan, int mods) {
         if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && dismissAddonWarning()) return true;
         if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
-        // mismo atajo que TagEditorScreen/EventEditorScreen/
-        // etc. (Ctrl+S = Save, Ctrl+D = Duplicate) - interceptado ANTES de
-        // reenviar al widget enfocado, captura global segura porque ningun
-        // EditBox de esta pantalla usa Ctrl+S/Ctrl+D para nada (mismo
-        // criterio que las demas pantallas migradas). No hay atajo Ctrl+R:
-        // esta pantalla no tiene un Clear/Reset propio (ver
-        // duplicateMachineRecipe(), mismo motivo).
+        // Same shortcuts as TagEditorScreen/EventEditorScreen (Ctrl+S = Save, Ctrl+D = Duplicate), caught
+        // BEFORE forwarding to the focused widget: no EditBox here uses Ctrl+S/Ctrl+D. There is no Ctrl+R:
+        // this screen has no Clear/Reset of its own.
         if ((mods & GLFW.GLFW_MOD_CONTROL) != 0) {
             if (key == GLFW.GLFW_KEY_S) { save(); return true; }
             if (key == GLFW.GLFW_KEY_D) { duplicateMachineRecipe(); return true; }

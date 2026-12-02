@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-/** Herramienta Fun: elegir que aleatorizar, con que intensidad y que dejar fuera. */
+/** Fun tool: choose what to randomize, how strongly, and what to leave out. */
 @OnlyIn(Dist.CLIENT)
 public class FunScreen extends Screen {
 

@@ -10,11 +10,9 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 
 /**
- * Texto corto y legible de condiciones de loot (de una entrada o
- * las extra de un pool) y las condiciones que el panel de la entrada deja
- * agregar. Lo que no reconoce se muestra por su id, nunca se inventa.
- * {@code tr} traduce una clave de lang: la pantalla pasa {@link Lang#get},
- * los tests un mapa propio.
+ * Short readable text for loot conditions (of an entry or a pool's extra ones) and the conditions
+ * the entry panel lets you add. Anything unrecognized is shown by its id, never invented. {@code tr}
+ * translates a lang key: the screen passes {@link Lang#get}, tests their own map.
  */
 public final class LootConditionText {
 
@@ -22,7 +20,7 @@ public final class LootConditionText {
 
     private static final String K = "gui.kve.loot.cond.";
 
-    /** Una condicion que se puede agregar desde el panel: su JSON tal cual va al datapack. */
+    /** A condition that can be added from the panel: its JSON exactly as it goes into the datapack. */
     public record Preset(String json) {
         public JsonObject create() { return JsonParser.parseString(json).getAsJsonObject(); }
     }
@@ -31,7 +29,7 @@ public final class LootConditionText {
             "{\"condition\":\"minecraft:match_tool\",\"predicate\":{\"predicates\":{\"minecraft:enchantments\":"
             + "[{\"enchantments\":\"minecraft:silk_touch\",\"levels\":{\"min\":1}}]}}}";
 
-    /** Formato 1.21 (componentes de item en el predicado de match_tool). */
+    /** 1.21 format (item components in the match_tool predicate). */
     public static final List<Preset> PRESETS = List.of(
             new Preset(SILK_TOUCH),
             new Preset("{\"condition\":\"minecraft:inverted\",\"term\":" + SILK_TOUCH + "}"),
@@ -39,7 +37,7 @@ public final class LootConditionText {
             new Preset("{\"condition\":\"minecraft:killed_by_player\"}"),
             new Preset("{\"condition\":\"minecraft:random_chance\",\"chance\":0.5}"));
 
-    /** Todas las condiciones de la lista, separadas por coma. */
+    /** All conditions of the list, separated by commas. */
     public static String shortText(JsonArray conds) {
         return shortText(conds, Lang::get);
     }

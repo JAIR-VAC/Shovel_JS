@@ -5,12 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Regression coverage for KubeJSBlockAttrExporter.BlockEntry.copy() - same
- * rationale as ItemEntryCopyTest: copy() backs the undo history
- * (pushHistory() snapshots via copy()), so a shallow/incomplete copy would
- * silently corrupt Undo instead of failing loudly.
- */
+/** KubeJSBlockAttrExporter.BlockEntry.copy(), like ItemEntryCopyTest: copy() backs the undo history (pushHistory() snapshots via copy()), so an incomplete copy would silently corrupt Undo. */
 class BlockEntryCopyTest {
 
     private BlockEntry sample() {

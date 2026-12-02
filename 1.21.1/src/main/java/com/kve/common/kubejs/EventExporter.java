@@ -52,7 +52,7 @@ public final class EventExporter {
         return previous;
     }
 
-    /** Stages an event into ENTRIES (in-memory only, no script/state write). */
+    /** Stages an event into ENTRIES (in memory only, no script/state write). */
     public static void stageEvent(EventEntry e) {
         EventEntry previous = ENTRIES.get(e.key());
         if (previous != null) pushHistory(e.key(), previous);
@@ -65,13 +65,13 @@ public final class EventExporter {
         else ENTRIES.remove(key);
     }
 
-    /** Stages an event deletion (in-memory only). */
+    /** Stages an event deletion (in memory only). */
     public static void stageDeleteEvent(String key) {
         ENTRIES.remove(key);
         HISTORY.remove(key);
     }
 
-    /** Stages an undo (in-memory only, no script/state write) - see stageEvent(). Returns the restored entry, or null if there's nothing to undo. */
+    /** Stages an undo (in memory only, no script/state write) - see stageEvent(). Returns the restored entry, or null if there's nothing to undo. */
     public static EventEntry stageUndo(String key) {
         Deque<EventEntry> h = HISTORY.get(key);
         if (h == null || h.isEmpty()) return null;
@@ -80,7 +80,7 @@ public final class EventExporter {
         return restored;
     }
 
-    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores whatever ENTRIES had before the undo (null if it was new). */
+    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores what ENTRIES had before the undo (null if it was new). */
     public static void discardStagedUndo(String key, EventEntry restored, EventEntry beforeUndoOrNull) {
         Deque<EventEntry> h = HISTORY.computeIfAbsent(key, k -> new ArrayDeque<>());
         h.addFirst(restored);
@@ -88,7 +88,7 @@ public final class EventExporter {
         else ENTRIES.remove(key);
     }
 
-    /** Writes the currently staged ENTRIES to disk (KubeJS script + KVE events state). Only called from a PendingChange's onApply. */
+    /** Writes the staged ENTRIES to disk (KubeJS script + KVE events state). Only called from a PendingChange's onApply. */
     public static void commitEvents() {
         writeAll();
         persistState();
@@ -107,7 +107,7 @@ public final class EventExporter {
     private static boolean loaded = false;
     private static long lastMtime = 0L;
 
-    /** Same load-if-changed pattern as {@code CraftEditorState.loadIfNeeded()}, but scoped to just this file - so opening {@code EventEditorScreen} doesn't depend on the main state file's load order. */
+    /** Same load-if-changed pattern as {@code CraftEditorState.loadIfNeeded()}, scoped to this file, so opening {@code EventEditorScreen} doesn't depend on the main state file's load order. */
     public static void loadIfNeeded() {
         if (loaded) {
             try {
@@ -496,12 +496,12 @@ public final class EventExporter {
             EventEntry.TriggerType.FISHING_CATCH, EventEntry.TriggerType.VILLAGER_TRADE,
             EventEntry.TriggerType.EMPTY_BUCKET, EventEntry.TriggerType.FILL_BUCKET);
 
-    /** True si el trigger depende del startup script puente (ver {@link #FORGE_BRIDGE_SCRIPT}). */
+    /** True if the trigger depends on the bridge startup script (see {@link #FORGE_BRIDGE_SCRIPT}). */
     public static boolean needsForgeBridge(EventEntry.TriggerType t) {
         return FORGE_BRIDGE_TRIGGERS.contains(t);
     }
 
-    /** True si el puente ya esta escrito en disco con el contenido actual (no hace falta reiniciar para usarlo). */
+    /** True if the bridge is already on disk with the current content (no restart needed to use it). */
     public static boolean forgeBridgeInstalled() {
         try {
             Path f = KveScriptPaths.eventsForgeBridgeFile();
@@ -530,7 +530,7 @@ public final class EventExporter {
         } catch (IOException ignored) {}
     }
 
-    /** Public boot-time entry point for {@code CraftEditorMod#commonSetup} - same cleanup as {@link #deleteLegacyEventsScript()}, reachable before any Event Editor Save this session. */
+    /** Boot-time entry point for {@code CraftEditorMod#commonSetup}: same cleanup as {@link #deleteLegacyEventsScript()}, reachable before any Event Editor Save this session. */
     public static void deleteLegacyEventsScriptOnBoot() { deleteLegacyEventsScript(); }
 
     static String buildEventsScript() {
@@ -662,13 +662,10 @@ public final class EventExporter {
     }
 
     /**
-     * si
-     * {@link EventEntry#referenceWarnings()} no esta vacio, escribe un
-     * comentario de advertencia (mismo estilo que
-     * {@code KubeJSExporter#unsupportedWarning}) antes de las funciones del
-     * evento - el evento se sigue exportando y funcionando normalmente
-     * esto es solo una nota visible en el.js generado para quien lo revise
-     * a mano o corra {@code /reload} y vea la consola.
+     * If {@link EventEntry#referenceWarnings()} is not empty, writes a warning comment (same style as
+     * {@code KubeJSExporter#unsupportedWarning}) before the event's functions. The event is still exported
+     * and works; this is only a note in the generated .js for whoever reads it or runs {@code /reload} and
+     * checks the console.
      */
     private static void appendReferenceWarnings(StringBuilder sb, EventEntry e) {
         List<String> refs = e.referenceWarnings();
@@ -792,8 +789,8 @@ public final class EventExporter {
                 sb.append("    if (shovel_js_h < ").append(c.hourStart).append(" || shovel_js_h > ").append(c.hourEnd).append(") return false }\n");
             }
             case HAS_TAG_STAGE ->
-                // Mismo storage dual GameStages/persistentData() que kve_hasFlag ya usa
-                // para oncePerPlayer() - no requiere GameStages instalado.
+                // Same dual GameStages/persistentData() storage kve_hasFlag uses for oncePerPlayer(); doesn't
+                // require GameStages.
                 sb.append("  if (!shovel_js_hasFlag(player, '").append(JsStrings.escape(c.stageId)).append("')) return false\n");
             case NOT_HAS_FLAG ->
                 sb.append("  if (shovel_js_hasFlag(player, '").append(JsStrings.escape(c.flagId)).append("')) return false\n");
@@ -894,7 +891,7 @@ public final class EventExporter {
             }
             case GIVE_XP_POINTS -> sb.append("    player.giveExperiencePoints(").append(a.xpPoints).append(")\n");
             case SET_XP_LEVEL -> sb.append("    player.setXpLevel(").append(a.setXpLevel).append(")\n");
-            // player.stages es nativo de KubeJS (PlayerKJS#getStages), no requiere GameStages.
+            // player.stages is native to KubeJS (PlayerKJS#getStages), doesn't require GameStages.
             case ADD_STAGE -> sb.append("    player.stages.add('").append(JsStrings.escape(a.stageId)).append("')\n");
             case REMOVE_STAGE -> sb.append("    player.stages.remove('").append(JsStrings.escape(a.stageId)).append("')\n");
             case HEAL -> {
@@ -1811,13 +1808,10 @@ public final class EventExporter {
     private static final int KVE_ADMIN_RESET_PERMISSION_LEVEL = 3;
 
     /**
-     * {@code /kve reset <player> <event>},
-     * borra el estado de limite (flag oncePerPlayer() en ambos storages posibles via
-     * {@code kve_resetFlag}, cooldown, y contador de kills si el trigger es
-     * PLAYER_KILL) de un evento puntual para un jugador puntual, sin tener que
-     * borrar/recrear al jugador entero para poder volver a probar un evento.
-     * Se emite para TODOS los eventos habilitados (no solo COMMAND) porque el
-     * limite a resetear puede venir de cualquier trigger.
+     * {@code /kve reset <player> <event>}: clears the limit state of one event for one player (the
+     * oncePerPlayer() flag in both possible storages via {@code kve_resetFlag}, the cooldown, and the kill
+     * counter for PLAYER_KILL), to test an event again without recreating the player. Emitted for EVERY
+     * enabled event (not only COMMAND) because the limit can come from any trigger.
      */
     private static void appendAdminResetBlock(StringBuilder sb, List<EventEntry> allEnabled) {
         if (allEnabled == null || allEnabled.isEmpty()) return;
@@ -1928,11 +1922,9 @@ public final class EventExporter {
     }
 
     /**
-     * Read-only preview of exactly what saving this event would emit -
-     * just the kve_check_/kve_mark_/kve_act_ function trio, without the
-     * shared trigger-dispatch blocks (those only make sense assembled
-     * together for every enabled event of that trigger type at once).
-     * Same pattern as {@code TagExporter#previewTagJS}.
+     * Read-only preview of exactly what saving this event emits: the kve_check_/kve_mark_/kve_act_ function
+     * trio, without the shared trigger-dispatch blocks (those only make sense assembled for every enabled
+     * event of that trigger type). Same pattern as {@code TagExporter#previewTagJS}.
      */
     public static String previewEventJS(EventEntry e) {
         if (e == null) return "// (sin datos de evento)";

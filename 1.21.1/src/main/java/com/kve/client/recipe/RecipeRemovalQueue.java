@@ -13,10 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Encola quitar recetas existentes (vanilla o de mods) por la cola de
- * cambios pendientes - mismo contrato que {@code RecipeBrowserScreen} ya
- * usaba, compartido ahora con el detector de conflictos y la eliminacion
- * masiva.
+ * Queues removing existing recipes (vanilla or modded) through the pending changes queue; shared by
+ * {@code RecipeBrowserScreen}, the conflict detector and bulk removal.
  */
 @OnlyIn(Dist.CLIENT)
 public final class RecipeRemovalQueue {
@@ -24,28 +22,27 @@ public final class RecipeRemovalQueue {
     private RecipeRemovalQueue() {}
 
     /**
-     * Ids marcados dentro de un lote todavia sin Aplicar. El cambio pendiente
-     * del lote se llama "bulk:<label>", asi que hasPending(RECIPES, id) no los
-     * ve; sin esto la pestana Quitar los mostraba como ya aplicados.
+     * Ids marked inside a batch not yet applied. The batch's pending change is named "bulk:<label>", so
+     * hasPending(RECIPES, id) doesn't see them; this lets the Remove tab show them as queued.
      */
     private static final Map<String, String> PENDING_BULK = new HashMap<>();
 
-    /** Si {@code id} esta quitado solo en la cola (sin Aplicar todavia). */
+    /** Whether {@code id} is removed only in the queue (not applied yet). */
     public static boolean isPending(String id) {
         return PENDING_BULK.containsKey(id) || PendingChangeManager.hasPending(PendingDomain.RECIPES, id);
     }
 
-    /** entryId del cambio pendiente que quita {@code id}: el suyo propio o el de su lote. */
+    /** entryId of the pending change that removes {@code id}: its own or its batch's. */
     public static String pendingEntryOf(String id) {
         return PENDING_BULK.getOrDefault(id, id);
     }
 
-    /** Saca un id suelto de su lote (el resto del lote sigue en la cola). */
+    /** Takes a single id out of its batch (the rest of the batch stays queued). */
     public static void forgetFromBulk(String id) {
         PENDING_BULK.remove(id);
     }
 
-    /** Una receta: un cambio pendiente. */
+    /** One recipe: one pending change. */
     public static void queueOne(String id) {
         KubeJSExporter.stageRemoveVanilla(id);
         PendingChangeManager.queue(PendingChange.of(PendingDomain.RECIPES, id, PendingChange.Action.DELETE, false,
@@ -57,9 +54,8 @@ public final class RecipeRemovalQueue {
     }
 
     /**
-     * Muchas recetas como UN solo cambio pendiente (eliminacion masiva):
-     * cientos de entradas sueltas en la cola serian imposibles de revisar, y
-     * Descartar debe deshacer el lote entero de una vez.
+     * Many recipes as ONE pending change (bulk removal): hundreds of separate queue entries would be
+     * impossible to review, and Discard must undo the whole batch at once.
      */
     public static void queueBulk(String label, List<String> ids) {
         List<String> copy = ids.stream().distinct()

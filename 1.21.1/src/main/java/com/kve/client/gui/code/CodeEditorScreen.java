@@ -88,12 +88,8 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     private static final class EditorTab {
-        // No-final: antes
-        // era final porque nada cambiaba el path de un tab ya abierto -
-        // renombrar el archivo respaldado por este buffer (doRename())
-        // necesita actualizarlo en el lugar para no tener que cerrar/
-        // reabrir la pestaña (y perder cursor/scroll/undo) solo por un
-        // rename.
+        // Not final: renaming the file behind this buffer (doRename()) updates it in place, so the tab
+        // keeps its cursor, scroll and undo.
         Path path;
         final List<String> lines = new ArrayList<>();
         String lastSaved;
@@ -197,20 +193,14 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     private long flashAt = 0;
     private boolean flashError = false;
 
-    // "Buscar en archivo"
-    // (Ctrl+F). Sin modelo de seleccion (ver Javadoc largo mas abajo sobre
-    // Ctrl+C/X/V - agregar uno es cambio de alcance mucho mayor), asi que
-    // esto es deliberadamente solo "saltar a la proxima ocurrencia" con un
-    // resaltado puramente visual (no editable, no interactua con
-    // copiar/cortar/tipear) - lastSearchTerm sobrevive entre aperturas de
-    // Ctrl+F para poder repetir la busqueda con Ctrl+F, Enter sin retipear.
-    // El resaltado se limpia al cambiar de pestaña/reabrir un archivo (ver
-    // openInTab()/closeTab()) para que nunca apunte a una linea/columna de OTRO
-    // archivo.
+    // "Find in file" (Ctrl+F). There is no selection model (see the Javadoc on Ctrl+C/X/V below),
+    // so this only jumps to the next match with a purely visual highlight. lastSearchTerm survives
+    // between Ctrl+F openings so Ctrl+F, Enter repeats the search. The highlight is cleared when the
+    // tab changes or a file is reopened (see openInTab()/closeTab()) so it never points into another
+    // file.
     private String lastSearchTerm = "";
 
-    // s autoguardado de borradores.
-    // Ver CodeDraftStore - el script real nunca se toca, solo la copia aparte.
+    // Draft autosave: see CodeDraftStore. The real script is never touched, only the separate copy.
     private static final com.kve.common.code.CodeDraftStore DRAFTS =
             new com.kve.common.code.CodeDraftStore(Paths.get("config", "shovel_js", "code_drafts"));
     private static final long AUTOSAVE_INTERVAL_MS = 5000L;
@@ -340,13 +330,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
-     * Persiste busqueda + toggle "Mas opciones" al cerrar la pantalla
-     * (una sola escritura a disco por sesion en vez de una por tecla en
-     * el searchBox - ver Javadoc de la clase). Los pines ya persisten
-     * aparte, en el momento exacto en que cambian ({@link #togglePinSelected()}/
-     * {@link #performDelete()}), porque perder un pin silenciosamente si el
-     * juego crashea antes de cerrar la pantalla seria peor que la escritura
-     * extra.
+     * Saves the search and the "More options" toggle when the screen closes (one disk write per
+     * session instead of one per keystroke). Pins are saved at the moment they change
+     * ({@link #togglePinSelected()}/{@link #performDelete()}), because silently losing a pin if the
+     * game crashes before the screen closes would be worse than the extra write.
      */
     @Override
     public void removed() {
@@ -466,13 +453,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
-     * Inicio de un grupo de botones del toolbar: si el grupo
-     * ENTERO (labels, con el mismo ancho que usara addToolbarBtn()) no entra en
-     * lo que queda de la linea actual, salta a la linea siguiente ANTES de
-     * empezarlo - una familia de botones nunca queda partida entre dos
-     * filas; si entra, deja 6px de aire respecto al grupo anterior. Un grupo
-     * mas ancho que una fila entera igual wrappea boton a boton como siempre
-     * (addToolbarBtn()). No hace nada al inicio de una linea.
+     * Starts a group of toolbar buttons: if the WHOLE group (labels, at the width addToolbarBtn()
+     * will use) doesn't fit in what is left of the current line, it jumps to the next line first, so
+     * a family of buttons is never split across rows; if it fits, it leaves 6px from the previous
+     * group. A group wider than a full row still wraps button by button. Does nothing at line start.
      */
     private void toolbarGroup(String... labels) {
         if (toolbarCursorX <= L + 2) return;
@@ -565,7 +549,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     private boolean hBarDragging;
     private int hBarGrab;
 
-    /** Barra horizontal {trackX, trackW, y, thumbX, thumbW}, o null si todo entra a lo ancho. */
+    /** Horizontal bar {trackX, trackW, y, thumbX, thumbW}, or null if everything fits horizontally. */
     private int[] hBar(EditorTab t) {
         float maxH = maxHScroll(t);
         if (maxH <= 0) return null;
@@ -576,7 +560,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         return new int[]{trackX0, trackW, barY, thumbX, thumbW};
     }
 
-    /** Lleva el pulgar de la barra horizontal a la x del mouse (menos donde se lo agarro). */
+    /** Moves the horizontal thumb to the mouse x (minus where it was grabbed). */
     private void dragHBar(EditorTab t, double mx) {
         int[] hb = hBar(t);
         if (hb == null) return;
@@ -624,6 +608,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
                 m.add(menuItem("gui.kve.code.menu.close_tab", "Ctrl+W", () -> { if (activeTab >= 0) closeTab(activeTab); }));
                 m.add(MENU_SEP);
                 m.add(menuItem("gui.kve.code.menu.reload_list", null, this::onReload));
+                m.add(menuItem(showBackups ? "gui.kve.code.menu.hide_backups" : "gui.kve.code.menu.show_backups", null, () -> {
+                    showBackups = !showBackups;
+                    refreshFiltered();
+                }));
                 m.add(menuItem("gui.kve.files.open_folder", null, () -> openFolder(SERVER_SCRIPTS_DIR)));
                 m.add(menuItem("gui.kve.files.copy_path_btn", null, this::copySelectedPath));
                 m.add(menuItem("gui.kve.files.jump_tab", null, this::jumpToOwnerTab));
@@ -639,6 +627,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
                 m.add(menuItem("gui.kve.code.menu.snippets", "Ctrl+J", this::openSnippets));
                 m.add(menuItem("gui.kve.code.format.btn", "Ctrl+Shift+F", this::formatActive));
                 m.add(menuItem("gui.kve.code.menu.toggle_comment", "Ctrl+/", () -> withUndo(this::toggleLineComment)));
+                m.add(menuItem("gui.kve.code.menu.duplicate_line", "Ctrl+D", () -> lineOp(this::duplicateLines)));
+                m.add(menuItem("gui.kve.code.menu.move_line_up", "Alt+\u2191", () -> lineOp(t -> moveLines(t, -1))));
+                m.add(menuItem("gui.kve.code.menu.move_line_down", "Alt+\u2193", () -> lineOp(t -> moveLines(t, 1))));
+                m.add(menuItem("gui.kve.code.menu.delete_line", "Ctrl+Shift+K", () -> lineOp(this::deleteLines)));
                 m.add(MENU_SEP);
                 m.add(menuItem("gui.kve.code.menu.zoom_in", "Ctrl +", () -> setZoom(editorZoom + 0.1f)));
                 m.add(menuItem("gui.kve.code.menu.zoom_out", "Ctrl -", () -> setZoom(editorZoom - 0.1f)));
@@ -646,8 +638,8 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
             }
             default -> {
                 m.add(menuItem("gui.kve.code.validate", null, this::runDiagnostics));
-                m.add(menuItem("gui.kve.code.menu.prev_problem", null, () -> jumpToDiagnostic(false)));
-                m.add(menuItem("gui.kve.code.menu.next_problem", null, () -> jumpToDiagnostic(true)));
+                m.add(menuItem("gui.kve.code.menu.prev_problem", "Shift+F8", () -> jumpToDiagnostic(false)));
+                m.add(menuItem("gui.kve.code.menu.next_problem", "F8", () -> jumpToDiagnostic(true)));
                 m.add(menuItem("gui.kve.code.menu.copy_problems", null, this::copyAllProblems));
                 m.add(MENU_SEP);
                 m.add(menuItem("gui.kve.code.reload_client", null, () -> onReloadKube(null)));
@@ -662,7 +654,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         return m;
     }
 
-    /** Alto de una fila de menu: crece con la escala de letra de Ajustes. */
+    /** Height of a menu row: grows with the text scale in Settings. */
     private static int menuRowH() { return KveGuiStyle.rowHeight(MENU_ROW_H); }
 
     private int menuWidth() {
@@ -808,9 +800,13 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         }
     }
 
+    /** ".bak" copies (one per save) fill the list: hidden unless asked for in the File menu. */
+    private static boolean showBackups = false;
+
     private void refreshFiltered() {
         filtered.clear();
         for (FileEntry e : entries) {
+            if (!showBackups && e.path().getFileName().toString().endsWith(".bak")) continue;
             if (searchFilter != null && !searchFilter.isBlank()
                     && !SearchFilter.matches(displayLabel(e), e.path().getFileName().toString(), searchFilter)) {
                 continue;
@@ -834,12 +830,12 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
 
     private static int categoryDotColor(String category) {
         return switch (category) {
-            // colores fijos: con los acentos del tema (cobre, plata...) las categorias quedaban del mismo tono
-            case "scripts" -> 0xFF4FC1FF;
-            case "tags" -> 0xFFE5C07B;
-            case "loot" -> 0xFFC678DD;
-            case "structures" -> 0xFF98C379;
-            default -> 0xFF9CA3AF;
+            // categorical palette: distinct hues on every theme, unlike the accents
+            case "scripts" -> KveGuiStyle.CAT_BLUE;
+            case "tags" -> KveGuiStyle.CAT_GOLD;
+            case "loot" -> KveGuiStyle.CAT_PURPLE;
+            case "structures" -> KveGuiStyle.CAT_GREEN;
+            default -> KveGuiStyle.CAT_GRAY;
         };
     }
 
@@ -869,14 +865,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
-     * Scrollea fileScroll para que la fila de {@code listNav.cursor()}
-     * quede visible. No se le puede pasar el ScrollBar directo a
-     * {@link ListKeyNav#keyPressed()} (su matematica interna asume
-     * fila == indice, ver Javadoc de esa clase) porque esta lista
-     * intercala encabezados de seccion no seleccionables entre las filas
-     * reales (ver {@link DisplayRow}/{@link #rebuildDisplayRows()}) - hay
-     * que traducir el indice de {@code filtered} a su fila real dentro de
-     * {@code displayRows} antes de decidir si hace falta scrollear.
+     * Scrolls fileScroll so the row of {@code listNav.cursor()} is visible. The ScrollBar can't be
+     * passed to {@link ListKeyNav#keyPressed()} directly (it assumes row == index) because this list
+     * interleaves non-selectable section headers (see {@link DisplayRow}/{@link #rebuildDisplayRows()}):
+     * the index in {@code filtered} has to be mapped to its row in {@code displayRows} first.
      */
     private void ensureFileListCursorVisible() {
         if (!listNav.active() || fileScroll == null) return;
@@ -1038,11 +1030,9 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
- * (boton "Item"): elegir un item del
-     * picker e insertar su id en el cursor - entre comillas si el cursor no
-     * esta ya dentro de un string, reemplazando la seleccion si la hay.
- * Evita tipear ids de memoria (y los errores "Item with ID... does not
-     * exist" que el validador despues marca).
+     * "Item" button: pick an item and insert its id at the cursor, quoted unless the cursor is already
+     * inside a string, replacing the selection if any. Avoids typing ids from memory (and the
+     * "Item with ID... does not exist" errors the validator flags afterwards).
      */
     private void openItemInsert() {
         if (activeTab < 0) { flash(Lang.get("gui.kve.code.no_file"), true); return; }
@@ -1194,13 +1184,9 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         }
         String oldText = t.lastSaved;
         Path target = t.path;
-        // "Editar el contenido generado antes de Apply": onApply
-        // reads through changeHolder[0].effectiveNewScript() (not the
-        // captured `newText`) so a manual edit made from DiffPreviewScreen's
-        // "Editar" button before Apply is what actually gets written -
-        // changeHolder exists only because the Runnable needs to reference
-        // the very PendingChange it ends up inside (self-referential, can't
-        // capture `change` before it's built).
+        // onApply reads changeHolder[0].effectiveNewScript() (not the captured `newText`) so a manual edit
+        // made from DiffPreviewScreen's "Edit" button before Apply is what gets written. changeHolder
+        // exists because the Runnable references the PendingChange it ends up inside.
         PendingChange[] changeHolder = new PendingChange[1];
         PendingChange change = PendingChange.of(
                 PendingDomain.RAW_SCRIPT, target.toString(), PendingChange.Action.EDIT, false,
@@ -1273,17 +1259,13 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
- * "Boton de reload contextual": mismo patron ya establecido
-     * por {@code KveStudioShell}'s auto-reload (ver su Javadoc de settings
-     * AUTO_RELOAD) - {@code sendCommand()} best-effort, el servidor lo
-     * rechaza en silencio si el jugador no tiene permiso vanilla (op level
-     * 2+), asi que no hace falta un packet/gate propio de KVE aca.
+     * Contextual reload button, same pattern as {@code KveStudioShell}'s auto-reload: a best-effort
+     * {@code sendCommand()} that the server silently rejects if the player lacks vanilla permission
+     * (op level 2+), so no KVE packet or gate is needed here.
      * <p>
-     * {@code scope == null} -&gt; client_scripts, que no pasa por el
-     * servidor en absoluto ({@code /kubejs reload client_scripts} solo
-     * afecta al cliente que lo tipea, sin importar sus permisos - por eso
-     * el boton correspondiente en el toolbar no esta gateado a {@link
-     * ClientPermissionState#canApply()} como los otros dos).
+     * {@code scope == null} -&gt; client_scripts, which never goes through the server
+     * ({@code /kubejs reload client_scripts} only affects the client that types it, regardless of
+     * permissions), so its toolbar button is not gated on {@link ClientPermissionState#canApply()}.
      */
     private void toggleConsole() {
         consoleMode = !consoleMode;
@@ -1346,13 +1328,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
-     * Coloreado + atribucion: lineas con ERROR/SEVERE en rojo, WARN en
-     * amarillo, resto en gris tenue (mismo criterio de "no es un parser
-     * real" que el tokenizer del editor). Si la linea menciona
-     * "algo.js:NN" y ese archivo tiene un line-map guardado por
-     * FaultTracker (los exportores de KVE lo escriben al generar el
-     * script), se le agrega el id de entry al final - la unica forma hoy
- * de saber "que mob/receta/etc rompio" sin abrir el.js a mano.
+     * Coloring and attribution: ERROR/SEVERE lines in red, WARN in yellow, the rest dim gray (not a
+     * real parser, same as the editor tokenizer). If the line mentions "something.js:NN" and that file
+     * has a line map stored by FaultTracker (written by the KVE exporters), the entry id is appended:
+     * it tells which mob/recipe/etc broke without opening the .js by hand.
      */
     private static ConsoleLine colorizeLogLine(String line, String scope) {
         String upper = line.toUpperCase(java.util.Locale.ROOT);
@@ -1360,7 +1339,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         if (upper.contains("ERROR") || upper.contains("SEVERE") || upper.contains("EXCEPTION")) {
             color = KveGuiStyle.TEXT_ERROR;
         } else if (upper.contains("WARN")) {
-            color = 0xFFE0C060;
+            color = KveGuiStyle.ACCENT_GOLD;
         } else {
             color = KveGuiStyle.TEXT_MUTED;
         }
@@ -1665,19 +1644,12 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     // ------------------------------------------------------------
-    // "Diagnosticos basicos" (mismo recorte de alcance que el
-    // autocompletado: SIN analisis semantico completo). Dos chequeos,
-    // ambos baratos y reusando cosas que KVE ya tiene resueltas en otro
-    // lado:
-    //  1. ids con pinta de namespace:path que no existen en ningun
-    //     registry conocido (item/block/fluid/entity) - mismo criterio
-    //     que SemanticValidator.validateItemId, pero corrido sobre texto
-    //     libre en vez de sobre un campo tipado.
-    //  2. eventos de startup (StartupEvents.*) usados fuera de
-    //     startup_scripts, o eventos de runtime (ServerEvents./
-    //     PlayerEvents./EntityEvents.*) usados dentro de startup_scripts -
-    //     dato que ya sabemos gratis por la carpeta del archivo abierto.
-    // No corre en cada frame/tecla (evitaria justo el patron "recalcular
+    // Basic diagnostics (no full semantic analysis). Two cheap checks reusing what KVE already has:
+    //  1. namespace:path ids that exist in no known registry (item/block/fluid/entity), same rule as
+    //     SemanticValidator.validateItemId but over free text instead of a typed field.
+    //  2. startup events (StartupEvents.*) used outside startup_scripts, or runtime events
+    //     (ServerEvents./PlayerEvents./EntityEvents.*) used inside startup_scripts, known for free
+    //     from the folder of the open file.
 
     private static final String[] STARTUP_ONLY = {"StartupEvents."};
     private static final String[] RUNTIME_ONLY = {"ServerEvents.", "PlayerEvents.", "EntityEvents."};
@@ -1779,7 +1751,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         addDiag(line, col, col + Math.max(1, length), msg);
     }
 
-    /** Handler del boton "Validar" - envuelve {@link #computeDiagnostics()} con el guard de "no hay archivo" y el toast con el conteo (ver Javadoc de computeDiagnostics() para por que estan separados). */
+    /** "Validate" button handler: wraps {@link #computeDiagnostics()} with the "no file" guard and the toast with the count. */
     private void runDiagnostics() {
         if (activeTab < 0) { flash(Lang.get("gui.kve.code.no_file"), true); return; }
         com.kve.client.code.ScriptIdChecker.clearCache();
@@ -1831,8 +1803,8 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
                 strCh = 0;
             }
         }
-        // Lo que sobrevive en la pila son aperturas que nunca se cerraron -
-        // cada una se marca en su propia linea/columna real de apertura.
+        // Whatever is left on the stack was opened and never closed: each one is marked at its own
+        // opening line/column.
         for (BracketPos p : stack) {
             addDiag(p.line(), p.col(), p.col(), Lang.get("gui.kve.code.diag.unclosed_bracket", String.valueOf(p.ch())));
         }
@@ -1890,18 +1862,12 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
-     * "hover sobre un id conocido en Archivos muestra el render del
-     * objeto/entidad/efecto": mismo criterio de resolucion que
-     * {@code ScriptIdChecker} (ids de datapack/tags no cuentan, solo elementos
-     * reales) pero acotado a los 4 tipos que de verdad tienen un icono
-     * para mostrar - item, bloque (via su ItemBlock si tiene uno, igual
-     * que {@link KveGuiStyle#renderInlineItemIcons} ya hace para items
-     * sueltos), efecto de pocion (Forge registry, ver comentario de
-     * {@link SemanticValidator#itemRegistryReady()} sobre por que MobEffect
-     * no es un BuiltInRegistries vanilla) y tipo de entidad (via su
-     * spawn egg si el mod lo registro, mismo id + "_spawn_egg" que usa la
-     * convencion vanilla - si no hay egg no hay icono real que mostrar y
-     * se degrada a placeholder de texto).
+     * Hovering a known id in Files shows the object/entity/effect render. Same resolution as
+     * {@code ScriptIdChecker} (datapack ids and tags don't count, only real elements), limited to the
+     * four kinds that have an icon: item, block (through its BlockItem, like
+     * {@link KveGuiStyle#renderInlineItemIcons}), potion effect (Forge registry, see
+     * {@link SemanticValidator#itemRegistryReady()}) and entity type (through its spawn egg, id +
+     * "_spawn_egg" by vanilla convention; without an egg it falls back to a text placeholder).
      */
     private enum ElemKind { ITEM, BLOCK, EFFECT, ENTITY }
 
@@ -2091,18 +2057,12 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
     }
 
     /**
-     * Estado "ya estoy dentro de un comentario de bloque {@code /* *&#47;}" al INICIO
-     * de cada linea de {@code lines} - hace falta porque {@link #tokenize}
-     * colorea linea por linea (sin estado propio entre llamadas) y un
-     * comentario de bloque puede cruzar muchas lineas. Se recalcula
-     * ENTERO en cada frame (ver {@code renderEditor()}) en vez de cachearse
-     * con un dirty-flag propio: mas simple que enganchar ese flag a cada
-     * uno de los muchos call sites que mutan {@code EditorTab#lines}
-     * (tipear, pegar, deshacer, cargar archivo...), y el costo (un scan
-     * lineal de texto plano por frame) es insignificante comparado con el
-     * tokenize() que YA corre por cada linea VISIBLE en cada frame - este
-     * editor apunta a scripts chicos de KubeJS, no a archivos de miles de
-     * lineas.
+     * "Already inside a block comment {@code /* *&#47;}" state at the START of each line of
+     * {@code lines}: {@link #tokenize} colors line by line with no state between calls, and a block
+     * comment can span many lines. Recomputed WHOLE every frame (see {@code renderEditor()}) instead
+     * of tracked with a dirty flag: many call sites mutate {@code EditorTab#lines}, and a linear scan
+     * per frame is negligible next to the tokenize() that already runs for each visible line. This
+     * editor targets small KubeJS scripts, not files of thousands of lines.
      */
     private static boolean[] computeBlockCommentStarts(List<String> lines) {
         boolean[] starts = new boolean[lines.size()];
@@ -2226,13 +2186,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
 
         renderFileList(g, mx, my);
         renderTabStrip(g, mx, my);
-        // Ver Javadoc de computeDiagnostics(): re-corre el escaneo (sin
-        // toast) apenas hay cambios pendientes, para que el subrayado rojo
-        // de abajo (renderEditor()) nunca quede desactualizado mientras se
-        // sigue editando.
-        // El escaneo en vivo
-        // espera DIAG_DEBOUNCE_MS sin cambios (cursor/lineas) antes de correr, en
-        // vez de correr en el mismo frame de cada tecla. "Validar" sigue inmediato.
+        // See computeDiagnostics(): the scan reruns (without a toast) once there are changes, so the red
+        // underline in renderEditor() never goes stale while editing. The live scan waits
+        // DIAG_DEBOUNCE_MS without changes (cursor/lines) before running instead of running on every
+        // keystroke. "Validate" stays immediate.
         if (!consoleMode && activeTab >= 0 && diagDirty) {
             EditorTab dt = openTabs.get(activeTab);
             long sig = ((long) dt.lines.size() * 31 + dt.cursorLine) * 1_000_003L + dt.cursorCol + (long) activeTab * 7;
@@ -2264,7 +2221,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
             fw = Math.min(maxW, fw) + 8;
             int fy1 = T + GUI_H - 1;
             int fy0 = fy1 - fl.size() * lh - 2;
-            g.fill(L + guiW / 2 - fw / 2, fy0, L + guiW / 2 + fw / 2, fy1, 0xE0101418);
+            g.fill(L + guiW / 2 - fw / 2, fy0, L + guiW / 2 + fw / 2, fy1, KveGuiStyle.withAlpha(KveGuiStyle.BG_FIELD, 0xE0));
             int col = flashError ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.TEXT_OK;
             for (int i = 0; i < fl.size(); i++) {
                 KveGuiStyle.drawCenteredTextSafe(g, fl.get(i), L + guiW / 2, fy0 + 2 + i * lh, col);
@@ -2299,7 +2256,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
             boolean sel = row.filteredIdx() == selectedIdx;
             boolean hov = mx >= L + 2 && mx < rowRight && my >= ry && my < ry + ROW_H - 1;
             g.fill(L + 2, ry, rowRight, ry + ROW_H - 1,
-                    e.missing() ? 0xFF2A1010 : (sel ? KveGuiStyle.BORDER_FIELD : (hov ? KveGuiStyle.BG_FIELD : KveGuiStyle.BG_PANEL)));
+                    e.missing() ? KveGuiStyle.dangerBg() : (sel ? KveGuiStyle.BORDER_FIELD : (hov ? KveGuiStyle.BG_FIELD : KveGuiStyle.BG_PANEL)));
             g.fill(L + 4, ry + 5, L + 8, ry + 9, categoryDotColor(e.category()));
             String star = pinned.contains(e.path()) ? "* " : "";
             String name = star + displayLabel(e);
@@ -2332,10 +2289,8 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
             return;
         }
         int stripRight = L + guiW - 2;
-        // Clip: sin esto, la pestaña que cae parcial/totalmente fuera de
-        // [sx, stripRight] se seguia dibujando (y detectando click) mas
-        // alla del borde de la ventana - ver comentario del campo
-        // tabScrollX arriba.
+        // Clip: a tab partly or fully outside [sx, stripRight] would otherwise be drawn (and clickable)
+        // past the window edge - see the tabScrollX field comment above.
         g.enableScissor(sx, sy, stripRight, sy + TAB_STRIP_H - 1);
         x -= tabScrollX;
         for (int i = 0; i < openTabs.size(); i++) {
@@ -2425,20 +2380,20 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
             g.pose().translate(textX - t.hScroll * scale, ly, 0);
             g.pose().scale(scale, scale, 1f);
             if (lineIdx == t.cursorLine && selS == null) {
-                g.fill(Math.round(t.hScroll) - 2, 0, Math.round(t.hScroll + textW / scale), LINE_H - 1, 0x10FFFFFF);
+                g.fill(Math.round(t.hScroll) - 2, 0, Math.round(t.hScroll + textW / scale), LINE_H - 1, KveGuiStyle.overlay(0x10));
             }
             if (selS != null && lineIdx >= selS.line() && lineIdx <= selE.line()) {
                 int c0 = lineIdx == selS.line() ? Math.min(selS.col(), line.length()) : 0;
                 int c1 = lineIdx == selE.line() ? Math.min(selE.col(), line.length()) : line.length();
                 int x0 = font.width(line.substring(0, c0));
                 int x1 = font.width(line.substring(0, c1)) + (lineIdx < selE.line() ? 3 : 0);
-                if (x1 > x0) g.fill(x0, 0, x1, LINE_H - 1, 0x663A7BD5);
+                if (x1 > x0) g.fill(x0, 0, x1, LINE_H - 1, KveGuiStyle.withAlpha(KveGuiStyle.TEXT_INFO, 0x66));
             }
             for (CodeEditOps.Pos bp : new CodeEditOps.Pos[]{bracketAt, bracketMatch}) {
                 if (bp == null || bp.line() != lineIdx || bp.col() >= line.length()) continue;
                 int bx0 = font.width(line.substring(0, bp.col()));
                 int bx1 = bx0 + font.width(String.valueOf(line.charAt(bp.col())));
-                g.fill(bx0 - 1, 0, bx1 + 1, LINE_H - 1, 0x4DE8C96A);
+                g.fill(bx0 - 1, 0, bx1 + 1, LINE_H - 1, KveGuiStyle.withAlpha(KveGuiStyle.ACCENT_GOLD, 0x4D));
             }
             int cx = 0;
             for (Span sp : tokenize(line, blockCommentStarts[lineIdx])) {
@@ -2465,7 +2420,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
                     && line.regionMatches(true, searchHighlightStart, lastSearchTerm, 0, lastSearchTerm.length())) {
                 int hx0 = font.width(line.substring(0, searchHighlightStart));
                 int hx1 = font.width(line.substring(0, searchHighlightEnd));
-                g.fill(hx0, 0, Math.max(hx0 + 1, hx1), LINE_H - 1, 0x66E8C96A);
+                g.fill(hx0, 0, Math.max(hx0 + 1, hx1), LINE_H - 1, KveGuiStyle.withAlpha(KveGuiStyle.ACCENT_GOLD, 0x66));
             }
             if (!line.trim().startsWith("//")) {
                 Matcher idm = QUOTED_ID.matcher(line);
@@ -2502,8 +2457,8 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         int[] hb = hBar(t);
         if (hb != null) {
             boolean hov = hBarDragging || (mx >= hb[0] && mx < hb[0] + hb[1] && my >= hb[2] - 2 && my < hb[2] + H_BAR_H + 2);
-            g.fill(hb[0], hb[2], hb[0] + hb[1], hb[2] + H_BAR_H, 0x30FFFFFF);
-            g.fill(hb[3], hb[2], hb[3] + hb[4], hb[2] + H_BAR_H, hov ? 0xE0FFFFFF : 0xA0FFFFFF);
+            g.fill(hb[0], hb[2], hb[0] + hb[1], hb[2] + H_BAR_H, KveGuiStyle.overlay(0x30));
+            g.fill(hb[3], hb[2], hb[3] + hb[4], hb[2] + H_BAR_H, hov ? KveGuiStyle.overlay(0xE0) : KveGuiStyle.overlay(0xA0));
         }
         renderStatusBar(g, t, mx, my);
         editorScroll.render(g);
@@ -2544,10 +2499,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         });
     }
 
-    /** Numero de linea (resaltado en la del cursor, rojo si tiene un problema) + icono del item/bloque de la linea. */
+    /** Line number (highlighted on the cursor line, red if it has a problem) plus the icon of the line's item/block. */
     private void renderGutterRow(GuiGraphics g, EditorTab t, int lineIdx, String line, int ly, float scale, boolean hasIssue) {
         String num = String.valueOf(lineIdx + 1);
-        int color = hasIssue ? KveGuiStyle.TEXT_ERROR : (lineIdx == t.cursorLine ? KveGuiStyle.TEXT_PRIMARY : 0xFF6B7280);
+        int color = hasIssue ? KveGuiStyle.TEXT_ERROR : (lineIdx == t.cursorLine ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_MUTED);
         int numW = Math.round(font.width(num) * scale);
         g.pose().pushPose();
         g.pose().translate(textX - 5 - numW, ly, 0);
@@ -2586,14 +2541,14 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         if (t.hasSelection()) pos += "  " + Lang.get("gui.kve.code.status.sel", t.selectedText().length());
         if (t.history.canUndo()) pos += "  " + Lang.get("gui.kve.code.status.undo_hint");
         if (Math.abs(editorZoom - 1f) > 0.001f) pos += "  " + Math.round(editorZoom * 100) + "%";
-        KveGuiStyle.drawTextSafe(g, pos, x0 + 3, y + 1, (x1 - x0) / 2, 0xFF9CA3AF);
+        KveGuiStyle.drawTextSafe(g, pos, x0 + 3, y + 1, (x1 - x0) / 2, KveGuiStyle.TEXT_LABEL);
         int errs = diagnosticCount();
         String right = errs == 0 ? Lang.get("gui.kve.code.status.ok") : Lang.get("gui.kve.code.status.errors", errs);
         int rw = Math.round(font.width(right) * KveGuiStyle.uiTextScale());
         int rx = x1 - rw - 12;
         boolean hov = errs > 0 && mx >= rx && mx < x1 - 10 && my >= y && my < y + LINE_H;
         KveGuiStyle.drawTextSafe(g, right, rx, y + 1, rw + 2,
-                errs == 0 ? 0xFF7DE0B0 : (hov ? 0xFFFFB4B4 : KveGuiStyle.TEXT_ERROR));
+                errs == 0 ? KveGuiStyle.TEXT_OK : (hov ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.TEXT_ERROR));
     }
 
     private void renderAutocomplete(GuiGraphics g) {
@@ -2893,6 +2848,14 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         return openTabs.get(activeTab);
     }
 
+    /** Line operation from the menu: on the active tab, with undo. */
+    private void lineOp(java.util.function.Consumer<EditorTab> op) {
+        EditorTab t = editingTab();
+        if (t == null) return;
+        withUndo(() -> op.accept(t));
+        ensureVisible(t);
+    }
+
     private void withUndo(Runnable edit) {
         if (activeTab < 0) { edit.run(); return; }
         EditorTab t = openTabs.get(activeTab);
@@ -3022,7 +2985,19 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
         boolean handled = false;
         boolean keepSelection = t.hasSelection() && !acOpen
                 && ((!ctrl && key == GLFW.GLFW_KEY_TAB) || (ctrl && key == GLFW.GLFW_KEY_SLASH));
-        if (t.hasSelection() && !acOpen) {
+        if (!acOpen && ctrl && !shift && !alt && key == GLFW.GLFW_KEY_D) {
+            duplicateLines(t);
+            handled = true;
+        } else if (!acOpen && alt && !ctrl && (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN)) {
+            moveLines(t, key == GLFW.GLFW_KEY_UP ? -1 : 1);
+            handled = true;
+        } else if (!acOpen && ctrl && shift && key == GLFW.GLFW_KEY_K) {
+            deleteLines(t);
+            handled = true;
+        } else if (!acOpen && key == GLFW.GLFW_KEY_F8) {
+            jumpToDiagnostic(!shift);
+            return true;
+        } else if (t.hasSelection() && !acOpen) {
             if (ctrl && key == GLFW.GLFW_KEY_C) {
                 minecraft.keyboardHandler.setClipboard(t.selectedText());
                 return true;
@@ -3073,6 +3048,44 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
             ensureVisible(t);
         }
         return handled;
+    }
+
+    /** Lines the line operations act on: the selection's lines, or the cursor line. */
+    private static int[] lineRange(EditorTab t) {
+        if (t.hasSelection()) return new int[]{t.selStart().line(), t.selEnd().line()};
+        return new int[]{t.cursorLine, t.cursorLine};
+    }
+
+    /** Ctrl+D: copies the line (or the selected lines) right below and moves the cursor onto the copy. */
+    private void duplicateLines(EditorTab t) {
+        int[] r = lineRange(t);
+        int n = r[1] - r[0] + 1;
+        List<String> block = new ArrayList<>(t.lines.subList(r[0], r[1] + 1));
+        t.lines.addAll(r[1] + 1, block);
+        t.cursorLine += n;
+        if (t.anchorLine >= 0) t.anchorLine += n;
+    }
+
+    /** Alt+Up/Down: moves the line (or the selected lines) one line, keeping the cursor on it. */
+    private void moveLines(EditorTab t, int dir) {
+        int[] r = lineRange(t);
+        if (dir < 0 && r[0] == 0) return;
+        if (dir > 0 && r[1] >= t.lines.size() - 1) return;
+        List<String> block = new ArrayList<>(t.lines.subList(r[0], r[1] + 1));
+        for (int i = r[1]; i >= r[0]; i--) t.lines.remove(i);
+        t.lines.addAll(r[0] + dir, block);
+        t.cursorLine += dir;
+        if (t.anchorLine >= 0) t.anchorLine += dir;
+    }
+
+    /** Ctrl+Shift+K: removes the line (or the selected lines). */
+    private void deleteLines(EditorTab t) {
+        int[] r = lineRange(t);
+        for (int i = r[1]; i >= r[0]; i--) t.lines.remove(i);
+        if (t.lines.isEmpty()) t.lines.add("");
+        t.clearSelection();
+        t.cursorLine = Math.min(r[0], t.lines.size() - 1);
+        t.cursorCol = Math.min(t.cursorCol, t.lines.get(t.cursorLine).length());
     }
 
     private void toggleCommentRange(EditorTab t, int from, int to) {
@@ -3180,16 +3193,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
                 return true;
             }
             case GLFW.GLFW_KEY_UP -> {
-                // Alt+Arriba
-                // reordena la linea actual con la de arriba (mismo atajo que
-                // VSCode/IntelliJ) en vez de solo mover el cursor.
-                // Alt+Mayus+Arriba duplica la linea actual en su lugar
-                // (mismo par de atajos que VSCode - "duplicar linea" vive
-                // junto a "mover linea" en vez de en Ctrl+D, que
-                // KveShellKeybinds.Action.DIFF ya reserva a nivel shell para
-                // esta pantalla - ver el comentario largo mas arriba en
-                // keyPressed()). Mayus se chequea ANTES que Alt-solo porque
-                // Alt+Mayus+Arriba tambien trae prendido el bit de Alt.
+                // Alt+Up swaps the current line with the one above (same shortcut as VSCode/IntelliJ).
+                // Alt+Shift+Up duplicates the current line in place (Ctrl+D is reserved by
+                // KveShellKeybinds.Action.DIFF, see keyPressed()). Shift is checked BEFORE Alt alone because
+                // Alt+Shift+Up also has the Alt bit set.
                 if ((mods & GLFW.GLFW_MOD_ALT) != 0) {
                     if ((mods & GLFW.GLFW_MOD_SHIFT) != 0) duplicateActiveLine(); else moveActiveLine(-1);
                     return true;
@@ -3221,14 +3228,8 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
                 if (ctrl) {
                     t.cursorLine = 0; t.cursorCol = 0; ensureVisible(t);
                 } else {
-                    // "Home inteligente" (mismo comportamiento que VSCode/
-                    // IntelliJ): el primer toque va al primer caracter NO
-                    // blanco de la linea (donde arranca el codigo de
-                    // verdad, no la indentacion); si el cursor ya esta ahi,
-                    // un segundo toque va a la columna 0 real. Sin esto,
-                    // Home en una linea indentada siempre te dejaba antes
-                    // de la indentacion, un paso extra para llegar al
-                    // codigo cada vez.
+                    // Smart Home (like VSCode/IntelliJ): the first press goes to the first non-blank character of the
+                    // line; if the cursor is already there, a second press goes to column 0.
                     int firstNonBlank = 0;
                     while (firstNonBlank < line.length() && line.charAt(firstNonBlank) == ' ') firstNonBlank++;
                     t.cursorCol = (t.cursorCol == firstNonBlank) ? 0 : firstNonBlank;
@@ -3275,18 +3276,10 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
             case GLFW.GLFW_KEY_ENTER -> {
                 String tail = line.substring(t.cursorCol);
                 t.lines.set(t.cursorLine, line.substring(0, t.cursorCol));
-                // Auto-indent -
-                // la linea nueva hereda la indentacion (los espacios del
-                // inicio) de la linea que se acaba de partir, en vez de
-                // arrancar siempre en columna 0. Sin esto, escribir un
-                // bloque anidado (function/if/for de varios niveles, comun
-                // en los scripts que este editor edita) obligaba a
-                // reindentar a mano cada linea nueva con Tab. Solo mira
-                // espacios (misma convencion 2-espacios que Tab/Shift+Tab ya
-                // usan en este archivo, nunca tabs reales) y se limita a lo
-                // que ya habia antes del cursor - no inventa indentacion
-                // nueva por "{" al final de la linea, para no arriesgar un
-                // falso positivo dentro de un string/comentario.
+                // Auto-indent: the new line inherits the leading spaces of the line just split. Only spaces are
+                // copied (the 2-space convention Tab/Shift+Tab use, never real tabs), and only what was already
+                // before the cursor: no extra indent for a trailing "{", to avoid false positives inside a string
+                // or comment.
                 String beforeCursor = line.substring(0, t.cursorCol);
                 int indentEnd = 0;
                 while (indentEnd < beforeCursor.length() && beforeCursor.charAt(indentEnd) == ' ') indentEnd++;
@@ -3538,7 +3531,7 @@ public class CodeEditorScreen extends net.minecraft.client.gui.screens.Screen im
 
     private void doClose() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     @Override

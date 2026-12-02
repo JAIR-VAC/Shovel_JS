@@ -58,12 +58,10 @@ public final class JigsawSpawnCapBridge {
     }
 
     /**
-     * Cache de los tags {@code kve_spawn_caps} por estructura: postProcess/
-     * place se llaman una vez POR CHUNK por pieza, y sin esto cada llamada
-     * re-leia y descomprimia el .nbt completo (incluidas todas las piezas
-     * vanilla sin markers). Lista vacia = "esta estructura no tiene markers".
-     * Se limpia en cada recarga de datapacks ({@link #clearCache()}) para que
-     * un .nbt re-guardado desde el editor se relea.
+     * Per-structure cache of the {@code kve_spawn_caps} tags: postProcess/place run once PER CHUNK per piece,
+     * and without this each call would re-read and decompress the whole .nbt (including every vanilla piece
+     * without markers). Empty list = "this structure has no markers". Cleared on every datapack reload
+     * ({@link #clearCache()}) so a .nbt re-saved from the editor is read again.
      */
     private static final Map<ResourceLocation, List<CompoundTag>> CACHE = new ConcurrentHashMap<>();
 
@@ -79,7 +77,7 @@ public final class JigsawSpawnCapBridge {
             try (InputStream in = new ByteArrayInputStream(raw)) {
                 root = NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
             } catch (IOException | RuntimeException ex) {
-                // Nunca debe tumbar la generacion del mundo por esto.
+                // This must never break world generation.
                 CraftEditorMod.LOGGER.warn("[Shovel JS] No se pudo releer .nbt crudo de {} para spawn caps: {}", id, ex.getMessage());
                 return List.of();
             }

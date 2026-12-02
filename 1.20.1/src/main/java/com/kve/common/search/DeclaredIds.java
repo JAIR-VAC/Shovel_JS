@@ -19,12 +19,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Ids que el propio proyecto declara y que por eso NO estan (todavia) en los
- * registros del juego: items/bloques creados con el creador de items, lo que
- * registra cualquier {@code event.create('...')} de startup_scripts (existe
- * recien despues de reiniciar), ids de receta ({@code .id('crafteditor:...')})
- * y tags creados en el editor de tags. El validador de Archivos y el
- * diagnostico de ids rotos los marcaban como "desconocidos".
+ * Ids the project itself declares and that therefore are NOT (yet) in the game registries: items/blocks
+ * made with the item creator, anything registered by an {@code event.create('...')} in startup_scripts
+ * (exists only after a restart), recipe ids ({@code .id('crafteditor:...')}) and tags created in the tag
+ * editor. The file validator and the broken-ids diagnosis treat them as known.
  */
 public final class DeclaredIds {
     private DeclaredIds() {}
@@ -41,7 +39,7 @@ public final class DeclaredIds {
         return c > 0 && OWN_NAMESPACES.contains(s.substring(0, c));
     }
 
-    /** Ids declarados dentro de un script (sin namespace = {@code kubejs:}, como hace KubeJS). */
+    /** Ids declared inside a script (no namespace = {@code kubejs:}, as KubeJS does). */
     public static Set<String> scanScript(String js) {
         Set<String> out = new HashSet<>();
         if (js == null || js.isEmpty()) return out;
@@ -52,10 +50,7 @@ public final class DeclaredIds {
         return out;
     }
 
-    /**
-     * true si el id esta en {@code localScript} (el archivo que se esta
-     * editando) o en el resto del proyecto (ver {@link #projectIds()}).
-     */
+    /** true if the id is in {@code localScript} (the file being edited) or in the rest of the project (see {@link #projectIds()}). */
     public static boolean isDeclared(String id, Set<String> localScript) {
         if (id == null || id.isEmpty()) return false;
         String s = id.startsWith("#") ? id.substring(1) : id;
@@ -94,7 +89,7 @@ public final class DeclaredIds {
         return cache;
     }
 
-    /** Fuerza el recalculo en la proxima consulta (despues de guardar un item/tag). */
+    /** Forces a recompute on the next query (after saving an item/tag). */
     public static synchronized void invalidate() { cacheAt = 0; }
 
     private static void addDraft(Set<String> out, String path) {

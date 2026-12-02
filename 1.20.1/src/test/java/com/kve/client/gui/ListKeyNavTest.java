@@ -8,10 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Sesion {@link ListKeyNav} pasa de 2 pickers a las grillas de
- * Item/Block Attributes, donde el foco tambien puede estar en campos
- * numericos - el reparto de teclas con el texto es el contrato que no debe
- * romperse. Sin scrollbar (bar=null): Java puro, sin cliente.
+ * {@link ListKeyNav} in the Item/Block Attributes grids, where focus can also be in numeric fields: how
+ * keys are split with the text field is the contract that must hold. No scrollbar (bar=null): plain Java,
+ * no client.
  */
 class ListKeyNavTest {
 

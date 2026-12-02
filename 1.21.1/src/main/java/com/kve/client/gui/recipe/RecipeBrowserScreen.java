@@ -427,7 +427,7 @@ public class RecipeBrowserScreen extends Screen {
                     KveGuiStyle.drawTextSafe(g, "?", L + 11, ry + 5, 12, KveGuiStyle.th(0xFF7BC8E0));
                 }
                 String name = rep.output.getHoverName().getString();
-                KveGuiStyle.drawTextSafe(g, name, L + 26, ry + 2, rowRight - (L + 26), 0xFFFFFFFF);
+                KveGuiStyle.drawTextSafe(g, name, L + 26, ry + 2, rowRight - (L + 26), KveGuiStyle.TEXT_STRONG);
                 String countLine = grp.entries.size() > 1
                         ? Lang.get("gui.kve.recipe.group_count", grp.entries.size())
                         : Lang.get("gui.kve.recipe.group_count_one");
@@ -438,7 +438,7 @@ public class RecipeBrowserScreen extends Screen {
             Entry e = detailList.get(idx);
             boolean removable = isRemovable(e);
             boolean removed = removable && isRemoved(e);
-            g.fill(L + 4, ry, rowRight, ry + ROW_H - 1, removed ? 0xFF2A1010 : (hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD));
+            g.fill(L + 4, ry, rowRight, ry + ROW_H - 1, removed ? KveGuiStyle.dangerBg() : (hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD));
 
             try {
                 SafeItemRender.render(g, e.output, L + 6, ry + 1);
@@ -448,23 +448,23 @@ public class RecipeBrowserScreen extends Screen {
                 KveGuiStyle.drawTextSafe(g, "?", L + 11, ry + 5, 12, KveGuiStyle.th(0xFF7BC8E0));
             }
 
-            int nsColor = e.id.getNamespace().equals("minecraft") ? 0xFF7DE0B0
+            int nsColor = e.id.getNamespace().equals("minecraft") ? KveGuiStyle.TEXT_OK
                         : e.id.getNamespace().equals("shovel_js") ? KveGuiStyle.th(0xFFE8C96A)
-                        : 0xFFE0B07D;
+                        : KveGuiStyle.ACCENT_GOLD;
             String name = e.output.getHoverName().getString();
             int textMaxX = rowRight - (removable ? ROW_ACTION_W : 0);
-            KveGuiStyle.drawTextSafe(g, name, L + 26, ry + 2, textMaxX - (L + 26), removed ? 0xFFAA8888 : 0xFFFFFFFF);
+            KveGuiStyle.drawTextSafe(g, name, L + 26, ry + 2, textMaxX - (L + 26), removed ? KveGuiStyle.errorSoft() : KveGuiStyle.TEXT_STRONG);
 
             String stationName = com.kve.client.recipe.StationResolver.resolveStationName(e.stationType, e.stationCustomTypeId);
             String subLine = e.id.getNamespace() + " - " + stationName + (removed ? " (" + Lang.get("gui.kve.recipe.removed_tag") + ")" : "");
-            KveGuiStyle.drawTextSafe(g, subLine, L + 26, ry + 11, textMaxX - (L + 26), removed ? 0xFFCC7766 : nsColor);
+            KveGuiStyle.drawTextSafe(g, subLine, L + 26, ry + 11, textMaxX - (L + 26), removed ? KveGuiStyle.errorSoft() : nsColor);
 
             if (removable) {
                 int ax = rowRight - ROW_ACTION_W;
                 boolean hovAction = mx >= ax && mx < rowRight && my >= ry && my < ry + ROW_H - 1;
                 String glyph = removed ? "\u21BA" : "x";
-                int glyphColor = removed ? (hovAction ? KveGuiStyle.TEXT_OK : 0xFF77CC99)
-                                          : (hovAction ? KveGuiStyle.TEXT_ERROR : 0xFF995555);
+                int glyphColor = removed ? (hovAction ? KveGuiStyle.TEXT_OK : KveGuiStyle.okSoft())
+                                          : (hovAction ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.errorSoft());
                 KveGuiStyle.drawTextSafe(g, glyph, ax + 3, ry + 5, ROW_ACTION_W - 4, glyphColor);
             }
         }

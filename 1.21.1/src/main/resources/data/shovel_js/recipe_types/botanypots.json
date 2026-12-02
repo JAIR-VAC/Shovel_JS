@@ -79,6 +79,7 @@
   },
   {
     "recipeSerializer": "botanypots:soil",
+    "noOutput": true,
     "displayName": "Botany Pots - Soil",
     "modId": "botanypots",
     "stationItem": "botanypots:terracotta_botany_pot",
@@ -124,6 +125,7 @@
   },
   {
     "recipeSerializer": "botanypots:fertilizer",
+    "noOutput": true,
     "displayName": "Botany Pots - Fertilizer",
     "modId": "botanypots",
     "stationItem": "botanypots:terracotta_botany_pot",

@@ -16,22 +16,21 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Boceto del terreno de un bioma para el editor de world gen: un mapa
- * topografico simple (relieve, agua, curvas de nivel) y su corte vertical.
+ * Terrain sketch of a biome for the world gen editor: a simple topographic map (relief, water, contour
+ * lines) and its vertical cross-section.
  * <p>
- * NO es el terreno real: el de 1.18+ sale del noise router de la dimension y
- * del clima, no del bioma. Esto es una representacion aproximada de como se
- * ve un bioma de ese tipo (llano, montañoso, oceano...), calculada una vez por
- * bioma y preset con un ruido propio barato - nada de generar chunks.
+ * It is NOT the real terrain: since 1.18 that comes from the dimension's noise router and climate, not
+ * the biome. This is an approximation of how a biome of that kind looks (flat, mountainous, ocean...),
+ * computed once per biome and preset with its own cheap noise, without generating chunks.
  */
 public final class TerrainSketch {
 
-    /** Celdas por lado del mapa. */
+    /** Cells per side of the map. */
     public static final int SIZE = 64;
-    /** Valor de altura de una celda sin suelo (vacio del End). */
+    /** Height value of a cell without ground (End void). */
     public static final int VOID = Integer.MIN_VALUE;
 
-    /** Como es el terreno de un tipo de bioma. Alturas en bloques. */
+    /** What the terrain of a biome type is like. Heights in blocks. */
     public record Profile(String kind, float base, float amp, float freq, boolean terraces, int seaLevel,
                           int surface, int water, int shore, boolean snowy, boolean nether, boolean end) {
 
@@ -41,9 +40,9 @@ public final class TerrainSketch {
     }
 
     public final Profile profile;
-    /** Altura (Y) de cada celda, fila por fila; {@link #VOID} si no hay suelo. */
+    /** Height (Y) of each cell, row by row; {@link #VOID} without ground. */
     public final int[] heights = new int[SIZE * SIZE];
-    /** Color ARGB de cada celda, ya con relieve, agua y curvas de nivel. */
+    /** ARGB color of each cell, with relief, water and contour lines applied. */
     public final int[] colors = new int[SIZE * SIZE];
 
     private TerrainSketch(Profile profile) {
@@ -54,7 +53,7 @@ public final class TerrainSketch {
 
     public int color(int x, int z) { return colors[z * SIZE + x]; }
 
-    /** Mismo perfil y semilla dan siempre el mismo boceto. */
+    /** The same profile and seed always give the same sketch. */
     public static TerrainSketch build(Profile p, long seed) {
         TerrainSketch s = new TerrainSketch(p);
         for (int z = 0; z < SIZE; z++) {
@@ -166,7 +165,7 @@ public final class TerrainSketch {
 
     private static final int GRASS = 0xFF79C05A, WATER = 0xFF3F76E4, SAND = 0xFFDBCF9A;
 
-    /** Perfil por defecto (llanura) - lo que se muestra sin biomas elegidos. */
+    /** Default profile (plains): what shows with no biomes chosen. */
     public static Profile plains() {
         return new Profile("plains", 67, 6, 1f, false, 63, GRASS, WATER, SAND, false, false, false);
     }

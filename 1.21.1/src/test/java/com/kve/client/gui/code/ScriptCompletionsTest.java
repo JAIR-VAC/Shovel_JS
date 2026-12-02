@@ -7,7 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Autocompletado con contexto del editor de codigo. */
+/** Context-aware autocomplete of the code editor. */
 class ScriptCompletionsTest {
 
     private static String eventAt(List<String> lines) {

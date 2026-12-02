@@ -54,25 +54,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Item 1.1 of - "Pestania Properties de bloque
- * incompleta". Follows the exact same screen structure as
- * {@link ItemAttributeScreen} (grid + fields column + info/saved-list
- * column, Save/Delete/Reset/Undo/Preview, PendingChangeManager staging)
- * but scoped to the block properties {@link KubeJSBlockAttrExporter}
- * exports: mining speed (destroySpeed), blast resistance
- * (explosionResistance), light emission, friction, and requires-tool.
- * Item durability/stack/attack stats stay on {@link ItemAttributeScreen} -
- * they're item properties, not block ones.
+ * Block properties tab. Same structure as {@link ItemAttributeScreen} (grid + fields column + info/saved
+ * list column, Save/Delete/Reset/Undo/Preview, PendingChangeManager staging) but for the block properties
+ * {@link KubeJSBlockAttrExporter} exports: mining speed (destroySpeed), blast resistance
+ * (explosionResistance), light emission, friction and requires-tool. Item durability/stack/attack stay in
+ * {@link ItemAttributeScreen}.
  */
 @OnlyIn(Dist.CLIENT)
 public class BlockAttributeScreen extends Screen implements KveStudioTab {
 
     private static final int GUI_W  = 500;
     private static final int GUI_H  = 360;
-    // 1.4: misma familia que ItemAttributeScreen
-    // (misma disposicion grilla-fija/columna-vecina/INFO_W-fijo) - ver el
-    // comentario extenso en ItemAttributeScreen sobre por que el rango es
-    // 140-190 y no 100-220.
+    // Same layout family as ItemAttributeScreen (fixed grid / neighbor column / fixed INFO_W); see the
+    // comment in ItemAttributeScreen on why the range is 140-190.
     private static final int LIST_W_MIN     = 140;
     private static final int LIST_W_MAX     = 190;
     private static final int LIST_W_DEFAULT = 150;
@@ -104,7 +98,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
     private final List<String> draftHarvestTools = new ArrayList<>();
     private final List<String> draftHarvestToolItems = new ArrayList<>();
     private int     draftHarvestLevel        = -1;
-    /** See KubeJSBlockAttrExporter.BlockEntry#requireExactHarvestTool - only meaningful once at least one draftHarvestToolItems entry is non-blank, since it's "must match one of the exact items picked", not the category+tier toggle above it. */
+    /** See KubeJSBlockAttrExporter.BlockEntry#requireExactHarvestTool: only meaningful once at least one draftHarvestToolItems entry is set, since it means "must be one of the exact items picked", not the category+tier toggle. */
     private boolean draftRequireExactHarvestTool = false;
     private KubeJSBlockAttrExporter.BlockEntry draftPhysics = new KubeJSBlockAttrExporter.BlockEntry();
     private static final int MAX_HARVEST_TOOLS = KubeJSBlockAttrExporter.HARVEST_TOOLS.length - 1;
@@ -135,7 +129,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
     private int hostedW = 0;
     private int hostedH = 0;
 
-    /** Suelta, la ventana se achica a la pantalla: la escala Auto solo garantiza 340 de alto. */
+    /** Standalone, the window shrinks to the screen: Auto scale only guarantees 340 of height. */
     private int effH() { return hosted ? Math.max(200, hostedH) : Math.min(GUI_H, Math.max(200, height - 8)); }
 
     private int effW() { return hosted ? Math.max(400, hostedW) : GUI_W; }
@@ -146,7 +140,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
 
     private Screen ownerTab = null;
 
-    /** Fluent setter - ver {@link #ownerTab}. */
+    /** Fluent setter - see {@link #ownerTab}. */
     public BlockAttributeScreen withOwnerTab(Screen s) {
         this.ownerTab = s;
         return this;
@@ -211,13 +205,10 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
 
     @Override
     protected void init() {
-        // KveStudioShell ("Properties" tab): si esto se reabre porque un
-        // picker interno hizo minecraft.setScreen(this) para "volver" y
-        // esta tab sigue siendo la tab activa de un shell vivo, reabrir el
-        // shell en vez de reconstruirse standalone/centrada - mismo
-        // criterio que ItemAttributeScreen#init().
-        // Overload owner-aware (ver #ownerTab): screenRef real del shell es
-        // PropertiesTabScreen mientras embebida, no this.
+        // KveStudioShell ("Properties" tab): when an inner picker calls minecraft.setScreen(this) to
+        // return and this tab is still the active tab of a live shell, reopen the shell instead of
+        // rebuilding standalone. Owner-aware overload (see #ownerTab): while embedded, the shell's real
+        // screenRef is PropertiesTabScreen, not this.
         if (KveStudioShell.reclaimIfHosted(this, ownerTab != null ? ownerTab : this, returnScreen)) return;
         hosted = false;
         L = (width  - GUI_W) / 2;
@@ -227,11 +218,9 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
 
     @Override
     public void init(int x0, int y0, int w, int h) {
-        // Ningun host (shell o PropertiesTabScreen embebiendola) pasa esta
-        // tab por Minecraft#setScreen() mientras esta hosteada - por lo tanto
-        // Screen#init(Minecraft, int, int), el unico lugar donde vanilla
-        // llena minecraft/font, nunca corre para esta instancia. Sin este
-        // bootstrap, buildAll() explota con NPE en el primer widget.
+        // No host (shell or PropertiesTabScreen) passes this tab through Minecraft#setScreen() while it
+        // is hosted, so Screen#init(Minecraft, int, int), the only place vanilla fills minecraft/font,
+        // never runs for this instance: fill them here before building widgets.
         if (this.minecraft == null) {
             this.minecraft = Minecraft.getInstance();
             this.font = this.minecraft.font;
@@ -263,9 +252,8 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                 Component.literal(Lang.get("gui.kve.search.block")));
         searchBox.setMaxLength(48);
         searchBox.setValue(searchFilter);
-        // Sin hint el buscador era una caja vacia sin ningun rotulo
-        // (KveScaledEditBox solo pinta kveHint, nunca el "message" del
-        // constructor) - MobEditorScreen si lo tenia. Ver ItemAttributeScreen.
+        // KveScaledEditBox only paints kveHint, never the constructor message, so the search box needs
+        // a hint to show any label.
         searchBox.setHint(Component.literal(Lang.get("gui.kve.search.block")));
         searchBox.setResponder(s -> {
             searchFilter = s;
@@ -298,9 +286,8 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
         fFriction            = field(ly.x(), ly.row());
         ly.gap(4);
 
-        addRenderableWidget(btn(Lang.get("gui.kve.block.requires_tool") + " "
-                + Lang.get(draftRequiresTool ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no"),
-                ly.x(), ly.row(), FW + 10, this::toggleRequiresTool));
+        addRenderableWidget(new com.kve.client.gui.KveToggle(ly.x(), ly.row(), FW + 10,
+                Component.literal(com.kve.client.gui.KveToggle.labelOf(Lang.get("gui.kve.block.requires_tool"))), draftRequiresTool, v -> toggleRequiresTool()));
         ly.gap(4);
 
         int toolRowY = ly.row();
@@ -312,13 +299,12 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
         toolsListY = ly.row(MAX_HARVEST_TOOLS * TOOL_ROW_H);
         ly.gap(4);
 
-        addRenderableWidget(btn(Lang.get("gui.kve.block.exact_tool") + " "
-                + Lang.get(draftRequireExactHarvestTool ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no"),
-                ly.x(), ly.row(), FW + 10, this::toggleRequireExactHarvestTool));
+        addRenderableWidget(new com.kve.client.gui.KveToggle(ly.x(), ly.row(), FW + 10,
+                Component.literal(com.kve.client.gui.KveToggle.labelOf(Lang.get("gui.kve.block.exact_tool"))), draftRequireExactHarvestTool,
+                v -> toggleRequireExactHarvestTool()));
         ly.gap(4);
-        // velocidad/salto al pisarlo, sonido, colision y
-        // tick aleatorio - en un formulario aparte (una sola fila aca) para no
-        // desbordar la columna cuando la pantalla va hosteada en el shell.
+        // speed/jump when stepped on, sound, collision and random ticking live in a separate form (one
+        // row here) so the column doesn't overflow when the screen is hosted in the shell.
         addRenderableWidget(btn(Lang.get("gui.kve.block.physics.btn") + (draftPhysics.hasPhysicsTweaks() ? " *" : ""),
                 ly.x(), ly.row(), FW + 10, this::openPhysicsForm));
 
@@ -515,7 +501,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
         vanillaFriction             = roundTrip(block.getFriction());
     }
 
-    /** Redondea v por el mismo camino fmt()->parseDouble() que ya sufre cualquier valor tipeado en un EditBox, para que comparar contra un baseline vanilla no dependa de precision float/double que nunca se ve en pantalla. */
+    /** Rounds v through the same fmt()->parseDouble() path any typed value takes, so comparing against a vanilla baseline doesn't depend on float/double precision that is never shown. */
     private double roundTrip(double v) {
         try { return Double.parseDouble(fmt(v)); } catch (Exception ex) { return v; }
     }
@@ -733,10 +719,9 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
     }
 
     /**
- * formulario "Fisica y sonido". Todas son propiedades
-     * reales de BlockKJS en KubeJS 6 (setSpeedFactor/setJumpFactor/
-     * setSoundType/setHasCollision/setIsRandomlyTicking) y se aplican en el
-     * mismo startup script que el resto de este editor (requiere reiniciar).
+     * "Physics and sound" form. All are real BlockKJS properties in KubeJS
+     * (setSpeedFactor/setJumpFactor/setSoundType/setHasCollision/setIsRandomlyTicking), applied in
+     * the same startup script as the rest of this editor (needs a restart).
      */
     private void openPhysicsForm() {
         if (selectedBlock == null) { flash(Lang.get("gui.kve.block.select_hint_l1")); return; }
@@ -965,7 +950,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, ownerTab != null ? ownerTab : this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     private record MoreHeader(String label, int x, int y, int w) {}
@@ -1015,7 +1000,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);
         drawGridTooltip(g, mx, my);
         if (flashAt > 0 && System.currentTimeMillis() - flashAt < 5000)
-            KveGuiStyle.drawCenteredTextSafe(g, flashMsg, L + effW() / 2, T + effH() - 9, 0xFF66FF99);
+            KveGuiStyle.drawCenteredTextSafe(g, flashMsg, L + effW() / 2, T + effH() - 9, KveGuiStyle.TEXT_OK);
     }
 
     private void drawFrame(GuiGraphics g) {
@@ -1024,7 +1009,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
         g.fill(L + effW() - INFO_W, T + 14, L + effW() - INFO_W + 1, T + effH(), KveGuiStyle.th(0xFF2A4A6A));
         boolean flashing = flashAt > 0 && System.currentTimeMillis() - flashAt < 5000;
         if (!flashing)
-            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.restart_hint"), L + LIST_W + 6, T + effH() - 9, effW() - LIST_W - INFO_W - 10, 0xFFB8883A);
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.restart_hint"), L + LIST_W + 6, T + effH() - 9, effW() - LIST_W - INFO_W - 10, KveGuiStyle.textHint());
     }
 
     private void drawBlockGrid(GuiGraphics g, int mx, int my) {
@@ -1056,7 +1041,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                 if (isFavorite(block)) {
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 300);
-                    KveGuiStyle.drawTextSafe(g, "\u2605", sx + 10, sy - 1, 8, 0xFFFFD966);
+                    KveGuiStyle.drawTextSafe(g, "\u2605", sx + 10, sy - 1, 8, KveGuiStyle.ACCENT_GOLD);
                     g.pose().popPose();
                 }
             }
@@ -1096,7 +1081,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                 vanillaFriction >= 0 ? fmt(vanillaFriction) : null, hintX, ly.row(), maxWidth);
     }
 
-    /** Filas de la lista de modificados: las que entran en el alto libre del panel derecho. */
+    /** Rows of the modified list: as many as fit in the free height of the right panel. */
     private int savedRowsVisible() {
         int top = infoButtonsBottomY + 19, bottom = T + effH() - 14;
         return Math.max(1, (bottom - top) / 14);
@@ -1161,19 +1146,19 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
                 } catch (Exception ignored) {}
 
                 g.fill(rx, iy, rx + INFO_W - 10, iy + 13,
-                        isSel ? KveGuiStyle.BORDER_FIELD : exists ? KveGuiStyle.BG_FIELD : 0xFF2A1500);
+                        isSel ? KveGuiStyle.BORDER_FIELD : exists ? KveGuiStyle.BG_FIELD : KveGuiStyle.dangerBg());
 
                 if (rowIcon != null) {
                     com.kve.client.gui.SafeItemRender.render(g, rowIcon, rx, iy - 1);
                 } else {
-                    g.fill(rx + 2, iy + 1, rx + 14, iy + 13, exists ? KveGuiStyle.th(0xFF334455) : 0xFF442200);
-                    if (!exists) KveGuiStyle.drawTextSafe(g, "?", rx + 5, iy + 2, 8, 0xFFFF8844);
+                    g.fill(rx + 2, iy + 1, rx + 14, iy + 13, exists ? KveGuiStyle.th(0xFF334455) : KveGuiStyle.dangerBg());
+                    if (!exists) KveGuiStyle.drawTextSafe(g, "?", rx + 5, iy + 2, 8, KveGuiStyle.TEXT_WARN);
                 }
 
                 String n = entry.blockId.contains(":") ? entry.blockId.split(":")[1] : entry.blockId;
                 int nameCol = !entry.enabled ? KveGuiStyle.th(0xFF667788)
-                            : !exists        ? 0xFFFF8844
-                            : isSel          ? 0xFFFFEE88
+                            : !exists        ? KveGuiStyle.TEXT_WARN
+                            : isSel          ? KveGuiStyle.ACCENT_GOLD
                                              : KveGuiStyle.TEXT_LABEL;
                 KveGuiStyle.drawTextSafe(g, n, rx + 18, iy + 3, INFO_W - 38, nameCol);
                 if (!entry.enabled) KveGuiStyle.drawTextSafe(g, "\u26A0", rx + INFO_W - 20, iy + 3, 12, KveGuiStyle.th(0xFF667788));
@@ -1224,7 +1209,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
 
             int xBoxL = rx + FW + 10 - 9;
             boolean hovX = mx >= xBoxL && mx < xBoxL + 9 && my >= ry && my < ry + TOOL_ROW_H - 1;
-            KveGuiStyle.drawTextSafe(g, "x", xBoxL + 1, ry + 2, 8, hovX ? 0xFFFF7766 : KveGuiStyle.th(0xFF667788));
+            KveGuiStyle.drawTextSafe(g, "x", xBoxL + 1, ry + 2, 8, hovX ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.th(0xFF667788));
         }
     }
 
@@ -1264,7 +1249,7 @@ public class BlockAttributeScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         Screen creator = activeBlockCreator();
         if (creator != null) return creator.mouseClicked(mx, my, btn);

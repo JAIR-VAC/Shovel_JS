@@ -63,7 +63,7 @@ public final class ItemCombatEnforcer {
         KubeJSItemAttrExporter.CombatProps c = combatOf(attacker.getMainHandItem());
         if (c == null || c.lifestealPct <= 0) return;
 
-        // No se puede robar mas vida de la que el objetivo tenia.
+        // Can't steal more health than the target had.
         float dealt = Math.min(event.getNewDamage(), target.getHealth());
         float heal = (float) (dealt * Math.min(100, c.lifestealPct) / 100.0);
         if (heal > 0) attacker.heal(heal);

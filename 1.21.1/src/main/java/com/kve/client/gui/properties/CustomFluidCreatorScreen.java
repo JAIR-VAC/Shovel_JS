@@ -30,9 +30,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Creador de fluidos: a la izquierda los fluidos guardados, a la derecha el formulario del elegido.
- * Un fluido se define con nombre, color y si es fino (agua) o espeso (lava); KubeJS arma la textura,
- * el bloque y el cubo a partir de eso, asi que no hay que elegir imagenes.
+ * Fluid creator: saved fluids on the left, the form of the selected one on the right. A fluid is
+ * defined by name, color and whether it is thin (water) or thick (lava); KubeJS builds the
+ * texture, block and bucket from that, so no images are needed.
  */
 @OnlyIn(Dist.CLIENT)
 public class CustomFluidCreatorScreen extends Screen implements KveStudioTab {
@@ -40,7 +40,7 @@ public class CustomFluidCreatorScreen extends Screen implements KveStudioTab {
     private static final int GUI_W = 440, GUI_H = 206;
     private static final int LIST_W = 150, ROW_H = 22;
     private static final int SWATCH = 14;
-    /** Colores rapidos: agua, lava, veneno, miel, sangre, magia, aceite, nieve. */
+    /** Quick colors: water, lava, poison, honey, blood, magic, oil, snow. */
     private static final int[] PRESETS = {0x3F76E4, 0xE25822, 0x5DBB3F, 0xE8A723, 0x8A0303, 0x9B4DE0, 0x2B2B2B, 0xEAF4F7};
 
     private final Runnable onBack;
@@ -136,9 +136,9 @@ public class CustomFluidCreatorScreen extends Screen implements KveStudioTab {
                 Component.literal(Lang.get(draft.thick ? "gui.kve.fluidcreator.kind.thick" : "gui.kve.fluidcreator.kind.thin")),
                 b -> { draft.thick = !draft.thick; buildWidgets(); }))
                 .setTooltip(Tooltip.create(Lang.c("gui.kve.fluidcreator.kind_tip")));
-        addRenderableWidget(new KvePlateButton(x + half + 4, T + 102, half, 14,
-                Component.literal(Lang.get("gui.kve.fluidcreator.bucket") + " " + Lang.get(draft.bucket ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no")),
-                b -> { draft.bucket = !draft.bucket; buildWidgets(); }));
+        addRenderableWidget(new com.kve.client.gui.KveToggle(x + half + 4, T + 102, half,
+                Component.literal(com.kve.client.gui.KveToggle.labelOf(Lang.get("gui.kve.fluidcreator.bucket"))), draft.bucket,
+                v -> { draft.bucket = v; buildWidgets(); }));
 
         EditBox tagsBox = field(x, T + 132, w, draft.tags);
         tagsBox.setMaxLength(256);
@@ -179,7 +179,7 @@ public class CustomFluidCreatorScreen extends Screen implements KveStudioTab {
             if (!SemanticValidator.validateNamespacedIdFormat(draft.fullId(), "id").isEmpty()) bad = true;
             else if (CustomFluidState.getDraft(p) != null && !p.equals(currentPath)) bad = true;
         }
-        box.setTextColor(bad ? 0xFFFF5555 : 0xFFE0E0E0);
+        box.setTextColor(bad ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.TEXT_PRIMARY);
     }
 
     private void startNew() {
@@ -249,7 +249,7 @@ public class CustomFluidCreatorScreen extends Screen implements KveStudioTab {
         if (!hosted) renderTransparentBackground(g);
         KveGuiStyle.drawWindow(g, L, T, GUI_W, GUI_H, Lang.get("gui.kve.fluidcreator.title"));
 
-        // lista de fluidos guardados
+        // saved fluids list
         int lx = L + 6, ly = T + 20;
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.fluidcreator.saved", saved.size()), lx, ly - 1, LIST_W, KveGuiStyle.TEXT_LABEL);
         for (int i = 0; i < listRows() && i + listScroll < saved.size(); i++) {
@@ -265,7 +265,7 @@ public class CustomFluidCreatorScreen extends Screen implements KveStudioTab {
         }
         if (saved.isEmpty()) KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.fluidcreator.none"), lx + 2, ly + 14, LIST_W - 4, KveGuiStyle.TEXT_MUTED);
 
-        // formulario
+        // form
         int x = formX(), w = formW();
         g.fill(x - 7, T + 18, x - 6, T + GUI_H - 6, KveGuiStyle.BORDER_SUBTLE);
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.fluidcreator.id"), x, T + 20, w, KveGuiStyle.TEXT_LABEL);
@@ -277,7 +277,7 @@ public class CustomFluidCreatorScreen extends Screen implements KveStudioTab {
         for (int i = 0; i < PRESETS.length; i++) {
             int px = presetX(i);
             boolean hov = KveGuiStyle.isHovered(mx, my, px, T + 83, 10, 10);
-            g.fill(px - 1, T + 82, px + 11, T + 94, hov || PRESETS[i] == draft.color ? 0xFFFFFFFF : KveGuiStyle.BORDER_SUBTLE);
+            g.fill(px - 1, T + 82, px + 11, T + 94, hov || PRESETS[i] == draft.color ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.BORDER_SUBTLE);
             g.fill(px, T + 83, px + 10, T + 93, 0xFF000000 | PRESETS[i]);
         }
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.creator.tags"), x, T + 122, w, KveGuiStyle.TEXT_LABEL);

@@ -30,7 +30,7 @@ public final class UncraftableAudit {
         return c >= 0 ? id.substring(0, c) : "minecraft";
     }
 
-    /** Items de {@code modId} (todos los mods si es "" ) que ninguna receta produce, ordenados. */
+    /** Items of {@code modId} (every mod if "") that no recipe produces, sorted. */
     public static List<String> find(Collection<String> registeredIds, Set<String> producedIds, String modId, boolean skipTechnical) {
         List<String> out = new ArrayList<>();
         for (String id : registeredIds) {
@@ -43,7 +43,7 @@ public final class UncraftableAudit {
         return out;
     }
 
-    /** mod -> {items sin receta, items totales}, ordenado de mas a menos items sin receta (desempate: nombre). */
+    /** mod -> {items without a recipe, total items}, sorted by most items without a recipe (tie-break: name). */
     public static Map<String, int[]> summaryByMod(Collection<String> registeredIds, Set<String> producedIds, boolean skipTechnical) {
         Map<String, int[]> counts = new TreeMap<>();
         for (String id : registeredIds) {

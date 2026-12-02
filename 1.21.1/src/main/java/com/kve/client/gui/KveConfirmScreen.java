@@ -39,7 +39,7 @@ public class KveConfirmScreen extends Screen {
     private static final String[] DESTRUCTIVE = {"elimin", "borr", "quitar", "descart", "sobrescrib", "restablec",
             "delete", "remove", "discard", "overwrite", "reset", "clear"};
 
-    /** UX accion destructiva -> "Si" en rojo e icono de aviso en el titulo. */
+    /** Destructive action: "Yes" in red and a warning icon in the title. */
     static boolean isDestructive(String text) {
         String t = text.toLowerCase(java.util.Locale.ROOT);
         for (String w : DESTRUCTIVE) if (t.contains(w)) return true;
@@ -99,9 +99,8 @@ public class KveConfirmScreen extends Screen {
     }
 
     /**
-     * Teclado. S/Y = Si, N = No (Esc ya era No). Enter = Si
-     * solo si la accion NO es destructiva - para borrar/descartar hace falta
-     * un gesto explicito (clic o S), asi un Enter apurado no pierde nada.
+     * Keyboard: S/Y = Yes, N = No, Esc = No. Enter = Yes only if the action is NOT destructive:
+     * deleting or discarding needs an explicit gesture (click or S), so a hasty Enter loses nothing.
      */
     @Override
     public boolean keyPressed(int key, int scan, int mods) {

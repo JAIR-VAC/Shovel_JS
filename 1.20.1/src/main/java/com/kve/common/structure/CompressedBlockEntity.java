@@ -9,31 +9,18 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 
 /**
- * Holder inmutable de UN {@code CompoundTag} de block-entity (contenido de
- * cofre, config de spawner, texto de cartel, ...), guardado en memoria ya
- * comprimido con gzip en vez del {@link CompoundTag} vivo.
+ * Immutable holder of ONE block-entity {@code CompoundTag} (chest contents, spawner config, sign text...),
+ * kept in memory gzip-compressed instead of the live {@link CompoundTag}.
  * <p>
- * Motivación real: {@link StructureVoxelGrid#blockEntityNbt} es un mapa
- * {@code BlockPos -> nbt} sin límite de tamaño - una estructura con miles
- * de cofres/spawners (ej. una dungeon grande escaneada entera) puede tener
- * miles de entradas vivas al mismo tiempo en memoria del cliente, cada una
- * con su propio árbol de objetos {@code CompoundTag}/{@code ListTag}/etc.
- * Un cofre lleno de items con NBT (encantamientos, nombres custom) puede
- * pesar varios KB como objetos Java sueltos; comprimido con gzip (mismo
- * códec que ya usa {@code NbtIo.writeCompressed()} para guardar el .nbt a
- * disco) baja eso a una fracción, a costa de (des)comprimir en cada
- * lectura/escritura.
+ * {@link StructureVoxelGrid#blockEntityNbt} is an unbounded {@code BlockPos -> nbt} map: a structure with
+ * thousands of chests/spawners (a large scanned dungeon) can hold thousands of live tag trees in client
+ * memory, and a chest full of items with NBT can take several KB as Java objects. Gzip (the codec
+ * {@code NbtIo.writeCompressed()} uses for .nbt files) shrinks that to a fraction, at the cost of
+ * (de)compressing on each read/write.
  * <p>
- * Esa ganancia SOLO es real con miles de entradas simultáneas - con una
- * estructura chica (unos pocos cofres) el overhead de gzip por-entrada
- * (cabecera + costo de CPU) no vale la pena frente al ahorro de memoria,
- * que ahí es insignificante. No hay un umbral "N o más" en esta clase a
- * propósito: comprimir SIEMPRE (sin importar el conteo) es lo único que no
- * requiere que {@link StructureVoxelGrid} sepa de antemano cuántas
- * entradas va a terminar teniendo una sesión de edición en curso, y el
- * costo de CPU de gzip sobre un CompoundTag de unos pocos KB es
- * imperceptible comparado con el resto de lo que ya hace un frame de
- * render/edición.
+ * It always compresses, regardless of count: that way {@link StructureVoxelGrid} doesn't need to know how
+ * many entries an editing session will end up with, and gzip on a few KB is negligible next to a
+ * render/edit frame.
  */
 public final class CompressedBlockEntity {
 
@@ -43,7 +30,7 @@ public final class CompressedBlockEntity {
         this.gzipped = gzipped;
     }
 
-    /** Comprime {@code tag} (nunca null - los llamadores ya manejan "sin nbt" removiendo la entrada del mapa, no guardando un tag vacío). */
+    /** Compresses {@code tag} (never null: callers handle "no nbt" by removing the map entry, not by storing an empty tag). */
     public static CompressedBlockEntity of(CompoundTag tag) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream(64);
         try {
@@ -54,7 +41,7 @@ public final class CompressedBlockEntity {
         return new CompressedBlockEntity(baos.toByteArray());
     }
 
-    /** Descomprime y devuelve una instancia NUEVA del tag - cada llamada decodifica de cero, ningún caller comparte la instancia devuelta con otro. */
+    /** Decompresses and returns a NEW tag instance; each call decodes from scratch, so callers never share the returned instance. */
     public CompoundTag get() {
         try {
             return NbtIo.readCompressed(new ByteArrayInputStream(gzipped));
@@ -63,7 +50,7 @@ public final class CompressedBlockEntity {
         }
     }
 
-    /** Tamaño real en bytes ya comprimido - expuesto solo para diagnostico/logging, no usado por la lógica de edición. */
+    /** Compressed size in bytes, for diagnostics/logging only. */
     public int compressedSizeBytes() {
         return gzipped.length;
     }

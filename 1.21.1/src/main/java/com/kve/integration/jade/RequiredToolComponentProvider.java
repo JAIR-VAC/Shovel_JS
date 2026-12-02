@@ -99,11 +99,7 @@ public enum RequiredToolComponentProvider implements IBlockComponentProvider {
         return Component.literal(itemId);
     }
 
-    /**
-     * Unique id Jade uses to key this provider (ordering, per-provider
-     * enable/disable in Jade's own config screen). Namespaced under this
-     * mod's id like every other KVE resource location.
-     */
+    /** Unique id Jade uses to key this provider (ordering, per-provider enable/disable in Jade's config screen). */
     @Override
     public ResourceLocation getUid() {
         return ResourceLocation.fromNamespaceAndPath(CraftEditorMod.MODID, "required_tool");

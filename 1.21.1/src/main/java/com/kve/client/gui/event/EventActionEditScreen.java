@@ -27,12 +27,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Modal editor for a single {@link EventEntry.Action} - one of
- * {@code EventEditorScreen}'s "Acciones" list rows Acciones: lista ordenada + agregar/quitar/subir/bajar"). Same
- * shape as {@link EventConditionEditScreen}; the extra piece here is the
- * item/mob pickers for GIVE_ITEM/SPAWN_ENTITY, reusing {@link ItemPickerScreen} and
- * {@link MobPickerScreen} exactly like {@code TagEditorScreen#addPickerFor}
- * does.
+ * Modal editor for a single {@link EventEntry.Action}, one row of {@code EventEditorScreen}'s
+ * Actions list. Same shape as {@link EventConditionEditScreen}; it also has item/mob pickers for
+ * GIVE_ITEM/SPAWN_ENTITY, reusing {@link ItemPickerScreen} and {@link MobPickerScreen} like
+ * {@code TagEditorScreen#addPickerFor}.
  */
 @OnlyIn(Dist.CLIENT)
 public class EventActionEditScreen extends Screen {
@@ -350,8 +348,10 @@ public class EventActionEditScreen extends Screen {
                 setInitialFocus(f);
             }
             case HEAL -> {
-                addRenderableWidget(btn(draftHealFull ? Lang.get("gui.kve.event.action.heal_full_on") : Lang.get("gui.kve.event.action.heal_full_off"),
-                        L + 10, fy, 0, this::toggleHealFull));
+                // two ways to heal, one chosen: a segmented choice instead of a button whose text flips
+                addRenderableWidget(new com.kve.client.gui.KveSegmented(L + 10, fy, 0,
+                        List.of(Lang.get("gui.kve.event.action.heal_full_on"), Lang.get("gui.kve.event.action.heal_full_off")),
+                        draftHealFull ? 0 : 1, i -> { if ((i == 0) != draftHealFull) toggleHealFull(); }));
                 if (!draftHealFull) {
                     EditBox f = field(L + 10, fy + 20, GUI_W - 20, fmt(draftHealAmount), Lang.c("gui.kve.event.action.heal_amount"));
                     f.setResponder(s -> draftHealAmount = parseFloat(s, draftHealAmount));
@@ -364,8 +364,8 @@ public class EventActionEditScreen extends Screen {
                 f1.setResponder(s -> draftSetFoodLevel = parseInt(s, draftSetFoodLevel));
                 addRenderableWidget(f1);
                 setInitialFocus(f1);
-                addRenderableWidget(btn(draftSetFoodSaturationEnabled ? Lang.get("gui.kve.event.action.set_food_saturation_on") : Lang.get("gui.kve.event.action.set_food_saturation_off"),
-                        L + 104, fy, 0, this::toggleSetFoodSaturationEnabled));
+                addRenderableWidget(com.kve.client.gui.KveToggle.of(L + 104, fy, Lang.get("gui.kve.event.action.set_food_saturation_toggle"),
+                        draftSetFoodSaturationEnabled, v -> toggleSetFoodSaturationEnabled()));
                 if (draftSetFoodSaturationEnabled) {
                     EditBox f2 = field(L + 10, fy + 20, GUI_W - 20, fmt(draftSetFoodSaturation), Lang.c("gui.kve.event.action.set_food_saturation"));
                     f2.setResponder(s -> draftSetFoodSaturation = parseFloat(s, draftSetFoodSaturation));

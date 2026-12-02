@@ -14,9 +14,8 @@ public final class SearchFilter {
     }
 
     /**
-     * Compiled, immutable form of a query string. Cached: compiling the
-     * same raw text twice in a row (i.e. once per entry during a refilter)
-     * returns the same instance instead of re-parsing.
+     * Compiled, immutable form of a query string. Cached: compiling the same raw text twice in a row
+     * (once per entry during a refilter) returns the same instance instead of re-parsing.
      */
     public static Query compile(String rawQuery) {
         String raw = rawQuery == null ? "" : rawQuery;
@@ -28,10 +27,8 @@ public final class SearchFilter {
     }
 
     /**
-     * Single-entry cache. Written from the client render thread only in
-     * practice; a race can only ever cost a redundant re-parse because
-     * {@link Query} is immutable and published as one reference (never as
-     * a raw/terms pair that could go out of sync).
+     * Single-entry cache. Written from the client render thread in practice; a race can only cost a
+     * redundant re-parse because {@link Query} is immutable and published as one reference.
      */
     private static volatile Query CACHE = null;
 
@@ -96,10 +93,9 @@ public final class SearchFilter {
     }
 
     /**
-     * Does {@code id}/{@code displayName} satisfy this single term? Ignores
-     * {@link Token#negated()} - the caller decides what a hit means (see
-     * {@link Query#matches}), which is what lets VirtualListWidget reuse
-     * this for both its positive and its negative passes.
+     * Does {@code id}/{@code displayName} satisfy this single term? Ignores {@link Token#negated()}: the
+     * caller decides what a hit means (see {@link Query#matches}), so VirtualListWidget can reuse this for
+     * both its positive and negative passes.
      */
     public static boolean tokenMatches(String id, String displayName, Token t) {
         if (t.kind == Kind.NAMESPACE) return namespaceContains(id, t.norm);
@@ -162,14 +158,10 @@ public final class SearchFilter {
     }
 
     /**
-     * ASCII lookup table for {@link #normalize}: separators map to 0,
-     * letters to lowercase, everything else to itself. A table instead of a
-     * chain of {@code if}s because this runs once per character of every
-     * id/name of the list on every keystroke - the branchy version measured
-     * ~3x slower than the JDK's own {@code contains} on the miss path,
-     * which would have made this rewrite a perf REGRESSION for the exact
-     * case that dominates typing (a partially typed word matching nothing
-     * yet).
+     * ASCII lookup table for {@link #normalize}: separators map to 0, letters to lowercase, everything
+     * else to itself. A table instead of a chain of {@code if}s because this runs once per character of
+     * every id/name of the list on every keystroke, and the branchy version was ~3x slower than the JDK's
+     * {@code contains} on the miss path, the case that dominates while typing.
      */
     private static final char[] NORM_ASCII = new char[128];
     static {
@@ -182,13 +174,11 @@ public final class SearchFilter {
     }
 
     /**
-     * Case- and separator-insensitive {@code contains}, without allocating
+     * Case- and separator-insensitive {@code contains}, without allocating.
      * <p>
-     * Two passes on purpose: {@link String#regionMatches(boolean, int, String, int, int)}
-     * first (JDK-fast, covers every plain hit like {@code sword} in
-     * {@code iron_sword}), and only if that misses AND the haystack
-     * actually carries a separator does it fall back to the char-by-char
-     * normalized walk that lets {@code ironsword} match {@code iron_sword}.
+     * Two passes: {@link String#regionMatches(boolean, int, String, int, int)} first (fast, covers plain
+     * hits like {@code sword} in {@code iron_sword}), and only if that misses AND the haystack has a
+     * separator, the char-by-char normalized walk that lets {@code ironsword} match {@code iron_sword}.
      * {@code needle} must already be normalized and non-empty.
      */
     public static boolean containsNormalized(String haystack, String needle) {

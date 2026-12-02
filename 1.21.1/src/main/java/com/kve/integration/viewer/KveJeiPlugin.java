@@ -12,11 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import org.joml.Matrix4f;
 
-/**
- * Integracion JEI: boton "KVE" junto a cada receta (ver {@link KveViewerOverlay}).
- * JEI descubre esta clase por {@link JeiPlugin}; si JEI no esta instalado
- * nunca se carga (las clases de JEI son compileOnly).
- */
+/** JEI integration: "KVE" button next to each recipe (see {@link KveViewerOverlay}). JEI discovers this class via {@link JeiPlugin}; without JEI it's never loaded (JEI classes are compileOnly). */
 @JeiPlugin
 public class KveJeiPlugin implements IModPlugin {
 

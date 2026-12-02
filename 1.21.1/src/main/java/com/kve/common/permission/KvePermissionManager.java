@@ -94,12 +94,9 @@ public final class KvePermissionManager {
     }
 
     /**
-     * Sets (or replaces) a player's role override and persists it
-     * immediately - the mutator behind the in-game permission admin
-     * screen, so a server admin never has to hand-edit
-     * kve_permissions.json or restart the server for a role change to
-     * take effect. Keyed by lowercase player name, matching how {@link
-     * #resolve} looks overrides up.
+     * Sets (or replaces) a player's role override and saves it immediately: the in-game permission admin
+     * screen uses it, so a role change needs no hand-editing of kve_permissions.json or restart. Keyed by
+     * lowercase player name, as {@link #resolve} looks overrides up.
      */
     public static synchronized void setPlayerRole(String playerName, KvePermissionRole role) {
         if (playerName == null || playerName.isBlank() || role == null) return;

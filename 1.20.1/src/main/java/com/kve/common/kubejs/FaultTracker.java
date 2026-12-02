@@ -21,8 +21,8 @@ public final class FaultTracker {
 
         public Recorder(String fileName) { this.fileName = fileName; }
 
-        /** Call once per entry, with the line number range its own generated
-         *  block occupies in the file (1-indexed, inclusive on both ends). */
+        /** Call once per entry, with the line number range its generated block occupies in the file
+         *  (1-indexed, inclusive on both ends). */
         public void addRange(int startLine, int endLine, String entryId) {
             boundaries.add(new int[]{startLine, endLine});
             ids.add(entryId);
@@ -47,8 +47,8 @@ public final class FaultTracker {
         }
     }
 
-    /** Counts how many '\n' characters are in `sb` right now - i.e. the
-     *  1-indexed line number that the NEXT character appended will land on. */
+    /** Counts the '\n' characters in `sb` right now, i.e. the 1-indexed line number the NEXT appended
+     *  character will land on. */
     public static int currentLine(CharSequence sb) {
         int n = 1;
         for (int i = 0; i < sb.length(); i++) if (sb.charAt(i) == '\n') n++;
@@ -67,8 +67,7 @@ public final class FaultTracker {
                 if (lineNumber >= start && lineNumber <= end) return Optional.of(o.get("id").getAsString());
             }
         } catch (Exception ignored) {
-            // A missing/corrupt map just means we can't attribute this one -
-            // it's a nice-to-have, never something that should crash the watcher.
+            // A missing or corrupt map just means this one can't be attributed; it must never crash the watcher.
         }
         return Optional.empty();
     }

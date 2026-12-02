@@ -39,7 +39,7 @@ public class CreateTabScreen extends Screen implements KveStudioTab {
         super(Lang.c("gui.kve.create.tab"));
     }
 
-    /** La Screen registrada en el shell (PropertiesTabScreen) - los pickers de los editores vuelven ahi, igual que ItemAttributeScreen#withOwnerTab(). */
+    /** The Screen registered in the shell (PropertiesTabScreen): editor pickers return there, like ItemAttributeScreen#withOwnerTab(). */
     public CreateTabScreen withOwnerTab(Screen s) { this.ownerTab = s; return this; }
 
     public CreateTabScreen withReturnScreen(Screen s) { this.returnScreen = s; return this; }
@@ -82,7 +82,7 @@ public class CreateTabScreen extends Screen implements KveStudioTab {
 
     private boolean sideBySide() { return w >= CARD_W * 3 + CARD_GAP * 2 + 8; }
 
-    /** Posicion de la tarjeta {@code i} (item, bloque, fluido): en fila si entran, si no una debajo de otra. */
+    /** Position of card {@code i} (item, block, fluid): in a row if they fit, otherwise stacked. */
     private int[] cardPos(int i, int cy) {
         if (sideBySide()) {
             int left = x0 + (w - (CARD_W * 3 + CARD_GAP * 2)) / 2;

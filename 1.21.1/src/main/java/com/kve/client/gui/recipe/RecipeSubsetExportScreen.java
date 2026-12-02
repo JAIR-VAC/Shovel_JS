@@ -22,12 +22,10 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * "Export selection" - lets the player pick a SUBSET of the project's
- * recipes (e.g. all recipes belonging to one mod's namespace, or a
- * hand-picked list) and write them to their own small file under
- * kubejs/config/kve_subsets/, separate from the full-project
- * kve_export.json. Meant to be copy-pasted into another KVE project via
- * {@link RecipeSubsetImportScreen}, which merges instead of replacing.
+ * "Export selection": the player picks a SUBSET of the project's recipes (e.g. every recipe of one
+ * mod namespace, or a hand-picked list) and writes them to their own small file under
+ * kubejs/config/kve_subsets/, separate from the full-project kve_export.json. Meant to be imported
+ * into another KVE project via {@link RecipeSubsetImportScreen}, which merges instead of replacing.
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipeSubsetExportScreen extends Screen {
@@ -49,7 +47,7 @@ public class RecipeSubsetExportScreen extends Screen {
     private ScrollBar scrollBar;
     private String flashMsg = "";
     private long flashAt = 0;
-    private int flashColor = 0xFF66FF99;
+    private int flashColor = KveGuiStyle.TEXT_OK;
 
     public RecipeSubsetExportScreen(Screen parent) {
         super(Lang.c("gui.kve.subset.export.title"));
@@ -109,13 +107,13 @@ public class RecipeSubsetExportScreen extends Screen {
 
     private void doExport() {
         if (!ClientPermissionState.canEdit()) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.perm.denied");
             flashAt = System.currentTimeMillis();
             return;
         }
         if (selected.isEmpty()) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.subset.none_selected");
             flashAt = System.currentTimeMillis();
             return;
@@ -127,13 +125,13 @@ public class RecipeSubsetExportScreen extends Screen {
         try {
             target = com.kve.common.security.KvePathGuard.resolveContained(RecipeSubsetIO.DEFAULT_DIR, name);
         } catch (IllegalArgumentException ex) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.files.name_invalid");
             flashAt = System.currentTimeMillis();
             return;
         }
         int count = RecipeSubsetIO.exportSubset(selected, target, "Shovel JS export");
-        flashColor = count >= 0 ? 0xFF66FF99 : 0xFFFF6666;
+        flashColor = count >= 0 ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_ERROR;
         flashMsg = count >= 0
                 ? Lang.get("gui.kve.subset.export.done", count, target.toAbsolutePath().toString())
                 : Lang.get("gui.kve.subset.export.fail");
@@ -182,7 +180,7 @@ public class RecipeSubsetExportScreen extends Screen {
         return super.mouseClicked(mx, my, btn);
     }
 
-    /** Indice en {@code filtered} de la fila bajo el mouse, o -1. */
+    /** Index in {@code filtered} of the row under the mouse, or -1. */
     private int rowAt(double mx, double my) {
         if (mx < L + 6 || mx >= L + GUI_W - 16 || my < T + 34) return -1;
         int i = (int) ((my - (T + 34)) / ROW_H);

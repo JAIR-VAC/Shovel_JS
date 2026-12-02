@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Escribe el script de startup que registra un fluido con KubeJS. La textura es la de agua de
- * KubeJS tenida con {@link CustomFluidDraft#color}, asi que no hace falta elegir ningun PNG;
- * el cubo y el bloque del fluido los crea KubeJS solo.
+ * Writes the startup script that registers a fluid with KubeJS. The texture is KubeJS's water texture
+ * tinted with {@link CustomFluidDraft#color}, so no PNG is needed; KubeJS creates the bucket and the
+ * fluid block itself.
  */
 public final class CustomFluidExporter {
 
@@ -45,7 +45,7 @@ public final class CustomFluidExporter {
         sb.append("// Apply with: RESTART/relaunch the world (fluid registration only happens at startup_scripts load)\n\n");
         sb.append("StartupEvents.registry('fluid', event => {\n");
         sb.append("  try {\n");
-        // KubeJS 7: el tipo 'thin' (agua) o 'thick' (lava) elige la textura; tint la tine junto con el cubo
+        // KubeJS 7: type 'thin' (water) or 'thick' (lava) picks the texture; tint colors it along with the bucket
         sb.append("    event.create('").append(d.path()).append("', '").append(d.thick ? "thick" : "thin").append("')\n");
         sb.append("      .tint(").append(hex(d.color)).append(")\n");
         if (!d.bucket) sb.append("      .noBucket()\n");

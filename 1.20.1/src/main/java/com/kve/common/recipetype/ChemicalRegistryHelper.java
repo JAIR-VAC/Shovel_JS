@@ -11,7 +11,7 @@ import java.util.Locale;
 
 public final class ChemicalRegistryHelper {
 
-    /** The four chemical registry names Mekanism 10.4 registers (see class javadoc). */
+    /** The four chemical registry names Mekanism registers (see class doc). */
     public static final List<String> KINDS = List.of("gas", "infuse_type", "pigment", "slurry");
 
     private ChemicalRegistryHelper() {}
@@ -35,7 +35,7 @@ public final class ChemicalRegistryHelper {
         }
     }
 
-    /** Every registered id of this chemical kind, sorted; empty when Mekanism isn't loaded. The "empty" chemical ({@code mekanism:empty}) is skipped - it's a sentinel, not something a recipe can use. */
+    /** Every registered id of this chemical kind, sorted; empty when Mekanism isn't loaded. {@code mekanism:empty} is skipped: it's a sentinel, not something a recipe can use. */
     public static List<String> ids(String kind) {
         List<String> out = new ArrayList<>();
         ForgeRegistry<Object> reg = registry(kind);
@@ -59,7 +59,7 @@ public final class ChemicalRegistryHelper {
         fakeRegistryForTests = fake;
     }
 
-    /** True if Mekanism's registry for {@code kind} is present at all (i.e. Mekanism is loaded). */
+    /** True if Mekanism's registry for {@code kind} exists (i.e. Mekanism is loaded). */
     public static boolean available(String kind) {
         if (fakeRegistryForTests != null) return fakeRegistryForTests.containsKey(kind);
         return registry(kind) != null;

@@ -103,7 +103,7 @@ public class TagMembersScreen extends Screen implements KveStudioTab {
         this.onManualAdd = onManualAdd;
     }
 
-    /** Fluent setter - ver {@link #onDockClose}. */
+    /** Fluent setter - see {@link #onDockClose}. */
     public TagMembersScreen withDockClose(Runnable r) {
         this.onDockClose = r;
         return this;
@@ -144,14 +144,11 @@ public class TagMembersScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * §3.1: overload de {@link KveStudioTab}
-     * - reemplaza el centrado standalone de arriba por el rect que
-     * {@code DockPanel} le asigna dentro de la columna "Quitado" de
-     * {@code TagEditorScreen}. Mismo bootstrap de {@code minecraft}/{@code font}
-     * que {@code TagEditorScreen.init(int,int,int,int)} ya necesita (ver su
-     * Javadoc) - DockPanel nunca pasa esta instancia por
-     * {@code Minecraft#setScreen()}, asi que {@code Screen#init(Minecraft,int,int)}
-     * nunca corre sola para el primer open dockeado.
+     * {@link KveStudioTab} overload: replaces the standalone centering with the rect {@code DockPanel}
+     * assigns inside the "Removed" column of {@code TagEditorScreen}. Same {@code minecraft}/{@code font}
+     * bootstrap as {@code TagEditorScreen.init(int,int,int,int)}: DockPanel never passes this instance
+     * through {@code Minecraft#setScreen()}, so {@code Screen#init(Minecraft,int,int)} never runs on the
+     * first docked open.
      */
     @Override
     public void init(int x, int y, int w, int h) {
@@ -213,7 +210,7 @@ public class TagMembersScreen extends Screen implements KveStudioTab {
         List<String> def = new ArrayList<>(defaultMembers);
         Collections.sort(def);
         if (!user.isEmpty()) {
-            sections.add(new Section(SEC_USER, Lang.get("gui.kve.tag.members.section_user", user.size()), 0xFF7DE0B0, user));
+            sections.add(new Section(SEC_USER, Lang.get("gui.kve.tag.members.section_user", user.size()), KveGuiStyle.TEXT_OK, user));
         }
         if (!def.isEmpty()) {
             sections.add(new Section(SEC_DEFAULT, Lang.get("gui.kve.tag.members.section_default", def.size()), KveGuiStyle.TEXT_MUTED, def));
@@ -318,7 +315,7 @@ public class TagMembersScreen extends Screen implements KveStudioTab {
         int fx = L + 18, fy = ry + 1;
         MiniItemIcon.draw(g, fx, fy, ICON_SIZE, resolveIcon(id));
         int nameX = fx + ICON_SIZE + 3;
-        KveGuiStyle.drawTextSafe(g, id, nameX, ry + 2, GUI_W - 34 - (nameX - (L + 16)), sel ? 0xFFAADDAA : KveGuiStyle.TEXT_LABEL);
+        KveGuiStyle.drawTextSafe(g, id, nameX, ry + 2, GUI_W - 34 - (nameX - (L + 16)), sel ? KveGuiStyle.okSoft() : KveGuiStyle.TEXT_LABEL);
     }
 
     @Override

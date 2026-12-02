@@ -5,7 +5,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
-version = '1.0.1'
+version = '1.0.2'
 group = 'com.kve'
 archivesBaseName = 'shovel_api'
 
@@ -53,13 +53,10 @@ minecraft {
 repositories {
     mavenCentral() // needed to resolve the JUnit test dependencies below
 
-    // KubeJS/Rhino - OFFICIAL maven (confirmed live at kubejs.com/downloads/dev-builds),
-    // needed ONLY at compile time so KveKubeJSPlugin.java (com.kve.integration.kubejs)
-    // resolves against the real KubeJS classes. Nothing here ships in the final jar
-    // or is required at runtime - see the compileOnly deps below.
-    // NOTE: maven.saps.dev is a third-party community mirror that does NOT
-    // reliably host every build (confirmed: it 404s on kubejs-forge:2001.6.5-build.26
-    // and rhino-forge:2001.2.3-build.10) - use the official latvian.dev maven instead.
+    // KubeJS/Rhino official maven (kubejs.com/downloads/dev-builds), needed ONLY at
+    // compile time so com.kve.integration.kubejs resolves against the real KubeJS
+    // classes. Nothing here ships in the jar or is required at runtime - see the
+    // compileOnly deps below. maven.saps.dev doesn't host every build; use this one.
     maven {
         url = "https://maven.latvian.dev/releases"
         content { includeGroup "dev.latvian.mods" }
@@ -80,10 +77,8 @@ repositories {
         content { includeGroup "maven.modrinth" }
     }
 
-    // JEI / EMI API (2026-09-25, bug "el boton de KVE se renderiza arriba a
-    // la derecha, no al lado de la receta") - compileOnly, mismo patron que
-    // Jade: KveJeiPlugin/KveEmiPlugin se descubren por la anotacion de cada
-    // visor y nunca se cargan si el visor no esta instalado.
+    // JEI / EMI API - compileOnly, same pattern as Jade: KveJeiPlugin/KveEmiPlugin
+    // are discovered by each viewer's annotation and never load without the viewer.
     maven {
         url = "https://maven.blamejared.com"
         content { includeGroup "mezz.jei" }
@@ -103,7 +98,7 @@ dependencies {
     compileOnly fg.deobf("dev.architectury:architectury-forge:${architectury_version}")
     compileOnly fg.deobf("maven.modrinth:jade:${jade_version}")
 
-    // JEI/EMI: solo la API, solo compile time (ver repositorios arriba).
+    // JEI/EMI: API only, compile time only (see repositories above).
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-common-api:${jei_version}")
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge-api:${jei_version}")
     compileOnly fg.deobf("dev.emi:emi-forge:${emi_version}:api")
@@ -113,9 +108,8 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// Belt-and-suspenders: make sure the test source set can see the same
-// Minecraft/Forge classes main compiles/runs against, regardless of exactly
-// how ForgeGradle wires its 'minecraft' dependency into configurations.
+// Make sure the test source set sees the same Minecraft/Forge classes as main,
+// however ForgeGradle wires its 'minecraft' dependency into configurations.
 sourceSets {
     test {
         compileClasspath += sourceSets.main.compileClasspath
@@ -129,16 +123,16 @@ test {
 }
 
 // ---------------------------------------------------------------------------
-// Separacion runtime / editor (2026-10-06). Mismo source set, dos jars:
-//  - jar        -> shovel_api-<ver>.jar (mod "shovel_api"): todo menos los
-//                  paquetes del editor, mas todos los recursos (assets/data/lang).
-//  - editorJar  -> shovel_js-<ver>.jar (mod "shovel_js"): solo los paquetes
-//                  del editor. Depende del runtime.
-// Los paquetes no se pueden repartir entre jars (cada jar es un modulo de
-// Java): la lista va por paquete entero. RuntimeEditorSplitTest verifica que
-// ninguna clase del runtime referencie estos paquetes.
+// Runtime / editor split. Same source set, two jars:
+//  - jar        -> shovel_api-<ver>.jar (mod "shovel_api"): everything except the
+//                  editor packages, plus every resource (assets/data/lang).
+//  - editorJar  -> shovel_js-<ver>.jar (mod "shovel_js"): only the editor
+//                  packages. Depends on the runtime.
+// A package can't be split between jars (each jar is a Java module), so the list
+// is by whole package. RuntimeEditorSplitTest checks that no runtime class
+// references these packages.
 // ---------------------------------------------------------------------------
-// Version de Minecraft en el nombre de los jars (CurseForge: no confundir 1.20.1 con 1.21.1).
+// Minecraft version in the jar names (so 1.20.1 and 1.21.1 aren't confused on CurseForge).
 def MC_VERSION_TAG = '1.20.1'
 
 def EDITOR_PACKAGES = [
@@ -155,7 +149,7 @@ def manifestAttrs = { String title, String mixinConfig -> [
     'Implementation-Title'    : title,
     'Implementation-Version'  : project.version,
     'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-    // Ver comentario en mixin {} arriba: sin esto Forge 1.20.1 no aplica ningun mixin.
+    // Forge 1.20.1 only applies the mixin configs listed in this manifest attribute.
     'MixinConfigs'            : mixinConfig
 ] }
 
@@ -163,8 +157,8 @@ jar {
     archiveVersion = "${MC_VERSION_TAG}-${project.version}"
     from(rootProject.file('../LICENSE'))
     exclude EDITOR_PACKAGES
-    // Solo los de src/main/resources (el mods.toml de dev declara los dos mods);
-    // un exclude por patron tambien sacaria el de src/packaging/runtime.
+    // Only the src/main/resources ones (the dev mods.toml declares both mods);
+    // a pattern exclude would also drop the one from src/packaging/runtime.
     def mainResources = file("$buildDir/resources/main").toPath()
     exclude { el -> el.file.toPath().startsWith(mainResources) && (el.path == 'META-INF/mods.toml' || el.path == 'shovel_js.mixins.json') }
     from('src/packaging/runtime')

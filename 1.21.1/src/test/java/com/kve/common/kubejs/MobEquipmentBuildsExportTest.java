@@ -8,13 +8,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Coverage for the new weighted equipment "builds" feature: a mob with
- * equipmentBuilds defined should spawn with exactly one build, chosen by
- * weighted random - e.g. a zombie that's sometimes unarmed, sometimes
- * carries an iron sword, sometimes a diamond sword, each at a different
- * relative weight. This exercises KubeJSMobExporter#previewMobJS() (which
- * shares its equipment-writing code with the real writeScript() export),
- * checking the generated JS rather than trying to actually run it.
+ * Weighted equipment "builds": a mob with equipmentBuilds spawns with exactly one build, chosen by
+ * weighted random (e.g. a zombie sometimes unarmed, sometimes with an iron sword, sometimes a diamond
+ * sword). Checks the JS from KubeJSMobExporter#previewMobJS() (which shares the equipment code with
+ * writeScript()) rather than running it.
  */
 class MobEquipmentBuildsExportTest {
 

@@ -4,14 +4,10 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Spherical orbit camera for the structure editor's 3D viewport,
- * section "Camera (no external lib)". Minecraft already ships JOML
- * (net.minecraftforge / mojang mapped Matrix4f etc. are JOML types in
- * 1.20.1), so this needs no extra dependency, matching the "Do NOT
- * depend: jMonkey/Garrett, libGDX, ArcGIS, Three orbit-controls".
+ * Spherical orbit camera for the structure editor's 3D viewport. Uses JOML, which Minecraft already
+ * ships, so it needs no extra dependency.
  * <p>
- * Convention: yaw=0, pitch=0 looks along +Z, matching the eye formula
- * given directly:
+ * Convention: yaw=0, pitch=0 looks along +Z:
  * <pre>
  * eye = target + (dist*cos(pitch)*sin(yaw), dist*sin(pitch), dist*cos(pitch)*cos(yaw))
  * </pre>
@@ -36,7 +32,7 @@ public final class OrbitCamera {
         this.fovDegrees = fovDegrees;
     }
 
-    /** dx/dy in pixels of mouse drag delta; sensitivity applied by the caller-agnostic constant below. */
+    /** dx/dy in pixels of mouse drag delta; sensitivity comes from the constant below. */
     public void orbit(double dx, double dy) {
         yaw -= (float) dx * 0.01f;
         pitch = clamp(pitch - (float) dy * 0.01f, -PITCH_LIMIT, PITCH_LIMIT);

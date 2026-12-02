@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** El registro de items rotos (la logica que evita reintentar y llenar el log). */
+/** The broken-items registry (the logic that avoids retrying and flooding the log). */
 class SafeItemRenderTest {
 
     @AfterEach
@@ -14,7 +14,7 @@ class SafeItemRenderTest {
     @Test
     void brokenIdsAreTrackedAndNotRetried() {
         assertFalse(SafeItemRender.isBroken("cataclysm:fake_item"));
-        // Sin GuiGraphics no se puede dibujar: el helper de registro se prueba por su API publica.
+        // Without GuiGraphics nothing can be drawn: the registry helper is tested through its public API.
         assertTrue(SafeItemRender.brokenIds().isEmpty());
     }
 }

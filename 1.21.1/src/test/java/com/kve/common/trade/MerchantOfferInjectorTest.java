@@ -17,11 +17,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Comerciantes modded: ofertas directas sobre la lista de
- * ofertas de una entidad Merchant (ver {@link MerchantOfferInjector}) y
- * enrutamiento ENTITY del backend nativo segun el tipo detectado.
- */
+/** Modded merchants: offers applied directly to a Merchant entity's offer list (see {@link MerchantOfferInjector}) and the native backend's ENTITY routing by detected type. */
 class MerchantOfferInjectorTest {
 
     private final KveNativeTradeBackend backend = new KveNativeTradeBackend();

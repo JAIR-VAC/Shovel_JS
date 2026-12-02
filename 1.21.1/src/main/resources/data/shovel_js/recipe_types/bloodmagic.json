@@ -71,7 +71,7 @@
     "stationItem": "bloodmagic:altar",
     "rawJson": {
       "input": "$slot:main_input:ingredient",
-      "output": "$slot:output_item:item_stack",
+      "output": "$slot:output_item:item_legacy",
       "upgradeLevel": "$field:upgradeLevel",
       "altarSyphon": "$field:altarSyphon",
       "consumptionRate": "$field:consumptionRate",
@@ -150,7 +150,7 @@
     },
     "rawJson": {
       "input": "$inputs:ingredient",
-      "output": "$slot:output_item:item_stack",
+      "output": "$slot:output_item:item_legacy",
       "syphon": "$field:syphon",
       "ticks": "$field:ticks",
       "upgradeLevel": "$field:upgradeLevel"
@@ -225,7 +225,7 @@
       "input1": "$inputAt:1:ingredient",
       "input2": "$inputAt:2:ingredient",
       "input3": "$inputAt:3:ingredient",
-      "output": "$slot:output_item:item_stack",
+      "output": "$slot:output_item:item_legacy",
       "minimumDrain": "$field:minimumDrain",
       "drain": "$field:drain"
     }
@@ -356,12 +356,12 @@
       "input": "$slot:main_input:ingredient",
       "inputsize": "$slot:main_input:amount",
       "tool": "$slot:tool_input:ingredient||$field:tool:ingredient",
-      "output": "$slot:output_item:item_stack",
+      "output": "$slot:output_item:item_legacy",
       "addedoutput": [
         "$slot:secondary_output:bm_added_output"
       ],
       "inputFluid": "$slot:input_fluid:fluid_ingredient",
-      "outputFluid": "$slot:output_fluid:fluid_stack||$field:outputFluid:create_fluid",
+      "outputFluid": "$slot:output_fluid:fluid_ingredient||$field:outputFluid:create_fluid",
       "consumeingredient": "$field:consumeIngredient"
     }
   },
@@ -403,7 +403,7 @@
     "rawJson": {
       "baseinput": "$inputAt:0:ingredient||$field:baseInput:ingredient",
       "addedinput": "$inputAt:1:ingredient||$field:addedInput:ingredient",
-      "output": "$output:item_stack",
+      "output": "$output:item_legacy",
       "texture": "$field:texture"
     }
   },
@@ -495,12 +495,12 @@
       "input": "$slot:main_input:ingredient",
       "inputsize": "$slot:main_input:amount",
       "tool": "$slot:tool_input:ingredient||$field:tool:ingredient",
-      "output": "$slot:output_item:item_stack",
+      "output": "$slot:output_item:item_legacy",
       "addedoutput": [
         "$slot:secondary_output:bm_added_output"
       ],
       "inputFluid": "$slot:input_fluid:fluid_ingredient",
-      "outputFluid": "$slot:output_fluid:fluid_stack||$field:outputFluid:create_fluid",
+      "outputFluid": "$slot:output_fluid:fluid_ingredient||$field:outputFluid:create_fluid",
       "consumeingredient": "$field:consumeIngredient"
     }
   }

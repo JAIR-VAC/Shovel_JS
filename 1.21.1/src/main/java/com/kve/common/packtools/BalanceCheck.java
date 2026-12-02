@@ -14,18 +14,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Revision de balance del pack. No opina de gustos: marca lo que
- * es objetivamente un problema o casi seguro un error de tipeo.
+ * Pack balance check. It doesn't judge taste: it flags what is objectively a problem or almost certainly
+ * a typo.
  * <ul>
- *   <li><b>Bucles de duplicacion</b>: A se convierte en B y B vuelve a A dejando
- *       mas de lo que habia (ej. una receta nueva "1 bloque -> 10 lingotes" contra
- *       la vanilla "9 lingotes -> 1 bloque"). Se miran las recetas del pack contra
- *       si mismas y contra las del juego que pase la pantalla.</li>
- *   <li><b>Valores que el juego recorta en silencio</b>: vida de mob &gt; 1024,
- *       dano &gt; 2048, armadura &gt; 30... el atributo vanilla tiene ese tope y el
- *       numero escrito nunca se aplica.</li>
- *   <li><b>Fuera de escala</b>: armas y armaduras muy por encima de netherite,
- *       salidas de receta de mas de 64.</li>
+ *   <li><b>Duplication loops</b>: A turns into B and B back into A leaving more than there was (e.g. a
+ *       new "1 block -> 10 ingots" recipe against vanilla's "9 ingots -> 1 block"). Pack recipes are
+ *       checked against themselves and against the game recipes the screen passes in.</li>
+ *   <li><b>Values the game silently clamps</b>: mob health &gt; 1024, damage &gt; 2048, armor &gt; 30...
+ *       the vanilla attribute has that cap and the typed number is never applied.</li>
+ *   <li><b>Out of scale</b>: weapons and armor far above netherite, recipe outputs above 64.</li>
  * </ul>
  */
 public final class BalanceCheck {
@@ -36,7 +33,7 @@ public final class BalanceCheck {
 
     public record Finding(Severity severity, String area, String where, String key, List<String> args) {}
 
-    /** Una conversion simple: {@code inCount()} de un solo item -> {@code outCount()} de otro. */
+    /** A simple conversion: {@code inCount()} of a single item -> {@code outCount()} of another. */
     public record Conversion(String input, int inCount, String output, int outCount, String source) {}
 
     static final double MAX_HEALTH = 1024, MAX_ATTACK = 2048, MAX_ARMOR = 30, MAX_TOUGHNESS = 20;
@@ -58,10 +55,7 @@ public final class BalanceCheck {
         return out;
     }
 
-    /**
-     * Pares A->B (del pack) y B->A (del pack o del juego) cuya vuelta completa
-     * deja mas A del que entro: (outB/inA) * (outA/inB) &gt; 1.
-     */
+    /** A->B (from the pack) and B->A (pack or game) pairs whose round trip leaves more A than went in: (outB/inA) * (outA/inB) &gt; 1. */
     public static List<Finding> dupeLoops(List<Conversion> pack, List<Conversion> game) {
         List<Finding> out = new ArrayList<>();
         Map<String, List<Conversion>> byInput = new HashMap<>();

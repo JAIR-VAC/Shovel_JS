@@ -14,10 +14,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Informe de texto con filas de color, resumen arriba y acciones
- * abajo - lo comparten "Probar el pack", "Revision de balance" y "Guia del pack".
- * El contenido lo arma un {@link Supplier} que se vuelve a llamar con
- * "Revisar de nuevo" (o solo, tras {@link #rerunAfter()}).
+ * Text report with colored rows, a summary on top and actions at the bottom, shared by "Test the
+ * pack", "Balance review" and "Pack guide". The content comes from a {@link Supplier} called again on
+ * "Check again" (or automatically, after {@link #rerunAfter()}).
  */
 @OnlyIn(Dist.CLIENT)
 public class PackReportScreen extends Screen {
@@ -26,7 +25,7 @@ public class PackReportScreen extends Screen {
 
     public record Report(String summary, int summaryColor, List<Row> rows) {}
 
-    /** Boton extra: texto ya traducido y lo que hace (recibe esta pantalla). */
+    /** Extra button: already translated text and what it does (receives this screen). */
     public record Action(String label, Consumer<PackReportScreen> run) {}
 
     private static final int W = 460;
@@ -62,7 +61,7 @@ public class PackReportScreen extends Screen {
         scroll = Math.min(scroll, maxScroll());
     }
 
-    /** Vuelve a armar el informe dentro de {@code ms} (ej. despues de mandar /reload). */
+    /** Rebuilds the report within {@code ms} (e.g. after sending /reload). */
     public void rerunAfter(long ms, String waitingMsg) {
         rerunAt = System.currentTimeMillis() + ms;
         flash(waitingMsg, KveGuiStyle.TEXT_LABEL);

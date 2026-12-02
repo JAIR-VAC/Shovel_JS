@@ -7,39 +7,39 @@ public final class ListKeyNav {
     private int cursor = -1;
     private boolean keyboardDriven = false;
 
-    /** Indice seleccionado por teclado en la lista FILTRADA, o -1 si el cursor esta inactivo. */
+    /** Keyboard-selected index in the FILTERED list, or -1 if the cursor is inactive. */
     public int cursor() { return cursor; }
 
     public boolean active() { return cursor >= 0; }
 
-    /** True si {@code index} es la fila marcada por teclado - para el resaltado en render(). */
+    /** True if {@code index} is the keyboard-marked row, for the highlight in render(). */
     public boolean isCursor(int index) { return cursor >= 0 && cursor == index; }
 
-    /** True si hay que dibujar el tooltip junto a la celda marcada: cursor activo Y movido por teclado (no por un click). */
+    /** True if the tooltip should be drawn next to the marked cell: cursor active AND moved by keyboard (not by a click). */
     public boolean showCursorTooltip() { return cursor >= 0 && keyboardDriven; }
 
-    /** Desactiva el cursor (query nueva, lista recargada, etc.). */
+    /** Deactivates the cursor (new query, reloaded list, etc.). */
     public void reset() { cursor = -1; keyboardDriven = false; }
 
-    /** Deja el cursor dentro de la lista actual (o inactivo si quedo afuera). */
+    /** Keeps the cursor inside the current list (or inactive if it ended up outside). */
     public void clamp(int size) {
         if (cursor >= size) cursor = size - 1;
         if (cursor < 0) cursor = -1;
     }
 
-    /** ENTER (principal o del pad numerico). */
+    /** ENTER (main or numpad). */
     public static boolean isConfirm(int key) {
         return key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER;
     }
 
     /**
-     * Mueve el cursor y arrastra el scroll para que siga visible.
+     * Moves the cursor and drags the scroll so it stays visible.
      *
-     * @param size        tamaño de la lista filtrada
-     * @param cols        columnas de la grilla (1 para una lista vertical)
-     * @param visibleRows filas visibles a la vez
-     * @param bar         scrollbar de la screen (puede ser null)
-     * @return true si la tecla se consumio (la screen debe devolver true)
+     * @param size        size of the filtered list
+     * @param cols        grid columns (1 for a vertical list)
+     * @param visibleRows rows visible at once
+     * @param bar         the screen's scroll bar (may be null)
+     * @return true if the key was consumed (the screen must return true)
      */
     public boolean keyPressed(int key, int size, int cols, int visibleRows, ScrollBar bar) {
         if (size <= 0) return false;
@@ -73,7 +73,7 @@ public final class ListKeyNav {
         }
     }
 
-    /** Pone el cursor en {@code index} (por ejemplo tras un click) y lo deja visible. */
+    /** Puts the cursor at {@code index} (e.g. after a click) and keeps it visible. */
     public void setCursor(int index, int size, int cols, int visibleRows, ScrollBar bar) {
         move(index, size, Math.max(1, cols), visibleRows, bar);
         keyboardDriven = false;

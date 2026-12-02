@@ -12,7 +12,7 @@ import net.minecraft.world.item.TridentItem;
 public final class KubeJsItemAttrSupport {
     private KubeJsItemAttrSupport() {}
 
-    /** True si KubeJS 1.20.1 puede editar los atributos por defecto de este item. */
+    /** True if KubeJS can edit this item's default attributes. */
     public static boolean supportsAttributeEdits(Item item) {
         return item instanceof SwordItem
                 || item instanceof DiggerItem
@@ -21,10 +21,9 @@ public final class KubeJsItemAttrSupport {
     }
 
     /**
-     * Version por id, para el exporter (que solo tiene el string). Devuelve
-     * {@code true} - "no advertir" - cuando no se puede saber: id mal
-     * formado, id que no esta en el registry, o registry aun sin poblar
-     * (JUnit sin bootstrap). Un falso aviso es peor que ningun aviso.
+     * By-id version for the exporter (which only has the string). Returns {@code true} ("don't warn") when
+     * it can't tell: malformed id, id not in the registry, or registry not populated yet (JUnit without
+     * bootstrap). A false warning is worse than no warning.
      */
     public static boolean supportsAttributeEdits(String itemId) {
         if (itemId == null || itemId.isBlank()) return true;

@@ -3,22 +3,14 @@ package com.kve.client.gui;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Horizontal min/max range widget - .
- * Went with a real slider (this class) instead of the EditBox pair
- * offered as an alternative, since it's the same amount of code and reads
- * better for "pick a vertical band" than two raw number fields do.
+ * Horizontal min/max range widget, clearer than two raw number fields for picking a vertical band.
  * <p>
- * Same shape as {@link ScrollBar}/{@link ResizeHandle}: a standalone class
- * with its own {@code render}/{@code mouseClicked()}/{@code mouseDragged()}/
- * {@code mouseReleased()}, not a vanilla {@code AbstractWidget} - this codebase
- * doesn't route custom drag widgets through vanilla's widget system anywhere
- * else, so this doesn't either (see {@code ScrollBar}'s own class doc
- * history for why: vanilla's widget click/drag lifecycle doesn't map well
- * onto "two independent draggable handles on one track").
+ * Same shape as {@link ScrollBar}/{@link ResizeHandle}: a standalone class with its own
+ * {@code render}/{@code mouseClicked()}/{@code mouseDragged()}/{@code mouseReleased()}, not a vanilla
+ * {@code AbstractWidget}: vanilla's click/drag lifecycle doesn't map well onto two independent
+ * handles on one track.
  * <p>
- * Two callers today: {@code OreVeinEditScreen} (minY/maxY, bound to
- * Minecraft's build limits) and, later, any {@code TerrainPreset} override
- * that exposes a height range.
+ * Used by {@code OreVeinEditScreen} (minY/maxY, bound to Minecraft's build limits).
  */
 public class RangeSlider {
 
@@ -48,7 +40,7 @@ public class RangeSlider {
     public int getMin() { return valueMin; }
     public int getMax() { return valueMax; }
 
-    /** Clamps to [boundMin, boundMax] and keeps min &lt;= max, same cross-validation the EditBox-pair alternative would have needed. */
+    /** Clamps to [boundMin, boundMax] and keeps min &lt;= max. */
     public void setValues(int min, int max) {
         valueMin = clampBound(min);
         valueMax = clampBound(max);

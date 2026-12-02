@@ -24,16 +24,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Global script binding registered as "ShovelAPI" by KveKubeJSPlugin. Every
- * method here is something a KubeJS script literally cannot do today
- * without hand-rolling it (or without pulling in a whole GUI-only class),
- * either because vanilla KubeJS's own API doesn't expose it, or because the
- * logic already lives buried inside one of KVE's screens.
+ * Global script binding registered as "ShovelAPI" by KveKubeJSPlugin. Each method is something a KubeJS
+ * script can't do on its own, because KubeJS's API doesn't expose it or the logic lives inside one of
+ * KVE's screens.
  *
- * IMPORTANT: this class is only ever loaded by KubeJS's own ServiceLoader,
- * as a consequence of KveKubeJSPlugin#registerBindings being called - see
- * KveIntegrations for why that makes importing NBT/etc classes here safe
- * even though KVE has no hard dependency on KubeJS.
+ * Only loaded as a consequence of KveKubeJSPlugin#registerBindings, so importing NBT/etc classes here is
+ * safe even though KVE doesn't hard-depend on KubeJS (see KveIntegrations).
  */
 public class KveScriptAPI {
 
@@ -136,13 +132,10 @@ public class KveScriptAPI {
     }
 
     /**
-     * From now on, {@code blockId} can only be broken (with drops) by a
-     * player holding exactly {@code itemId} - any other item is treated as
-     * "wrong tool" (very slow, no drops), regardless of what tags it has.
-     * Re-registering the same block replaces its requirement. Meant to be
-     * called every time your script (re)runs - see
-     * {@link #clearExactToolRequirements()} to wipe stale entries first if
-     * your script conditionally decides which blocks get a requirement.
+     * From now on, {@code blockId} can only be broken (with drops) by a player holding exactly {@code itemId};
+     * any other item is treated as "wrong tool" (very slow, no drops), whatever its tags. Re-registering the
+     * same block replaces its requirement. Meant to be called every time the script runs; see
+     * {@link #clearExactToolRequirements()} to clear old entries first.
      * <pre>
      * ShovelAPI.requireExactTool('kve:sealed_vault_door', 'kve:vault_key')
      * </pre>
@@ -159,17 +152,14 @@ public class KveScriptAPI {
         ExactToolRequirements.unregister(blockId);
     }
 
-    /** Wipes every exact-tool requirement - call at the top of your registration script before re-adding, so a since-removed line in the script actually takes effect on the next reload instead of leaving a stale requirement active. */
+    /** Clears every exact-tool requirement. Call it at the top of the registration script before re-adding, so a line removed from the script takes effect on the next reload. */
     public static void clearExactToolRequirements() {
         ExactToolRequirements.clearAll();
     }
 
     /**
-     * From now on, {@code blockId} can only be broken (with drops) by a
-     * player holding a real netherite-tier tool - enforced via Forge hooks
-     * ({@code NetheriteTierEnforcer}), the same real mechanism
-     * {@link #requireExactTool(String, String)} already uses for a
-     * different kind of requirement vanilla can't express.
+     * From now on, {@code blockId} can only be broken (with drops) by a player holding a netherite-tier tool,
+     * enforced via Forge hooks ({@code NetheriteTierEnforcer}), like {@link #requireExactTool(String, String)}.
      * <pre>
      * ShovelAPI.requireNetheriteTier('kve:reinforced_vault_wall')
      * </pre>
@@ -182,7 +172,7 @@ public class KveScriptAPI {
         com.kve.common.blockrules.NetheriteTierRequirements.unregister(blockId);
     }
 
-    /** Wipes every netherite-tier requirement - same reload-hygiene reasoning as {@link #clearExactToolRequirements()}. */
+    /** Clears every netherite-tier requirement - same reload reasoning as {@link #clearExactToolRequirements()}. */
     public static void clearNetheriteTierRequirements() {
         com.kve.common.blockrules.NetheriteTierRequirements.clearAll();
     }
@@ -190,30 +180,18 @@ public class KveScriptAPI {
     // -----------------------------------------------------------------
     // Modded machine recipes WITHOUT that mod's KubeJS addon.
     //
-    // Normally, adding a recipe for e.g. Mekanism's crushing machine or
-    // Create's mixer needs a purpose-built KubeJS addon (KubeJS Mekanism,
-    // KubeJS Create,...) installed alongside the base mod, because those
-    // addons are what give you a typed builder function
-    // (event.recipes.mekanism.crushing(...)) and register the recipe
-    // serializer's schema with KubeJS. Without the addon you're stuck
-    // hand-writing the raw recipe JSON yourself with event.custom({...}),
-    // no fluid/tag helpers, no validation, no idea what fields the type
-    // even wants.
+    // A recipe for e.g. Mekanism's crusher or Create's mixer normally needs the mod's KubeJS addon (KubeJS
+    // Mekanism, KubeJS Create...), which provides the typed builder (event.recipes.mekanism.crushing(...)).
+    // Without it you hand-write raw JSON with event.custom({...}), with no helpers or validation.
     //
-    // This reuses the exact same engine the GUI's Machine Recipe editor
-    // already uses for this (RecipeData.RecipeType.CUSTOM_MACHINE + typed
-    // MachineSlot inputs/outputs + KubeJSExporter's own semantic
-    // validation) - it works for ANY recipe serializer id, addon or not,
-    // because it writes the recipe as a plain datapack-style JSON file via
-    // event.custom() under the hood, the same thing the addon's builder
-    // would ultimately produce. If a recipe_types descriptor (see
-    // RecipeTypeDescriptor/RecipeTypeDescriptorRegistry,
-    // kubejs/data/kve/recipe_types/*.json) exists for recipeTypeId, extra
-    // fields in extraJson get validated against it; if not, extraJson is
-    // still accepted, just without that extra layer of checking.
+    // This uses the same engine as the GUI's Machine Recipe editor (RecipeType.CUSTOM_MACHINE + typed
+    // MachineSlot inputs/outputs + KubeJSExporter's validation). It works for ANY recipe serializer id,
+    // because it writes a datapack-style JSON through event.custom(), which is what the addon's builder
+    // produces in the end. If a recipe_types descriptor (kubejs/data/kve/recipe_types/*.json) exists for
+    // recipeTypeId, extraJson is validated against it; otherwise extraJson is accepted unchecked.
     // -----------------------------------------------------------------
 
-    /** An ITEM slot for {@link #addMachineRecipe()}. Returns null (logged, not thrown - so a script loop building many slots doesn't die on the first typo) if itemId isn't a real registered item. */
+    /** An ITEM slot for {@link #addMachineRecipe()}. Returns null (logged, not thrown, so a script loop building many slots doesn't stop at the first typo) if itemId isn't a registered item. */
     public static RecipeData.MachineSlot itemSlot(String itemId, int count) {
         ResourceLocation rl = ResourceLocation.tryParse(itemId);
         if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) {
@@ -227,7 +205,7 @@ public class KveScriptAPI {
         return slot;
     }
 
-    /** A FLUID slot for {@link #addMachineRecipe()}. Existence of fluidId is checked at recipe-save time, not here (matches how the GUI's own SemanticValidator works). */
+    /** A FLUID slot for {@link #addMachineRecipe()}. fluidId's existence is checked when the recipe is saved, not here (as the GUI's SemanticValidator does). */
     public static RecipeData.MachineSlot fluidSlot(String fluidId, int amountMb) {
         RecipeData.MachineSlot slot = new RecipeData.MachineSlot();
         slot.type = RecipeData.MachineSlotType.FLUID;
@@ -246,10 +224,8 @@ public class KveScriptAPI {
     }
 
     /**
-     * Adds (or replaces, if recipeId already exists) a recipe for any
-     * modded machine's recipe type, addon or not. Returns validation
-     * errors (empty = success, the recipe was written and is live
-     * immediately - no restart needed, same as any other KubeJS recipe).
+     * Adds (or replaces, if recipeId exists) a recipe for any modded machine's recipe type, addon or not.
+     * Returns validation errors (empty = success; the recipe is live immediately, like any KubeJS recipe).
      * <pre>
      * ShovelAPI.addMachineRecipe(
      *     'kve:ruby_from_crushing',
@@ -267,7 +243,7 @@ public class KveScriptAPI {
         return addMachineRecipe(recipeId, recipeTypeId, inputs, outputs, "");
     }
 
-    /** Same as the 4-arg {@link #addMachineRecipe()}, plus a raw JSON object literal (as a string) merged into the recipe for fields the addon's own builder would normally set - processing time, energy cost, chances, whatever that recipe type needs beyond ingredients/results. Validated against a recipe_types descriptor for recipeTypeId if one is registered. */
+    /** Same as the 4-arg {@link #addMachineRecipe()}, plus a raw JSON object (as a string) merged into the recipe for fields the addon's builder would set: processing time, energy, chances, anything beyond ingredients/results. Validated against a recipe_types descriptor for recipeTypeId if one is registered. */
     public static List<String> addMachineRecipe(String recipeId, String recipeTypeId, List<RecipeData.MachineSlot> inputs, List<RecipeData.MachineSlot> outputs, String extraJson) {
         RecipeData d = new RecipeData();
         d.recipeId = recipeId;
@@ -290,14 +266,10 @@ public class KveScriptAPI {
     }
 
     /**
-     * Registers one attack effect for {@code entityId}: from now on,
-     * whatever that mob hits in melee has {@code chance} probability of
-     * receiving {@code effectId} for {@code durationTicks} at
-     * {@code amplifier}. Adds to (does not replace) whatever's already
-     * registered for {@code entityId} - a mob can have several attack
-     * effects, matching how the Mob Editor GUI's attack-effects list
-     * works. Call {@link #clearAttackEffects(String)} first if your script
-     * wants to replace rather than accumulate on every reload.
+     * Registers one attack effect for {@code entityId}: whatever that mob hits in melee has {@code chance}
+     * probability of receiving {@code effectId} for {@code durationTicks} at {@code amplifier}. Adds to what's
+     * registered (a mob can have several, like the Mob Editor list); call {@link #clearAttackEffects(String)}
+     * first to replace instead of accumulating on every reload.
      * <pre>
      * ShovelAPI.addAttackEffect('minecraft:zombie', 'minecraft:poison', 100, 0, 1.0)
      * </pre>
@@ -311,24 +283,20 @@ public class KveScriptAPI {
         AttackEffectRequirements.register(entityId, new AttackEffectRule(effectId, durationTicks, amplifier, chance));
     }
 
-    /** Removes every attack effect registered for {@code entityId}. */
     public static void clearAttackEffects(String entityId) {
         AttackEffectRequirements.clear(entityId);
     }
 
-    /** Wipes every attack effect for every mob - call at the top of your registration script before re-adding, same reasoning as {@link #clearExactToolRequirements()}. */
+    /** Clears every attack effect for every mob. Call it at the top of the registration script before re-adding, same reasoning as {@link #clearExactToolRequirements()}. */
     public static void clearAllAttackEffects() {
         AttackEffectRequirements.clearAll();
     }
 
     /**
-     * Registers {@code allyEntityId} as an ally of {@code entityId}: from
-     * now on, neither can damage the other in combat (checked both ways -
-     * see {@code AllyRequirements#areAllies}). Adds to (does not replace)
-     * whatever's already registered for {@code entityId} - a mob can have
-     * several allies, matching how the Mob Editor GUI's "Aliados" list
-     * works. Call {@link #clearAllies(String)} first if your script wants
-     * to replace rather than accumulate on every reload.
+     * Registers {@code allyEntityId} as an ally of {@code entityId}: neither can damage the other (checked
+     * both ways, see {@code AllyRequirements#areAllies}). Adds to what's registered (a mob can have several,
+     * like the Mob Editor's "Allies" list); call {@link #clearAllies(String)} first to replace instead of
+     * accumulating on every reload.
      * <pre>
      * ShovelAPI.addAlly('minecraft:wolf', 'minecraft:fox')
      * </pre>
@@ -344,20 +312,16 @@ public class KveScriptAPI {
         AllyRequirements.clear(entityId);
     }
 
-    /** Wipes every ally relationship for every mob - call at the top of your registration script before re-adding, same reasoning as {@link #clearAllAttackEffects()}. */
+    /** Clears every ally relationship for every mob. Call it at the top of the registration script before re-adding, same reasoning as {@link #clearAllAttackEffects()}. */
     public static void clearAllAllies() {
         AllyRequirements.clearAll();
     }
 
     /**
-     * Registers {@code enemyEntityId} as an enemy of {@code entityId}: from
-     * now on, either one will always attack the other on sight (checked
-     * both ways - see {@code EnemyRequirements#areEnemies}). Adds to (does
-     * not replace) whatever's already registered for {@code entityId} - a
-     * mob can have several forced enemies, matching how the Mob Editor
-     * GUI's "Enemigos" list works. Call {@link #clearEnemies(String)}
-     * first if your script wants to replace rather than accumulate on
-     * every reload.
+     * Registers {@code enemyEntityId} as an enemy of {@code entityId}: either one always attacks the other on
+     * sight (checked both ways, see {@code EnemyRequirements#areEnemies}). Adds to what's registered (a mob
+     * can have several, like the Mob Editor's "Enemies" list); call {@link #clearEnemies(String)} first to
+     * replace instead of accumulating on every reload.
      * <pre>
      * ShovelAPI.addEnemy('minecraft:cow', 'minecraft:zombie')
      * </pre>
@@ -373,22 +337,19 @@ public class KveScriptAPI {
         EnemyRequirements.clear(entityId);
     }
 
-    /** Wipes every enemy relationship for every mob - call at the top of your registration script before re-adding, same reasoning as {@link #clearAllAllies()}. */
+    /** Clears every enemy relationship for every mob. Call it at the top of the registration script before re-adding, same reasoning as {@link #clearAllAllies()}. */
     public static void clearAllEnemies() {
         EnemyRequirements.clearAll();
     }
 
     /**
-     * Registra los flags de comportamiento extendido de {@code entityId}
-     * (ver {@code MobBehaviorFlagsEnforcer} para la lista válida y que hace
-     * cada uno). Reemplaza lo que hubiera antes para ese entityId en vez de
-     * acumular - llamar de nuevo con una lista distinta reemplaza la
-     * anterior.
+     * Sets the extended behavior flags of {@code entityId} (see {@code MobBehaviorFlagsEnforcer} for the valid
+     * list and what each does). Replaces whatever was set for that entityId instead of accumulating.
      * <pre>
      * ShovelAPI.setMobBehaviorFlags('minecraft:cow', ['HOSTILE', 'RANGED_ATTACK'])
      * </pre>
-     * @param entityId el entityId del mob, p.ej. "minecraft:cow"
-     * @param flags    lista de flags (String[] o array JS) - valores válidos:
+     * @param entityId the mob's entityId, e.g. "minecraft:cow"
+     * @param flags    list of flags (String[] or JS array) - valid values:
      *                 GRIEFS, HOSTILE, NEUTRAL, PASSIVE, FLEES_PLAYER, RANGED_ATTACK
      */
     public static void setMobBehaviorFlags(String entityId, String[] flags) {
@@ -397,33 +358,31 @@ public class KveScriptAPI {
         MobBehaviorTypeFlags.register(entityId, new java.util.LinkedHashSet<>(java.util.Arrays.asList(flags)));
     }
 
-    /** Quita todos los flags de comportamiento extendido de {@code entityId}. */
+    /** Removes every extended behavior flag of {@code entityId}. */
     public static void clearMobBehaviorFlags(String entityId) {
         MobBehaviorTypeFlags.clear(entityId);
     }
 
-    /** Wipes every extended behavior flag for every mob - call at the top of your registration script before re-adding, same reasoning as {@link #clearAllEnemies()}. */
+    /** Clears every extended behavior flag for every mob. Call it at the top of the registration script before re-adding, same reasoning as {@link #clearAllEnemies()}. */
     public static void clearAllMobBehaviorFlags() {
         MobBehaviorTypeFlags.clearAll();
     }
 
     /**
-     * Probes {@code menuTypeId} (the addon's registered {@code MenuType}
-     * id, e.g. {@code "mekanism:crushing"} - not necessarily the same id as
-     * the recipe serializer/type) and returns what it found as a plain
-     * script-friendly object:
+     * Probes {@code menuTypeId} (the addon's registered {@code MenuType} id, e.g. {@code "mekanism:crushing"};
+     * not necessarily the recipe serializer id) and returns what it found as a plain script-friendly object:
      * <pre>
      * {
      *   success: boolean,
      *   reason: string | null,       // only set when success is false
- * slots: [ { x: int, y: int, role: "input"|"output" },... ]
+     * slots: [ { x: int, y: int, role: "input"|"output" },... ]
      * }
      * </pre>
-     * Always a PROPOSAL - nothing is written anywhere by this call. Example:
+     * Always a PROPOSAL: this call writes nothing. Example:
      * <pre>
      * let probe = ShovelAPI.probeMenuSlots('mekanism:crushing')
      * if (probe.success) probe.slots.forEach(s => console.log(`${s.role} @ ${s.x},${s.y}`))
-     * else console.log('no se pudo cosechar: ' + probe.reason)
+     * else console.log('could not probe: ' + probe.reason)
      * </pre>
      */
     public static Map<String, Object> probeMenuSlots(String menuTypeId) {
@@ -445,14 +404,14 @@ public class KveScriptAPI {
         return out;
     }
 
-    /** Borra todas las reglas del pack (y deshace los compostables) - el script lo llama primero en cada carga. */
+    /** Clears every pack rule (and undoes the compostables); the script calls it first on every load. */
     public static void clearPackRules() {
         com.kve.common.packrules.PackRulesRuntime.clear();
     }
 
     /**
-     * Hace compostable un item con {@code chance} (0-1) de subir un nivel, o
-     * lo saca de los compostables con 0.
+     * Makes an item compostable with {@code chance} (0-1) of raising one level, or removes it from the
+     * compostables with 0.
      * <pre>ShovelAPI.setCompostable('minecraft:rotten_flesh', 0.3)</pre>
      */
     public static void setCompostable(String itemId, float chance) {
@@ -460,9 +419,8 @@ public class KveScriptAPI {
     }
 
     /**
-     * Impide que un mob aparezca. {@code dimensionsCsv} vacio = todas las
-     * dimensiones; {@code naturalOnly} = solo el spawn natural del mundo
-     * (spawners, huevos, comandos y raids siguen funcionando).
+     * Stops a mob from spawning. Empty {@code dimensionsCsv} = every dimension; {@code naturalOnly} = only the
+     * world's natural spawning (spawners, eggs, commands and raids still work).
      * <pre>ShovelAPI.blockSpawn('minecraft:phantom', '', true)</pre>
      */
     public static void blockSpawn(String entityId, String dimensionsCsv, boolean naturalOnly) {
@@ -470,8 +428,8 @@ public class KveScriptAPI {
     }
 
     /**
-     * Gamerule con la que arranca cada mundo del pack. Se aplica una sola vez
-     * por mundo: si un admin la cambia despues con /gamerule, no vuelve.
+     * Gamerule every world of the pack starts with. Applied once per world: if an admin changes it later
+     * with /gamerule, it isn't reset.
      * <pre>ShovelAPI.defaultGameRule('doInsomnia', 'false')</pre>
      */
     public static void defaultGameRule(String rule, String value) {

@@ -59,7 +59,7 @@ class KubeJSExporterSmithingTest {
         RecipeData d = positionalSmithing("minecraft:smithing_transform", true);
         String js = KubeJSExporter.previewRecipeJS(d);
 
-        // descriptor minecraft:smithing_transform (minecraft.json): JSON nativo con los 3 ingredientes y el resultado
+        // descriptor minecraft:smithing_transform (minecraft.json): native JSON with the 3 ingredients and the result
         String flat = js.replaceAll("\\s+", "");
         assertTrue(flat.contains("\"type\":\"minecraft:smithing_transform\""), js);
         assertTrue(flat.contains("\"template\":{\"item\":\"minecraft:netherite_upgrade_smithing_template\"}"), js);

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** El borrador del editor de trades sobrevive a salir del Studio. */
+/** The trade editor draft survives leaving the Studio. */
 class TradeEditorDraftTest {
 
     @Test

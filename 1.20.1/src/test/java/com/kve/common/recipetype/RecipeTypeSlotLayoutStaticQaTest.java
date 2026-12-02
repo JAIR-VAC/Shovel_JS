@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RecipeTypeSlotLayoutStaticQaTest {
 
     private static final String[] BUNDLED_FILES = {
-            "minecraft.json", "mekanism.json", "create.json", "farmersdelight.json", "tconstruct.json",
+            "minecraft.json", "mekanism.json", "enderio.json", "ae2.json", "create.json", "farmersdelight.json", "tconstruct.json",
             "immersiveengineering.json", "thermal.json", "arsnouveau.json", "goety.json",
             "bloodmagic.json", "botania.json", "botanypots.json", "industrialforegoing.json",
             "powah.json", "projecte.json", "garnished.json", "totemic.json",
@@ -189,7 +189,7 @@ class RecipeTypeSlotLayoutStaticQaTest {
     private static final Set<String> SLOT_FORMATS = Set.of("ingredient", "item_stack", "item_id", "mek_item",
             "fluid_ingredient", "fluid_stack", "chemical", "boxed_chemical", "create_ingredient", "create_result",
             "if_fluid", "amount", "chance",
-            "block", "id_stack", "forge_fluid", "astra_fluid", "counted_ingredient", "de_catalyst",
+            "block", "id_stack", "forge_fluid", "astra_fluid", "counted_ingredient", "sized_ingredient", "fd_chance_result", "de_catalyst",
             "entity_id", "astra_fluid_ingredient", "apoth_salvage",
             "wrapped_ingredient", "ars_crush_result", "bm_added_output",
             "irons_fluid",

@@ -18,10 +18,9 @@ public final class PendingChangeManager {
     private static final List<Listener> listeners = new ArrayList<>();
 
     /**
-     * Permission gate used by {@link #applyMatching()}. In production it's always
-     * {@code ClientPermissionState::canApply}; tests swap it via
-     * {@link #setApplyPermissionForTests()} because the real check calls
-     * {@code Minecraft.getInstance()}, which is null in headless JUnit.
+     * Permission gate used by {@link #applyMatching()}. In production it is always
+     * {@code ClientPermissionState::canApply}; tests swap it via {@link #setApplyPermissionForTests()}
+     * because the real check calls {@code Minecraft.getInstance()}, which is null in headless JUnit.
      */
     private static BooleanSupplier applyPermission = com.kve.client.permission.ClientPermissionState::canApply;
 
@@ -87,11 +86,9 @@ public final class PendingChangeManager {
     }
 
     /**
-     * Defensive-copy snapshot of every queued entry for one domain, in
-     * queue order. a
-     * screen needs the actual {@link PendingChange} objects (not just a
-     * count) to read their {@link PendingChange#oldScript()}/{@link PendingChange#newScript()}
-     * suppliers and build a diff before calling {@link #applyDomain()}.
+     * Defensive-copy snapshot of every queued entry of one domain, in queue order. Screens need the
+     * {@link PendingChange} objects (not just a count) to read their {@link PendingChange#oldScript()}/
+     * {@link PendingChange#newScript()} suppliers and build a diff before {@link #applyDomain()}.
      */
     public static List<PendingChange> entriesForDomain(PendingDomain domain) {
         List<PendingChange> out = new ArrayList<>();
@@ -99,17 +96,15 @@ public final class PendingChangeManager {
         return out;
     }
 
-    /** True if at least one queued entry in this domain has diff suppliers attached (see {@link PendingChange#hasDiff()}) - screens use this to decide whether Apply should offer "Ver diff" before writing. */
+    /** True if at least one queued entry of this domain has diff suppliers (see {@link PendingChange#hasDiff()}): screens use it to decide whether Apply offers "View diff" before writing. */
     public static boolean domainHasDiff(PendingDomain domain) {
         for (PendingChange c : queue) if (c.domain() == domain && c.hasDiff()) return true;
         return false;
     }
 
     /**
-     * Every domain that currently has at least one queued entry. A screen's
-     * Apply button can compare this against its own domain to tell whether
-     * pressing Apply would also touch tickets queued by a different editor,
-     * and warn before doing so instead of silently sweeping them in.
+     * Every domain with at least one queued entry. A screen's Apply button compares this with its own
+     * domain to tell whether Apply would also touch changes queued by another editor, and warns first.
      */
     public static Set<PendingDomain> domainsPresent() {
         EnumSet<PendingDomain> present = EnumSet.noneOf(PendingDomain.class);
@@ -135,7 +130,7 @@ public final class PendingChangeManager {
         notifyListeners();
     }
 
-    /** Discards only the queued entries belonging to one domain, leaving every other domain's tickets untouched. */
+    /** Discards only the queued entries of one domain, leaving every other domain untouched. */
     public static void discardDomain(PendingDomain domain) {
         discardMatching(c -> c.domain() == domain);
     }
@@ -149,22 +144,18 @@ public final class PendingChangeManager {
     }
 
     /**
-     * Applies every queued entry (writes to disk). If an individual
-     * change's onApply() throws, that one entry is kept in the queue (so the
-     * draft isn't silently lost) and everything else still goes through -
-     * one bad recipe shouldn't block forty good ones.
+     * Applies every queued entry (writes to disk). If one change's onApply() throws, that entry stays
+     * queued (so the draft isn't lost) and everything else still goes through: one bad recipe shouldn't
+     * block forty good ones.
      */
     public static ApplyResult applyAll() {
         return applyMatching(c -> true);
     }
 
     /**
-     * Applies only the queued entries belonging to one domain.
-     * Every other domain's tickets stay queued exactly as they were - this
-     * is what lets a screen's Apply button act on just its own tab instead
-     * of forcing {@link #applyAll()}'s "everything, right now" scope.
-     * Same partial-failure behaviour as {@link #applyAll()}: an entry whose
-     * onApply() throws stays in the queue instead of being silently dropped.
+     * Applies only the queued entries of one domain; every other domain stays queued as it was, so a
+     * screen's Apply button acts on its own tab only. Same partial-failure behavior as
+     * {@link #applyAll()}: an entry whose onApply() throws stays queued.
      */
     public static ApplyResult applyDomain(PendingDomain domain) {
         return applyMatching(c -> c.domain() == domain);
@@ -207,16 +198,15 @@ public final class PendingChangeManager {
     }
 
     /**
-     * Resultado de un Aplicar. ademas del viejo {@code requiresRestart}
-     * cuenta cuantos cambios aplicados entran en efecto en vivo, con /reload o al
-     * volver a entrar al mundo (ver {@link ApplyMode}), y que dominios piden
-     * reinicio - {@link ApplyFeedback} arma el mensaje con eso.
+     * Result of an Apply: besides {@code requiresRestart}, how many applied changes take effect live,
+     * with /reload or on re-entering the world (see {@link ApplyMode}), and which domains need a restart;
+     * {@link ApplyFeedback} builds the message from that.
      */
     public record ApplyResult(int appliedCount, List<PendingChange> failed, boolean requiresRestart,
                               int liveCount, int reloadCount, int restartCount, Set<PendingDomain> restartDomains,
                               List<PendingChange> applied) {
         public boolean allSucceeded() { return failed.isEmpty(); }
-        /** True si algo aplicado necesita /reload para verse. */
+        /** True if something applied needs /reload to show. */
         public boolean needsReload() { return reloadCount > 0; }
     }
 
@@ -224,8 +214,8 @@ public final class PendingChangeManager {
         try {
             r.run();
         } catch (Exception ignored) {
-            // Discard callbacks are best-effort reverts of in-memory state;
-            // a failure here must not block the rest of the discard batch.
+            // Discard callbacks are best-effort reverts of in-memory state; a failure here must not block the
+            // rest of the discard batch.
         }
     }
 

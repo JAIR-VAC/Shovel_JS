@@ -6,16 +6,16 @@ import com.kve.common.kubejs.SemanticValidator;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Borrador de un fluido nuevo: mismo criterio que {@link CustomBlockDraft} (id siempre bajo {@link CraftEditorMod#NS}). */
+/** Draft of a new fluid: same rules as {@link CustomBlockDraft} (id always under {@link CraftEditorMod#NS}). */
 public final class CustomFluidDraft {
 
     public String id = "";
     public String displayName = "";
-    /** Color RGB (sin alfa) con el que KubeJS tine la textura de agua y el cubo. */
+    /** RGB color (no alpha) KubeJS tints the water texture and the bucket with. */
     public int color = 0x3F76E4;
-    /** Espeso como la lava (textura densa) en vez de fino como el agua. */
+    /** Thick like lava (dense texture) instead of thin like water. */
     public boolean thick = false;
-    /** Registra tambien el cubo para recogerlo. */
+    /** Also registers the bucket to pick it up. */
     public boolean bucket = true;
     public String tags = "";
 

@@ -9,16 +9,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Autocompletado con contexto para el editor de codigo, sin
- * depender de otro mod ni de VSCode. Logica pura, sin registries: {@link CodeEditorScreen} le pasa las
- * lineas y los ids, asi se puede testear sin Minecraft.
+ * Context-aware autocomplete for the code editor, with no dependency on other mods or VSCode. Pure
+ * logic without registries: {@link CodeEditorScreen} passes the lines and ids, so it can be tested
+ * without Minecraft.
  * <p>
- * Lo que mas ayuda es saber que metodos tiene {@code event}
- * segun el evento en el que esta el cursor. {@link #enclosingEvent()} encuentra
- * la llamada {@code XxxEvents.yyy(} cuyo parentesis sigue abierto en el cursor,
- * y {@link #eventMembers()} devuelve los metodos de ese evento. Solo se listan
- * llamadas que el editor ya usaba como snippets verificados, mas los getters
- * comunes de los eventos de entidad/jugador/servidor.
+ * The most useful part is knowing which methods {@code event} has for the event the cursor is in.
+ * {@link #enclosingEvent()} finds the {@code XxxEvents.yyy(} call whose parenthesis is still open at
+ * the cursor, and {@link #eventMembers()} returns that event's methods. Only calls the editor already
+ * used as verified snippets are listed, plus the common getters of entity/player/server events.
  */
 public final class ScriptCompletions {
 
@@ -55,10 +53,9 @@ public final class ScriptCompletions {
     private static final List<String> SERVER_MEMBERS = List.of("event.server");
 
     /**
-     * Evento ({@code "ServerEvents.recipes"}...) cuyo callback contiene la
-     * posicion {@code (line, col)}, o null. Toma la llamada mas cercana hacia
-     * arriba cuyo parentesis de apertura sigue sin cerrar en el cursor, asi un
-     * evento ya cerrado mas arriba no se confunde con el actual.
+     * Event ({@code "ServerEvents.recipes"}...) whose callback contains the position {@code (line, col)},
+     * or null. Takes the nearest call upward whose opening parenthesis is still open at the cursor, so an
+     * event closed further up is not mistaken for the current one.
      */
     public static String enclosingEvent(List<String> lines, int line, int col) {
         if (lines == null || line < 0 || line >= lines.size()) return null;
@@ -105,7 +102,7 @@ public final class ScriptCompletions {
         return depth;
     }
 
-    /** Metodos/propiedades de {@code event} dentro de ese evento; vacio si no se conoce. */
+    /** Methods/properties of {@code event} inside that event; empty if unknown. */
     public static List<String> eventMembers(String event) {
         if (event == null) return List.of();
         List<String> known = MEMBERS.get(event);
@@ -116,7 +113,7 @@ public final class ScriptCompletions {
         return List.of();
     }
 
-    /** True dentro de {@code ServerEvents.tags}: ahi el primer argumento es un tag id sin '#'. */
+    /** True inside {@code ServerEvents.tags}: there the first argument is a tag id without '#'. */
     public static boolean isTagEvent(String event) {
         return "ServerEvents.tags".equals(event);
     }
@@ -135,7 +132,7 @@ public final class ScriptCompletions {
         }
     }
 
-    /** Filtra {@code candidates} por {@code needle} (contiene, sin mayusculas). */
+    /** Filters {@code candidates} by {@code needle} (contains, case-insensitive). */
     public static List<String> filter(List<String> candidates, String needle) {
         String n = needle == null ? "" : needle.toLowerCase(Locale.ROOT);
         List<String> out = new ArrayList<>();

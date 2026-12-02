@@ -275,7 +275,7 @@ public class OreVeinEditScreen extends Screen {
         }
 
         if (!flashMsg.isEmpty() && System.currentTimeMillis() - flashAt < 4500) {
-            KveGuiStyle.drawTextSafe(g, flashMsg, L + 8, T + guiH() - 30, GUI_W - 16, 0xFFFF6666);
+            KveGuiStyle.drawTextSafe(g, flashMsg, L + 8, T + guiH() - 30, GUI_W - 16, KveGuiStyle.TEXT_ERROR);
         }
 
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);

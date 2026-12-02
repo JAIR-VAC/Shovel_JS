@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 public final class EventTemplates {
     private EventTemplates() {}
 
-    /** One offered template: a name/description (as lang keys, resolved by the picker) plus a factory for a fresh draft. */
+    /** One offered template: a name/description (lang keys, resolved by the picker) plus a factory for a fresh draft. */
     public static final class Template {
         public final String nameKey;
         public final String descKey;
@@ -21,11 +21,11 @@ public final class EventTemplates {
             this.factory = factory;
         }
 
-        /** Fresh, independent {@link EventEntry} draft - see class doc on why this isn't a cached singleton. */
+        /** Fresh, independent {@link EventEntry} draft - see the class doc on why this isn't a cached singleton. */
         public EventEntry create() { return factory.get(); }
     }
 
-    /** All templates, in the display order lists them. */
+    /** All templates, in display order. */
     public static List<Template> all() {
         List<Template> list = new ArrayList<>();
         list.add(new Template("gui.kve.event.template.welcome_kit.name", "gui.kve.event.template.welcome_kit.desc", EventTemplates::welcomeKit));
@@ -33,11 +33,8 @@ public final class EventTemplates {
         list.add(new Template("gui.kve.event.template.biome_warning.name", "gui.kve.event.template.biome_warning.desc", EventTemplates::biomeWarning));
         list.add(new Template("gui.kve.event.template.hunt_achievement.name", "gui.kve.event.template.hunt_achievement.desc", EventTemplates::huntAchievement));
         list.add(new Template("gui.kve.event.template.staff_manual.name", "gui.kve.event.template.staff_manual.desc", EventTemplates::staffManual));
-        // Nuevas plantillas: cada una cubre a proposito un Trigger/Condition/
-        // Action que ninguna plantilla anterior ejercitaba (ver tabla en el
-        // comentario de cada metodo), asi que entre todas dejan los 6
-        // TriggerType, los 4 ConditionType y los 6 ActionType con al menos
-        // un ejemplo elegible desde "+ Nuevo evento" -> plantillas.
+        // Together the templates cover all 6 TriggerType, 4 ConditionType and 6 ActionType values with at
+        // least one example selectable from "+ New event" -> templates (see each method's comment).
         list.add(new Template("gui.kve.event.template.returning_player.name", "gui.kve.event.template.returning_player.desc", EventTemplates::returningPlayer));
         list.add(new Template("gui.kve.event.template.night_ambush.name", "gui.kve.event.template.night_ambush.desc", EventTemplates::nightAmbush));
         list.add(new Template("gui.kve.event.template.server_announcement.name", "gui.kve.event.template.server_announcement.desc", EventTemplates::serverAnnouncement));
@@ -45,13 +42,8 @@ public final class EventTemplates {
         list.add(new Template("gui.kve.event.template.creative_builder_greeting.name", "gui.kve.event.template.creative_builder_greeting.desc", EventTemplates::creativeBuilderGreeting));
         list.add(new Template("gui.kve.event.template.staff_login_notice.name", "gui.kve.event.template.staff_login_notice.desc", EventTemplates::staffLoginNotice));
 
-        // 15 plantillas nuevas, cada una
-        // elegida para ejercitar al menos una pieza de X1 (trigger, condition
-        // o action) que ninguna plantilla anterior usaba - ver comentario de
-        // cada metodo. ITEM_PICKUP/ITEM_CRAFT quedan afuera de las plantillas
-        // a proposito: todavia son un stub sin
-        // export real, asi que una plantilla con ese trigger nunca dispararia
-        // en juego.
+        // ITEM_PICKUP/ITEM_CRAFT are left out of the templates on purpose: they are still stubs without
+        // a real export, so a template with that trigger would never fire in game.
         list.add(new Template("gui.kve.event.template.welcome_rules.name", "gui.kve.event.template.welcome_rules.desc", EventTemplates::welcomeRules));
         list.add(new Template("gui.kve.event.template.first_night_torch.name", "gui.kve.event.template.first_night_torch.desc", EventTemplates::firstNightTorch));
         list.add(new Template("gui.kve.event.template.first_death_help.name", "gui.kve.event.template.first_death_help.desc", EventTemplates::firstDeathHelp));
@@ -334,9 +326,7 @@ public final class EventTemplates {
     }
 
     // =====================================================================
-    // - ver comentario de
-    // EventTemplates#all sobre por que estas 15 y qué pieza nueva ejercita
-    // cada una.
+    // See EventTemplates#all for which new piece each of these templates exercises.
     // =====================================================================
 
     private static EventEntry welcomeRules() {

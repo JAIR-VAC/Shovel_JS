@@ -46,16 +46,14 @@ public final class StructureChangeLog {
     public record Entry(long timestamp, PendingChange.Action action, String structureId) {}
 
     /**
-     * One row per distinct {@code structureId()} - the state {@link #snapshotGrouped()}
-     * shows in the main "Cambiadas" list instead of one row per {@link #record}
-     * call. {@code lastTimestamp}/{@code lastAction} are that structure's most
-     * recent entry; {@code count} is how many entries it has in the underlying
-     * (capped-at-{@link #MAX_ENTRIES}) log. See {@link #snapshotForStructure()}
-     * for the per-structure "its own history section" this collapses into.
+     * One row per distinct {@code structureId()}: what {@link #snapshotGrouped()} shows in the main
+     * "Changed" list. {@code lastTimestamp}/{@code lastAction} are that structure's latest entry; {@code count}
+     * is how many entries it has in the log (capped at {@link #MAX_ENTRIES}). See
+     * {@link #snapshotForStructure()} for the per-structure history it collapses.
      */
     public record GroupedEntry(String structureId, long lastTimestamp, PendingChange.Action lastAction, int count) {}
 
-    /** Appends one entry. Called only after a structure write actually succeeded. */
+    /** Appends one entry. Called only after a structure write succeeded. */
     public static void record(PendingChange.Action action, String structureId) {
         ensureLoaded();
         entries.add(new Entry(System.currentTimeMillis(), action, structureId));
@@ -64,7 +62,7 @@ public final class StructureChangeLog {
         notifyListeners();
     }
 
-    /** Newest-first snapshot for display. NOT what the main "Cambiadas" list renders any more - see {@link #snapshotGrouped()} - but still the source {@link #snapshotForStructure(String)} filters. */
+    /** Newest-first snapshot of every entry; the source {@link #snapshotForStructure(String)} filters. The main "Changed" list uses {@link #snapshotGrouped()}. */
     public static List<Entry> snapshot() {
         ensureLoaded();
         List<Entry> copy = new ArrayList<>(entries);
@@ -73,15 +71,11 @@ public final class StructureChangeLog {
     }
 
     /**
-     * Newest-first, ONE row per distinct {@code structureId()} - what the main
-     * "Cambiadas" list now renders, so editing the same structure repeatedly
-     * doesn't push a new row in every time. A structure's row position tracks its most
-     * recent {@link #record} call (re-editing an old structure floats it back
-     * to the top, same "most recently touched first" ordering {@link #snapshot()}
-     * always had) - only the one-row-per-Apply behavior collapses, not the
-     * newest-first ordering itself. {@link GroupedEntry#count()} is how many
-     * times that structure appears in the underlying log; {@link #snapshotForStructure()}
-     * is the drill-down for a group with {@code count > 1}.
+     * Newest first, ONE row per distinct {@code structureId()}: what the main "Changed" list renders, so
+     * editing the same structure repeatedly doesn't add a row every time. A structure's position follows
+     * its latest {@link #record} call (re-editing an old one floats it back to the top).
+     * {@link GroupedEntry#count()} is how many times it appears in the log; {@link #snapshotForStructure()}
+     * drills into a group with {@code count > 1}.
      */
     public static List<GroupedEntry> snapshotGrouped() {
         ensureLoaded();
@@ -96,7 +90,7 @@ public final class StructureChangeLog {
         return Collections.unmodifiableList(result);
     }
 
-    /** Every entry for one structure, newest first - the "apartado de historial" a {@link GroupedEntry} with {@code count > 1} drills down into. */
+    /** Every entry for one structure, newest first: the history a {@link GroupedEntry} with {@code count > 1} drills into. */
     public static List<Entry> snapshotForStructure(String structureId) {
         ensureLoaded();
         List<Entry> copy = new ArrayList<>();

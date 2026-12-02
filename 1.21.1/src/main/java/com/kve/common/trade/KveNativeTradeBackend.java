@@ -69,31 +69,24 @@ public final class KveNativeTradeBackend implements TradeBackend {
         }
     }
 
-    /** ENTITY con profesion VANILLA sobre una entidad villager-like: comparte {@code VillagerTrades.TRADES} igual que VILLAGER. */
+    /** ENTITY with a VANILLA profession on a villager-like entity: shares {@code VillagerTrades.TRADES} like VILLAGER. */
     public static boolean usesProfessionTable(TradeEntry entry) {
         return entry != null && entry.targetKind == TradeTargetKind.ENTITY
                 && entry.professionId != null && !entry.professionId.isBlank()
                 && TradeTypeDescriptorRegistry.isNativeCompatible(entry.entityTypeId);
     }
 
-    /** ENTITY que KVE aplica directo sobre la lista de ofertas de cada instancia (ver {@link MerchantOfferInjector}). */
+    /** ENTITY that KVE applies directly to each instance's offer list (see {@link MerchantOfferInjector}). */
     public static boolean usesDirectOffers(TradeEntry entry) {
         return entry != null && entry.targetKind == TradeTargetKind.ENTITY && !usesProfessionTable(entry);
     }
 
-    /** v1: output tags not supported (D3). */
+    /** Output tags are not supported. */
     @Override public boolean supportsTagOutput() { return false; }
 
     @Override public boolean supportsMode(TradeEditMode mode) { return SUPPORTED_MODES.contains(mode); }
 
-    /**
-     * Native's actual effect lives entirely in {@link #applyRuntime()} (§5.1:
-     * "native puede devolver vacío si el efecto es solo Java") - no JS body
-     * is ever generated for entries resolved to this backend, so {@code
-     * TradeExporter#writeScript} never puts {@code kve_native} in
-     * {@code trades.js} (it only wraps backends whose {@code emit()}
-     * actually produced lines).
-     */
+    /** This backend's effect lives entirely in {@link #applyRuntime()}: it generates no JS, so {@code TradeExporter#writeScript} never puts {@code kve_native} in {@code trades.js} (it only wraps backends whose {@code emit()} produced lines). */
     @Override public List<String> emit(TradeEntry entry, TradeEmitContext ctx) { return List.of(); }
 
     @Override
@@ -290,12 +283,9 @@ public final class KveNativeTradeBackend implements TradeBackend {
         try {
             return net.neoforged.fml.util.ObfuscationReflectionHelper.findField(AbstractVillager.class, "offers");
         } catch (Exception ex) {
-            // Mismo "sandbox note" que el resto de la clase: sin build real
-            // no se puede confirmar el nombre de campo contra el mapping
-            // vigente - si esto falla, forceOffersRegen() degrada al viejo
-            // comportamiento (clear() - vacia pero no regenera) en vez de
-            // tirar una excepcion, con un solo log al arrancar en vez de
-            // uno por villager refrescado.
+            // The field is looked up by name, which depends on the mappings: if it fails, forceOffersRegen() falls
+            // back to clear() (empties without regenerating) instead of throwing, with a single log at startup
+            // instead of one per refreshed villager.
             CraftEditorMod.LOGGER.error("[Shovel JS] {}: no se pudo resolver AbstractVillager#offers via reflection - el refresh de villagers/wandering traders solo vaciara sus ofertas sin regenerarlas ({})", ID, ex.toString());
             return null;
         }
@@ -502,13 +492,10 @@ public final class KveNativeTradeBackend implements TradeBackend {
     }
 
     /**
-     * A KVE-authored villager offer, tagged with the {@link TradeEntry#id}
-     * that produced it so a later Apply can find-and-replace just this
-     * entry's own listings (see {@link #mergeAdd()}/{@link #removeMatching()})
-     * without disturbing vanilla trades or other entries' contributions.
-     * {@code inputAId} is kept alongside the built {@link ItemStack} purely
-     * so REMOVE_MATCHING can match by id without re-deriving it from the
-     * stack (tags/count aren't part of the match key).
+     * A KVE-authored villager offer, tagged with the {@link TradeEntry#id} that produced it so a later Apply
+     * can replace only this entry's listings (see {@link #mergeAdd()}/{@link #removeMatching()}) without
+     * touching vanilla trades or other entries. {@code inputAId} is kept next to the built {@link ItemStack}
+     * so REMOVE_MATCHING can match by id (tags/count aren't part of the match key).
      */
     static final class KveManagedListing implements VillagerTrades.ItemListing {
         final String entryId;

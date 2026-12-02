@@ -10,11 +10,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Formas de {@link OreOverrideExporter}. Los JSON de entrada son los que el
- * codec de 1.20.1 produce para {@code minecraft:ore_diamond} y
- * {@code minecraft:ore_iron_upper} (placed) y sus configured.
- */
+/** Shapes of {@link OreOverrideExporter}. The input JSON is what the codec produces for {@code minecraft:ore_diamond} and {@code minecraft:ore_iron_upper} (placed) and their configured features. */
 class OreOverrideExporterTest {
 
     private static final String DIAMOND_PLACED = """

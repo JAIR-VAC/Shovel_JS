@@ -48,10 +48,9 @@ public final class PackSnapshotManager {
     }
 
     /**
-     * Los nombres visibles (reglas del pack) se escriben en
-     * kubejs/assets/&lt;mod&gt;/lang/&lt;idioma&gt;.json, fuera de kubejs/assets/kve.
-     * Esos archivos de idioma tambien entran (se pisan al restaurar; nunca se
-     * borran otros assets del pack).
+     * Display names (pack rules) are written to kubejs/assets/&lt;mod&gt;/lang/&lt;lang&gt;.json, outside
+     * kubejs/assets/kve. Those lang files are included too (overwritten on restore; the pack's other
+     * assets are never deleted).
      */
     static boolean isLangFile(String e) {
         return e.matches("kubejs/assets/[a-z0-9_.-]+/lang/[a-z0-9_]+\\.json");
@@ -74,7 +73,7 @@ public final class PackSnapshotManager {
 
     public static Path dir(Path gameDir) { return gameDir.resolve(DIR_NAME); }
 
-    /** Archivos (rutas relativas con "/") que entrarian en una instantanea ahora mismo. */
+    /** Files (relative paths with "/") that would go into a snapshot right now. */
     public static List<String> collect(Path gameDir) throws IOException {
         List<String> out = new ArrayList<>();
         for (String d : DIRS) addTree(gameDir, gameDir.resolve(d), out);
@@ -107,7 +106,7 @@ public final class PackSnapshotManager {
         return out;
     }
 
-    /** Diferencias entre una instantanea y el estado actual (rutas relativas). */
+    /** Differences between a snapshot and the current state (relative paths). */
     public record Diff(List<String> added, List<String> removed, List<String> changed) {
         public boolean isEmpty() { return added.isEmpty() && removed.isEmpty() && changed.isEmpty(); }
     }
@@ -137,11 +136,7 @@ public final class PackSnapshotManager {
         return new Diff(added, removed, changed);
     }
 
-    /**
-     * Diferencias entre DOS puntos cualesquiera - dos instantaneas, o
-     * una instantanea y el estado actual ({@code newer} = null). {@link #compare}
-     * solo comparaba contra el estado actual.
-     */
+    /** Differences between ANY two points: two snapshots, or a snapshot and the current state ({@code newer} = null). */
     public static Diff compareSnapshots(Path gameDir, String older, String newer) throws IOException {
         Map<String, byte[]> a = contents(gameDir, older);
         Map<String, byte[]> b = contents(gameDir, newer);
@@ -158,7 +153,7 @@ public final class PackSnapshotManager {
         return new Diff(added, removed, changed);
     }
 
-    /** Texto de {@code entry} en una instantanea (o en el estado actual si {@code snapshot} es null); null si no esta. */
+    /** Text of {@code entry} in a snapshot (or in the current state if {@code snapshot} is null); null if it isn't there. */
     public static String readText(Path gameDir, String snapshot, String entry) throws IOException {
         if (!isAllowedEntry(entry)) return null;
         if (snapshot == null) {
@@ -211,7 +206,7 @@ public final class PackSnapshotManager {
         return s.length() > 40 ? s.substring(0, 40) : s;
     }
 
-    /** Crea una instantanea y devuelve el zip. Borra las mas viejas por encima de {@link #MAX_SNAPSHOTS}. */
+    /** Creates a snapshot and returns the zip. Deletes the oldest ones beyond {@link #MAX_SNAPSHOTS}. */
     public static Path create(Path gameDir, String label) throws IOException {
         return create(gameDir, label, null);
     }
@@ -238,7 +233,7 @@ public final class PackSnapshotManager {
         return zip;
     }
 
-    /** Instantaneas existentes, la mas nueva primero. */
+    /** Existing snapshots, newest first. */
     public static List<Info> list(Path gameDir) {
         List<Info> out = new ArrayList<>();
         Path dir = dir(gameDir);
@@ -254,10 +249,9 @@ public final class PackSnapshotManager {
     }
 
     /**
-     * Vuelve UN archivo del pack a como estaba en la instantanea.
-     * Antes de tocar nada crea una instantanea de seguridad del estado actual,
-     * asi cualquier cambio se puede deshacer. Solo archivos que maneja Shovel JS.
-     * Devuelve false si el archivo no existe en la instantanea (no se toca nada).
+     * Restores ONE pack file to how it was in the snapshot. Before touching anything it takes a safety
+     * snapshot of the current state, so any change can be undone. Only files Shovel JS manages. Returns
+     * false if the file isn't in the snapshot (nothing is touched).
      */
     public static boolean restoreFile(Path gameDir, String snapshot, String entry) throws IOException {
         if (!isAllowedEntry(entry)) throw new IOException("archivo fuera de lo que maneja Shovel JS: " + entry);
@@ -290,9 +284,8 @@ public final class PackSnapshotManager {
     }
 
     /**
-     * Restaura {@code fileName()}: primero guarda el estado actual como
-     * "antes-de-restaurar", vacia las carpetas de KVE y extrae el zip.
-     * Devuelve cuantos archivos se restauraron.
+     * Restores {@code fileName()}: first saves the current state as "before-restore", empties the KVE
+     * folders and extracts the zip. Returns how many files were restored.
      */
     public static int restore(Path gameDir, String fileName) throws IOException {
         Path zipPath = resolveSnapshot(gameDir, fileName);
@@ -321,7 +314,7 @@ public final class PackSnapshotManager {
         Files.deleteIfExists(resolveSnapshot(gameDir, fileName));
     }
 
-    /** Cantidad de archivos dentro de una instantanea (para mostrarla antes de restaurar). */
+    /** Number of files inside a snapshot (shown before restoring). */
     public static int countEntries(Path gameDir, String fileName) {
         try (ZipFile zf = new ZipFile(resolveSnapshot(gameDir, fileName).toFile())) {
             return zf.size();

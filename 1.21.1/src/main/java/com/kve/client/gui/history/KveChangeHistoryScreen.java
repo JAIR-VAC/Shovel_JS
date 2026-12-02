@@ -53,8 +53,8 @@ public class KveChangeHistoryScreen extends Screen {
     }
 
     private net.minecraft.world.item.Item iconOf(String entryId) {
-        // containsKey en vez de computeIfAbsent: un "sin icono" (null) tambien queda guardado y no se
-        // vuelve a buscar recorriendo todas las recetas en cada fotograma
+        // containsKey instead of computeIfAbsent: a "no icon" (null) is stored too, so it isn't looked up
+        // again across all recipes every frame
         if (iconCache.containsKey(entryId)) return iconCache.get(entryId);
         net.minecraft.world.item.Item it;
         try { it = iconFor.apply(entryId); } catch (Exception ex) { it = null; }

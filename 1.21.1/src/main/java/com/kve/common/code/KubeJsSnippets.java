@@ -4,17 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Plantillas insertables del editor de codigo.
- * Escritas para KubeJS 6
- * (Minecraft 1.20.1). Cada una indica en que carpeta de scripts funciona,
- * porque es el error mas comun al copiar ejemplos: un evento de server en
- * startup_scripts (o al reves) simplemente no hace nada.
+ * Insertable templates of the code editor, written for KubeJS 6 (Minecraft 1.20.1). Each one says
+ * which script folder it works in, because that is the most common mistake when copying examples: a
+ * server event in startup_scripts (or the reverse) simply does nothing.
  */
 public final class KubeJsSnippets {
 
     private KubeJsSnippets() {}
 
-    /** {@code folder}: "server", "startup" o "client" - carpeta de scripts donde funciona. */
+    /** {@code folder}: "server", "startup" or "client" - the script folder it works in. */
     public record Snippet(String name, String folder, List<String> lines) {}
 
     public static final List<Snippet> ALL = List.of(
@@ -114,10 +112,8 @@ public final class KubeJsSnippets {
     );
 
     /**
-     * Lineas del snippet listas para insertar en la posicion del cursor:
-     * la primera va tal cual (se pega despues de lo que ya hay en la
-     * linea), las siguientes llevan la sangria {@code indent} de la linea
-     * actual para que el bloque quede alineado.
+     * Snippet lines ready to insert at the cursor: the first one goes as is (pasted after what is already
+     * on the line), the next ones get the current line's {@code indent} so the block lines up.
      */
     public static List<String> indented(Snippet s, String indent) {
         List<String> out = new ArrayList<>(s.lines().size());

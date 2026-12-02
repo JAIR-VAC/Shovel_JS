@@ -16,23 +16,21 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Valores de EMC de ProjectE sin el addon kubejs-projecte. {@code projecte:emc_value} no es una receta: ProjectE
- * lee sus valores de archivos de datapack {@code data/<ns>/pe_custom_conversions/*.json}
- * (CustomConversionMapper, "Loads json files within datapacks"). La carpeta
- * {@code kubejs/data} es un datapack, asi que KVE escribe un archivo ahi.
+ * ProjectE EMC values without the kubejs-projecte addon. {@code projecte:emc_value} is not a recipe:
+ * ProjectE reads its values from datapack files {@code data/<ns>/pe_custom_conversions/*.json}
+ * (CustomConversionMapper). {@code kubejs/data} is a datapack, so KVE writes a file there.
  *
- * <p>Formato verificado con javap en ProjectE-1.20.1-PE1.0.1
- * (FixedValuesDeserializer): {@code {"values": {"before": {id: emc}, "after": {id: emc}}}}.
- * {@code before} fija el valor antes de propagar por recetas (los items
- * crafteados con el heredan EMC); {@code after} lo fuerza al final. Las claves
- * pueden ser un item o un tag ({@code #forge:ingots/iron}); el valor minimo es 1.
+ * <p>Format (FixedValuesDeserializer in the ProjectE jar):
+ * {@code {"values": {"before": {id: emc}, "after": {id: emc}}}}. {@code before} sets the value before it
+ * propagates through recipes (items crafted from it inherit EMC); {@code after} forces it at the end.
+ * Keys can be an item or a tag ({@code #forge:ingots/iron}); the minimum value is 1.
  */
 public final class ProjectEEmcExporter {
     private ProjectEEmcExporter() {}
 
     public static final String TYPE = "projecte:emc_value";
 
-    /** Archivo que escribe KVE (namespace propio: no pisa los de ProjectE ni los del modpacker). */
+    /** File KVE writes (own namespace: doesn't overwrite ProjectE's or the modpacker's). */
     public static Path file() {
         return Paths.get("kubejs", "data", "shovel_js", "pe_custom_conversions", "shovel_js_emc.json");
     }
@@ -41,7 +39,7 @@ public final class ProjectEEmcExporter {
         return r != null && TYPE.equals(r.customTypeId);
     }
 
-    /** Un valor: item/tag, EMC, y si va "antes" de la propagacion. null + motivo si falta algo. */
+    /** One value: item/tag, EMC, and whether it goes "before" propagation. null + reason if something is missing. */
     record Entry(String key, long emc, boolean before) {}
 
     static Entry entryOf(RecipeData r, StringBuilder whyNot) {

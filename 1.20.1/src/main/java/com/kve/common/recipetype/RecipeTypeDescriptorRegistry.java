@@ -12,26 +12,17 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Loads and holds every known {@link RecipeTypeDescriptor}, keyed by
- * {@code recipeSerializer} id (the same string used as
- * {@code RecipeData#customTypeId}).
+ * Loads and holds every known {@link RecipeTypeDescriptor}, keyed by {@code recipeSerializer} id (the
+ * same string as {@code RecipeData#customTypeId}).
  *
- * Two sources are merged, exactly like a datapack overlay:
- *   1. Bundled defaults shipped inside this mod's jar, at
- *      {@code /data/kve/recipe_types/*.json} (classpath resources) - a
- *      small starter set for a few very common addons (see the bundled
- *      files for the actual list), so KVE is useful out of the box.
- *   2. User/pack-provided files under
- *      {@code kubejs/data/kve/recipe_types/*.json} on disk - anyone can
- *      add support for another mod's recipe type by dropping in a new
- *      JSON file with the schema documented on {@link RecipeTypeDescriptor},
- *      no Java/compiling required, in the same spirit as the
- *      kubejs-more-recipe-types KubeJS addon. Entries on disk OVERRIDE a
- *      bundled entry with the same recipeSerializer id, so a modpack can
- *      also use this to correct/extend a bundled descriptor.
+ * Two sources are merged, like a datapack overlay:
+ *   1. Bundled defaults inside this mod's jar, at {@code /data/kve/recipe_types/*.json}.
+ *   2. User/pack files under {@code kubejs/data/kve/recipe_types/*.json} on disk: anyone can add
+ *      support for another mod's recipe type with a JSON file (schema on {@link RecipeTypeDescriptor}),
+ *      no Java needed. Entries on disk OVERRIDE a bundled entry with the same recipeSerializer id, so a
+ *      pack can also correct a bundled descriptor.
  *
- * Each file may contain either a single descriptor object, or a JSON
- * array of descriptor objects.
+ * Each file may contain a single descriptor object or a JSON array of them.
  */
 public final class RecipeTypeDescriptorRegistry {
 
@@ -42,6 +33,8 @@ public final class RecipeTypeDescriptorRegistry {
     private static final String[] BUNDLED_FILES = {
             "minecraft.json",
             "mekanism.json",
+            "enderio.json",
+            "ae2.json",
             "create.json",
             "farmersdelight.json",
             "tconstruct.json",
@@ -74,14 +67,10 @@ public final class RecipeTypeDescriptorRegistry {
     private static final Gson GSON = new Gson();
     private static volatile Map<String, RecipeTypeDescriptor> BY_SERIALIZER = new LinkedHashMap<>();
     /**
-     * copia cruda (deep-copied) del
-     * {@link JsonObject} tal cual se parseo para cada recipeSerializer,
-     * bundled o de usuario. Guardada aparte del {@link RecipeTypeDescriptor}
-     * tipado porque {@link #saveStationItemOverride()} necesita re-escribir
-     * TODOS los campos originales
-     * para no perder datos al crear/actualizar un override de usuario -
-     * ver el javadoc de esa clase (los archivos de USER_DIR reemplazan la
-     * entrada entera por id, no hacen deep-merge).
+     * Raw (deep-copied) {@link JsonObject} as parsed for each recipeSerializer, bundled or user. Kept apart
+     * from the typed {@link RecipeTypeDescriptor} because {@link #saveStationItemOverride()} has to rewrite
+     * ALL the original fields so a user override doesn't lose data (USER_DIR files replace the whole entry
+     * by id, they don't deep-merge).
      */
     private static volatile Map<String, JsonObject> RAW_BY_SERIALIZER = new LinkedHashMap<>();
     private static Map<String, RecipeTypeDescriptor> buildingBy;
@@ -95,13 +84,7 @@ public final class RecipeTypeDescriptorRegistry {
         catch (Exception e) { return false; }
     }
 
-    /**
-     * Test-only hook: overrides how {@link #shouldUseDedicatedCall()} and
-     * {@link #addonFlagIsOnlyBlocker()} answer "is this Forge mod loaded",
-     * bypassing {@link ModList} entirely. Pass {@code null} to restore the
-     * real ModList-backed check. Production code (the actual mod running
-     * in-game) never calls this - only tests should.
-     */
+    /** Tests only: overrides how {@link #shouldUseDedicatedCall()} and {@link #addonFlagIsOnlyBlocker()} answer "is this Forge mod loaded", bypassing {@link ModList}. {@code null} restores the real check. */
     public static void setModLoadedCheckForTests(java.util.function.Predicate<String> check) {
         modLoadedCheck = check != null ? check : RecipeTypeDescriptorRegistry::isModLoadedViaForge;
     }
@@ -112,11 +95,9 @@ public final class RecipeTypeDescriptorRegistry {
     }
 
     /**
-     * Nombre "de display" real del mod segun Forge (ej. "mekanism" ->
-     * "Mekanism"), para la cabecera de cada seccion del picker. Devuelve
-     * null si el mod no esta cargado o ModList no esta disponible (tests
-     * JUnit sin bootstrap de Forge) - el llamador cae entonces a
-     * capitalizar el modid a mano.
+     * The mod's display name according to Forge (e.g. "mekanism" -> "Mekanism"), for each picker section
+     * header. Returns null if the mod isn't loaded or ModList isn't available (JUnit without Forge
+     * bootstrap); the caller then capitalizes the modid itself.
      */
     public static String prettyModNamePublic(String modId) {
         try {
@@ -356,13 +337,9 @@ public final class RecipeTypeDescriptorRegistry {
     }
 
     /**
-     * Parses the optional {@code "slotLayout"} block. Returns {@code null}
-     * (never throws) whenever the block is missing, malformed, or doesn't
-     * describe at least one input and one output slot - in every one of
-     * those cases {@code MachineRecipeEditScreen} falls back to its
-     * existing generic grid exactly as if this feature didn't exist, so a
-     * bad/typo'd pack JSON can only lose the custom layout, never break
-     * the recipe type or crash the editor.
+     * Parses the optional {@code "slotLayout"} block. Returns {@code null} (never throws) when the block is
+     * missing, malformed, or doesn't have at least one input and one output slot; {@code MachineRecipeEditScreen}
+     * then uses its generic grid, so a bad pack JSON only loses the custom layout.
      */
     private static List<RecipeTypeDescriptor.StationBlock> parseStationStructure(JsonObject o, String recipeSerializer) {
         List<RecipeTypeDescriptor.StationBlock> out = new ArrayList<>();
@@ -721,7 +698,7 @@ public final class RecipeTypeDescriptorRegistry {
         return KveAddonFlags.isEnabled(addon);
     }
 
-    /** True if this descriptor's dedicated call should be used right now: every gate it specifies passes, and it opts in. A descriptor with neither requiresMod nor requiresAddon set never qualifies - there'd be nothing gating it. */
+    /** True if this descriptor's dedicated call should be used right now: every gate it specifies passes, and it opts in. A descriptor with neither requiresMod nor requiresAddon never qualifies. */
     public static boolean shouldUseDedicatedCall(RecipeTypeDescriptor d) {
         if (d == null || d.dedicatedCall == null || !d.dedicatedCall.preferOverRawJson) return false;
         if (d.hasNativeExport()) return false;
@@ -752,7 +729,7 @@ public final class RecipeTypeDescriptorRegistry {
         return d.effectiveModId();
     }
 
-    /** True if the mod owning this descriptor's native recipe type isn't loaded - the only thing a verified {@code rawJson} template can't compensate for. Uses the same test-safe {@link #modLoadedCheck} as the dedicated-call gates. */
+    /** True if the mod owning this descriptor's native recipe type isn't loaded, the one thing a verified {@code rawJson} template can't work around. Uses the same test-safe {@link #modLoadedCheck} as the dedicated-call gates. */
     public static boolean isNativeModMissing(RecipeTypeDescriptor d) {
         String mod = nativeModId(d);
         return mod != null && !mod.isBlank() && !modLoadedCheck.test(mod);
@@ -764,15 +741,7 @@ public final class RecipeTypeDescriptorRegistry {
         return mod != null && !mod.isBlank() && !modLoadedCheck.test(mod);
     }
 
-    /**
-     * Short one-line GUI status for "what will actually get written for
-     * this recipe type right now" - a dedicated builder call, or the raw
-     * {@code event.custom} fallback - computed fresh every call so the
-     * editor screens can show it live (recomputed every frame) instead of
-     * only as a one-off message when the type is first picked. Point 4 of
-     * the. Returns "" if there's no descriptor for this id at all -
-     * callers should simply not draw anything in that case.
-     */
+    /** One-line GUI status for what will be written for this recipe type right now (a dedicated builder call or the raw {@code event.custom} fallback), computed on every call so the editor can show it live. Returns "" if there's no descriptor for this id; callers then draw nothing. */
     public static String dedicatedCallStatusLine(String recipeTypeId) {
         var found = find(recipeTypeId);
         if (found.isEmpty()) return "";

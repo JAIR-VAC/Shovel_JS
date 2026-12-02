@@ -7,7 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 
-/** Que aleatorizar y que dejar quieto. Vive entre aperturas de la pantalla Fun. */
+/** What to randomize and what to leave alone. Lives between openings of the Fun screen. */
 public final class FunOptions {
 
     public enum Domain {
@@ -22,7 +22,7 @@ public final class FunOptions {
         public final String key;
         Domain(String key) { this.key = key; }
 
-        /** Loot, vetas y estructuras leen datos que solo tiene el servidor integrado. */
+        /** Loot, veins and structures read data only the integrated server has. */
         public boolean needsLocalServer() { return this == LOOT || this == WORLDGEN || this == STRUCTURES; }
     }
 
@@ -59,7 +59,7 @@ public final class FunOptions {
         return out;
     }
 
-    /** False si el id (item, mob, receta, profesion...) o su mod estan excluidos. */
+    /** False if the id (item, mob, recipe, profession...) or its mod is excluded. */
     public boolean allows(ResourceLocation id, Set<String> excludedIds) {
         if (id == null) return false;
         return !excludedMods.contains(id.getNamespace()) && !excludedIds.contains(id.toString());

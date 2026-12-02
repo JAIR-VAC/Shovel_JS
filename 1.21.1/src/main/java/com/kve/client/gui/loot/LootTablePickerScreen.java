@@ -21,14 +21,11 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Popup for picking one of the loot table ids returned by
- * {@link com.kve.common.kubejs.LootTableExporter#listAllLootTableIds()} - the
- * "Table..." button from (loading a full reference
- * loot table as a template). Same {@link VirtualListWidget} consumer pattern
- * as {@link TagPresetPickerScreen} (ninth consumer overall): entries are
- * plain {@code String} ids, no separate display name, no TagMatcher - a
- * loot table id has no natural "#tag" search operator, so it falls back to
- * VirtualListWidget's own substring matching like Fluid/Biome/Tag preset did.
+ * Popup for picking one of the loot table ids from
+ * {@link com.kve.common.kubejs.LootTableExporter#listAllLootTableIds()}, the "Table..." button (load a
+ * full reference loot table as a template). Same {@link VirtualListWidget} pattern as
+ * {@link TagPresetPickerScreen}: entries are plain {@code String} ids; a loot table id has no "#tag"
+ * operator, so search uses VirtualListWidget's substring matching.
  */
 @OnlyIn(Dist.CLIENT)
 public class LootTablePickerScreen extends Screen {

@@ -79,7 +79,7 @@ public final class ItemAttributeEnforcer {
         return idFor(itemId, attrId, slot, false);
     }
 
-    /** {@code addMode}: en "Sumar" el modifier va AL LADO del base vanilla, asi que nunca puede reusar su id. */
+    /** {@code addMode}: in "Add" the modifier goes NEXT TO the vanilla base one, so it can never reuse its id. */
     static ResourceLocation idFor(String itemId, String attrId, EquipmentSlot slot, boolean addMode) {
         if (!addMode && attrId.equals("minecraft:generic.attack_damage")) return net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID;
         if (!addMode && attrId.equals("minecraft:generic.attack_speed")) return net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID;

@@ -51,7 +51,7 @@ public class IdUsageScreen extends Screen {
         this(returnScreen, "");
     }
 
-    /** @param initialQuery pre-fills the search box - e.g. an editor's own "?" button passing the id currently on screen. */
+    /** @param initialQuery pre-fills the search box, e.g. an editor's own "?" button passing the id currently on screen. */
     public IdUsageScreen(Screen returnScreen, String initialQuery) {
         super(Lang.c("gui.kve.idusage.title"));
         this.returnScreen = returnScreen;
@@ -91,7 +91,7 @@ public class IdUsageScreen extends Screen {
         if (scrollBar != null) scrollBar.setTotals(results.size(), ROWS_VISIBLE);
     }
 
-    private void goBack() { minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell()); }
+    private void goBack() { minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session()); }
 
     @Override
     public void onClose() { goBack(); }

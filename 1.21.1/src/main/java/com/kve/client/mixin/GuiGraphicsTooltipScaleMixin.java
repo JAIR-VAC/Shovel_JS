@@ -20,13 +20,10 @@ import java.util.ArrayDeque;
 import java.util.List;
 
 /**
- * Los tooltips que dibuja vanilla -
- * {@code Tooltip.create} de botones/cajas, tooltips de items y el de texto
- * truncado ({@code KveTruncatedTextTooltip}) - ignoraban
- * {@link KveGuiStyle#uiTextScale()}; solo {@code drawFramedTooltip} la
- * respetaba. Todos pasan por {@code renderTooltipInternal}, asi que se
- * escalan aca, alrededor del mouse, cuando la pantalla abierta es del mod.
- * Firma verificada en 1.20.1 (mapeos oficiales) y NeoForge 21.1.215.
+ * Vanilla-drawn tooltips ({@code Tooltip.create} on buttons and boxes, item tooltips and the truncated
+ * text tooltip {@code KveTruncatedTextTooltip}) don't know {@link KveGuiStyle#uiTextScale()}. They all
+ * go through {@code renderTooltipInternal}, so they are scaled here, around the mouse, when the open
+ * screen belongs to the mod. Signature checked on 1.20.1 (official mappings) and NeoForge 21.1.215.
  */
 @Mixin(GuiGraphics.class)
 public abstract class GuiGraphicsTooltipScaleMixin {
@@ -34,7 +31,7 @@ public abstract class GuiGraphicsTooltipScaleMixin {
     @Unique
     private final ArrayDeque<Boolean> kve$scaled = new ArrayDeque<>();
 
-    /** El item del tooltip que se esta dibujando (lo agrega Forge/NeoForge; lo leen los mods de tooltips). */
+    /** The item of the tooltip being drawn (added by Forge/NeoForge; read by tooltip mods). */
     @Shadow
     private ItemStack tooltipStack;
 
@@ -45,7 +42,7 @@ public abstract class GuiGraphicsTooltipScaleMixin {
     @Inject(method = "renderTooltipInternal", at = @At("HEAD"), cancellable = true)
     private void kve$scaleTooltip(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY,
                                   ClientTooltipPositioner positioner, CallbackInfo ci) {
-        // en las pantallas del mod el tooltip se dibuja al final del fotograma (ver KveTooltipDefer)
+        // on mod screens the tooltip is drawn at the end of the frame (see KveTooltipDefer)
         if (com.kve.client.gui.KveTooltipDefer.isDeferring()) {
             GuiGraphics self = (GuiGraphics) (Object) this;
             Matrix4f matrix = new Matrix4f(self.pose().last().pose());

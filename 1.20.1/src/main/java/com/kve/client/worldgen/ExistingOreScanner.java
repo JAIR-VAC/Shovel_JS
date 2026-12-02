@@ -32,12 +32,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lista los minerales que el mundo genera HOY (vanilla y de mods): cada
- * placed feature cuyo configured es {@code minecraft:ore} o
- * {@code minecraft:scattered_ore}, con su JSON real (codec del propio
- * juego), el paso de generacion y los biomas donde aparece. Los registros de
- * worldgen no se mandan al cliente, asi que hace falta el servidor integrado
- * (un jugador / LAN) - mismo limite que ExistingRecipeLoader#tryFillFromRawJson.
+ * Lists the ores the world generates TODAY (vanilla and modded): every placed feature whose configured
+ * feature is {@code minecraft:ore} or {@code minecraft:scattered_ore}, with its real JSON (the game's own
+ * codec), generation step and the biomes where it appears. Worldgen registries are not sent to the
+ * client, so this needs the integrated server (singleplayer/LAN), same limit as
+ * ExistingRecipeLoader#tryFillFromRawJson.
  */
 @OnlyIn(Dist.CLIENT)
 public final class ExistingOreScanner {
@@ -45,13 +44,13 @@ public final class ExistingOreScanner {
 
     public record ExistingOre(String placedId, JsonObject placed, JsonObject configured, String step,
                               List<String> biomes, int dimMinY, int dimHeight, String oreBlock) {
-        /** Override "sin cambios" listo para editar. */
+        /** "No changes" override ready to edit. */
         public OreOverride toOverride() {
             return OreOverride.fromOriginal(placedId, placed, configured, step, biomes, dimMinY, dimHeight);
         }
     }
 
-    /** Null si no hay servidor integrado (servidor dedicado o fuera de un mundo). */
+    /** Null without an integrated server (dedicated server or outside a world). */
     public static List<ExistingOre> scan() {
         MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null) return null;

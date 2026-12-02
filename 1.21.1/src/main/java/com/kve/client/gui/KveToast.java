@@ -16,12 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * notificacion corta en la esquina (el sistema de toasts de
- * vanilla) con la paleta del mod - para avisos que no deben depender de que
- * el jugador este mirando una franja concreta de la pantalla (cambios
- * aplicados, id copiado, favorito marcado...). Se ven encima de cualquier
- * pantalla abierta y se van solos. El texto sigue el tamanio de letra de
- * Ajustes y el mensaje se reparte en varias lineas en vez de cortarse.
+ * Short corner notification (the vanilla toast system) in the mod palette, for notices that must
+ * not depend on the player looking at a specific strip of the screen (changes applied, id copied,
+ * favorite marked...). Shows on top of any open screen and goes away by itself. The text follows the
+ * Settings text size and wraps onto several lines instead of being cut.
  */
 @OnlyIn(Dist.CLIENT)
 public final class KveToast implements Toast {
@@ -29,9 +27,13 @@ public final class KveToast implements Toast {
     public enum Kind { OK, INFO, WARN }
 
     private static final long DURATION_MS = 3000L;
-    /** Los avisos de Aplicar traen mas texto: se quedan mas tiempo. */
+    /** Apply notices carry more text, so they stay longer. */
     private static final long APPLIED_MS = 6000L;
-    private static final int BASE_W = 170, APPLIED_W = 220, PAD_X = 8, MAX_LINES = 5;
+    private static final int BASE_W = 150, APPLIED_W = 170, PAD_X = 8, MAX_LINES = 4;
+    /** The same notice twice in a row (two screens reporting one Apply) shows once. */
+    private static final long DEDUPE_MS = 2000L;
+    private static String lastKey = "";
+    private static long lastAt = 0L;
 
     private final Kind kind;
     private final String title;
@@ -46,10 +48,10 @@ public final class KveToast implements Toast {
         this.title = title == null ? "" : title;
         this.message = message == null ? "" : message;
         this.duration = duration;
-        this.w = Math.round(baseW * Math.max(1f, scale()));
+        this.w = Math.round(baseW * Math.max(0.85f, scale()));
     }
 
-    /** Muestra un aviso; seguro de llamar desde cualquier pantalla del cliente. */
+    /** Shows a notice; safe to call from any client screen. */
     public static void show(Kind kind, String title, String message) {
         add(new KveToast(kind, title, message, DURATION_MS, BASE_W));
     }
@@ -59,8 +61,8 @@ public final class KveToast implements Toast {
     public static void warn(String title, String message) { show(Kind.WARN, title, message); }
 
     /**
-     * Resultado de un Aplicar: que se aplico y si hace falta /reload o reiniciar. Manda el /reload
-     * solo si esta activado en Ajustes. {@code warnings} son las entradas que no se pudieron escribir.
+     * Result of an Apply: what was applied and whether /reload or a restart is needed. Sends /reload
+     * only if enabled in Settings. {@code warnings} are the entries that couldn't be written.
      */
     public static ApplyFeedback.Feedback applied(PendingChangeManager.ApplyResult result, List<String> warnings) {
         ApplyFeedback.Feedback fb = ApplyFeedback.handle(result);
@@ -78,6 +80,11 @@ public final class KveToast implements Toast {
     }
 
     private static void add(KveToast t) {
+        String key = t.kind + "\u0000" + t.title + "\u0000" + t.message;
+        long now = System.currentTimeMillis();
+        if (key.equals(lastKey) && now - lastAt < DEDUPE_MS) return;
+        lastKey = key;
+        lastAt = now;
         try {
             Minecraft.getInstance().getToasts().addToast(t);
         } catch (Throwable ignored) {
@@ -88,7 +95,7 @@ public final class KveToast implements Toast {
 
     private int lineH() { return Math.round(Minecraft.getInstance().font.lineHeight * scale()) + 1; }
 
-    /** Lineas del mensaje ya cortadas al ancho; se rearman si cambia la letra en Ajustes. */
+    /** Message lines already wrapped to the width; rebuilt if the Settings text size changes. */
     private List<String> lines() {
         float s = scale();
         if (lines == null || s != linesScale) {

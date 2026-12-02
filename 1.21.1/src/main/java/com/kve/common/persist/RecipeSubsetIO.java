@@ -20,7 +20,7 @@ public final class RecipeSubsetIO {
 
     public static final Path DEFAULT_DIR = Paths.get("kubejs", "config", "shovel_js_subsets");
 
-    /** Lists the ids of every custom recipe currently in the project, sorted, for use in a selection UI. */
+    /** Ids of every custom recipe in the project, sorted, for a selection UI. */
     public static List<String> listAllRecipeIds() {
         List<String> ids = new ArrayList<>();
         for (RecipeData r : KubeJSExporter.getAddedRecipes()) ids.add(r.recipeId);
@@ -28,13 +28,7 @@ public final class RecipeSubsetIO {
         return ids;
     }
 
-    /**
-     * Groups recipe ids by their mod namespace (the part before ':'), so a
-     * modpack maker can quickly select "all of mymod's recipes" instead of
-     * clicking every single one. Recipes are grouped by the namespace of
-     * their recipeId; falls back to "kve" (this mod's own namespace) if the
-     * id has no ':' in it, since that's how custom recipe ids default.
-     */
+    /** Groups recipe ids by mod namespace (the part before ':'), so a pack maker can select "all of mymod's recipes" at once. An id without ':' goes under "kve", the default namespace for custom recipe ids. */
     public static Map<String, List<String>> groupByNamespace() {
         Map<String, List<String>> byNs = new TreeMap<>();
         for (RecipeData r : KubeJSExporter.getAddedRecipes()) {
@@ -88,7 +82,7 @@ public final class RecipeSubsetIO {
         }
     }
 
-    /** One recipe staged by {@link #importSubsetMerge()}, plus whatever it replaced (null if it was new) - enough for a caller to queue a matching {@code PendingChange} (action + onDiscard target). */
+    /** One recipe staged by {@link #importSubsetMerge()}, plus what it replaced (null if it was new): enough for a caller to queue the matching {@code PendingChange} (action + onDiscard target). */
     public record StagedRecipe(String recipeId, RecipeData previous) {}
 
     public static List<StagedRecipe> importSubsetMerge(Path file) {

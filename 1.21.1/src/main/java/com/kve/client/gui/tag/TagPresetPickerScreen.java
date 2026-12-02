@@ -64,18 +64,16 @@ public class TagPresetPickerScreen extends Screen implements KveStudioTab {
         listIndex.setItems(this.presets);
     }
 
-    /** Fluent setter - ver {@link #onDockClose}. */
+    /** Fluent setter - see {@link #onDockClose}. */
     public TagPresetPickerScreen withDockClose(Runnable r) {
         this.onDockClose = r;
         return this;
     }
 
     /**
-     * mismo hueco que
-     * {@code TagMembersScreen#refreshMembers} cerraba para Miembros -
-     * reabrir esta pestaña con el dock ya cacheado para el mismo
-     * {@code draftType} debe reflejar la lista de tags cargados actual
-     * (puede cambiar si el jugador cambia de mundo/servidor entre aperturas), no quedarse para siempre con la primera resuelta.
+     * Reopening this tab with the dock already cached for the same {@code draftType} must reflect the
+     * current list of loaded tags (it changes if the player switches world/server between openings), not
+     * the first one resolved, like {@code TagMembersScreen#refreshMembers}.
      */
     public void refreshOptions(String title, List<String> presets) {
         this.title = title;
@@ -100,7 +98,7 @@ public class TagPresetPickerScreen extends Screen implements KveStudioTab {
         buildContents();
     }
 
-    /** Overload de {@link KveStudioTab} - mismo patron que {@code TagMembersScreen.init(int,int,int,int)}. */
+    /** {@link KveStudioTab} overload - same pattern as {@code TagMembersScreen.init(int,int,int,int)}. */
     @Override
     public void init(int x, int y, int w, int h) {
         if (this.minecraft == null) {

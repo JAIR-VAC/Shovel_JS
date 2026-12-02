@@ -102,7 +102,7 @@ public class CustomItemCreatorListScreen extends Screen implements KveStudioTab 
 
     }
 
-    /** Llamado por {@code ItemAttributeScreen} cada vez que vuelve a mostrar esta lista (p. ej. al volver del editor) - refresca contra {@link CustomItemState} por si el editor guardo/borro/exporto un borrador. */
+    /** Called by {@code ItemAttributeScreen} every time it shows this list again (e.g. back from the editor): refreshes against {@link CustomItemState} in case the editor saved, deleted or exported a draft. */
     public void refreshOnReturn() {
         if (minecraft == null) return;
         refresh();

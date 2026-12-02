@@ -18,7 +18,7 @@ public class StructureWorldScanRequestPacket {
     public final int requestId;
     public final BlockPos origin;
     public final int sizeX, sizeY, sizeZ;
-    /** Opt-in "incluir mobs al escanear" toggle, see {@link StructureWorldIO#scan(ServerLevel, BlockPos, int, int, int, boolean)}. */
+    /** Opt-in "include mobs when scanning" toggle, see {@link StructureWorldIO#scan(ServerLevel, BlockPos, int, int, int, boolean)}. */
     public final boolean includeMobs;
     public final boolean includeAir;
     public final boolean requireSealed;

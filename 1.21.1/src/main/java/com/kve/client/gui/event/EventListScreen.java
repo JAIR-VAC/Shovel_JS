@@ -138,14 +138,10 @@ public class EventListScreen extends Screen implements KveStudioTab {
             ed.withEmbedding(this, returnScreen, this::closeEmbeddedEditor);
             embeddedEditor = ed;
             ed.init(hostedX, hostedY, hostedW, hostedH);
-            // onNewEventClicked()/openTemplatePicker() llegan aca desde el
-            // callback de un picker standalone (TypeOptionPickerScreen/
-            // EventTemplatePickerScreen) que en este momento SIGUE siendo
-            // la pantalla real de Minecraft (nunca hicimos
-            // minecraft.setScreen() sobre esta lista mientras esta hosteada -
-            // el shell la dibuja por delegacion). Sin este setScreen() el
-            // picker se quedaria en pantalla para siempre con el editor ya
-            // embebido pero invisible atrás.
+            // onNewEventClicked()/openTemplatePicker() arrive here from the callback of a standalone picker
+            // (TypeOptionPickerScreen/EventTemplatePickerScreen) that is still Minecraft's real screen: this
+            // list is drawn by the shell through delegation, never via minecraft.setScreen(). Without this
+            // setScreen() the picker would stay on screen with the embedded editor invisible behind it.
             minecraft.setScreen(returnScreen);
         } else {
             minecraft.setScreen(ed);
@@ -239,7 +235,7 @@ public class EventListScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     @Override
@@ -268,14 +264,9 @@ public class EventListScreen extends Screen implements KveStudioTab {
             int ry = listY + i * ROW_H;
             boolean hov = KveGuiStyle.isHovered(mx, my, L + 4, ry, GUI_W - 20, ROW_H - 2);
             g.fill(L + 4, ry, L + GUI_W - 20, ry + ROW_H - 2, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
-            // "mismo
-            // indicador visual que ya usan otros editores para 'id no resoluble'" -
-            // same referenceWarnings()-driven TEXT_WARN color TradeEditorScreen already
-            // uses for an unresolved trade ref, applied here per-row. Doesn't touch
-            // export (EventExporter already emits the warning comment regardless of
-            // whether this screen is ever opened) - this is purely the editor-side cue.
-            // Read from brokenRefCache (see refreshSaved()), NOT recomputed here -
-            // referenceWarnings() is too expensive to call per-row-per-frame.
+            // Same TEXT_WARN marker TradeEditorScreen uses for an unresolved reference, here per row. Export
+            // is unaffected (EventExporter already writes the warning comment). Read from brokenRefCache
+            // (see refreshSaved()): referenceWarnings() is too expensive to call per row per frame.
             boolean brokenRef = Boolean.TRUE.equals(brokenRefCache.get(e.id));
             String rowLabel = (e.enabled ? "" : "[OFF] ") + (brokenRef ? "[!] " : "") + e.id;
             int rowColor = !e.enabled ? KveGuiStyle.TEXT_MUTED : (brokenRef ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_PRIMARY);

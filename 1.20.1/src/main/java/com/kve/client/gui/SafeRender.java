@@ -16,10 +16,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Dibujo protegido de cosas que vienen de otros mods (items, mobs). Si el render de un mod
- * lanza una excepción a mitad de camino, deja la pila de poses y los buffers a medio usar y
- * lo siguiente que se dibuja crashea el juego. Acá se restaura ese estado, se marca el
- * objeto como roto para no reintentarlo cada fotograma y se deja en el log a qué mod culpar.
+ * Protected drawing of things that come from other mods (items, mobs). If a mod's render throws
+ * halfway, it leaves the pose stack and buffers half-used and the next thing drawn crashes the game.
+ * This restores that state, marks the object as broken so it isn't retried every frame, and logs
+ * which mod is at fault.
  */
 @OnlyIn(Dist.CLIENT)
 public final class SafeRender {
@@ -27,12 +27,12 @@ public final class SafeRender {
 
     private static final Set<String> BROKEN_ENTITIES = Collections.synchronizedSet(new HashSet<>());
 
-    /** Pose actual; pasarla a {@link #recover} para volver a este punto si el render falla. */
+    /** Current pose; pass it to {@link #recover} to return to this point if the render fails. */
     public static PoseStack.Pose mark(GuiGraphics g) {
         return g.pose().last();
     }
 
-    /** Deja el estado de dibujo como estaba en {@code mark}. Nunca lanza. */
+    /** Restores the drawing state to {@code mark}. Never throws. */
     public static void recover(GuiGraphics g, PoseStack.Pose mark) {
         try {
             PoseStack pose = g.pose();
@@ -50,7 +50,7 @@ public final class SafeRender {
         }
     }
 
-    /** Los errores de la JVM (memoria, stack) no se atrapan: no hay forma segura de seguir. */
+    /** JVM errors (memory, stack) are not caught: there is no safe way to continue. */
     static boolean recoverable(Throwable t) {
         return !(t instanceof VirtualMachineError);
     }
@@ -60,8 +60,8 @@ public final class SafeRender {
     public static Set<String> brokenEntityIds() { return Set.copyOf(BROKEN_ENTITIES); }
 
     /**
-     * {@code InventoryScreen.renderEntityInInventoryFollowsMouse} protegido. Devuelve false si el
-     * mob está roto; en ese caso se dibuja un marcador.
+     * Protected {@code InventoryScreen.renderEntityInInventoryFollowsMouse}. Returns false if the mob is
+     * broken; a marker is drawn in that case.
      */
     public static boolean entity(GuiGraphics g, int x, int y, int scale, float mouseX, float mouseY, LivingEntity e) {
         if (e == null) return false;
@@ -98,7 +98,7 @@ public final class SafeRender {
     private static void drawMarker(GuiGraphics g, int cx, int feetY) {
         int x = cx - 8, y = feetY - 18;
         g.fill(x, y, x + 16, y + 16, KveGuiStyle.th(0xFF3A1820));
-        KveGuiStyle.drawTextSafe(g, "?", x + 5, y + 4, 12, 0xFFFF6B6B);
+        KveGuiStyle.drawTextSafe(g, "?", x + 5, y + 4, 12, KveGuiStyle.TEXT_ERROR);
     }
 
     private static String entityId(LivingEntity e) {

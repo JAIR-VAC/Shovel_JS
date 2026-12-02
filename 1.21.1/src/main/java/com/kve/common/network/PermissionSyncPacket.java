@@ -14,10 +14,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 
 /**
- * Server -> Client. Carries the role the server just resolved for this
- * player (see {@code KvePermissionManager#resolve}). The client caches it
- * in {@code ClientPermissionState} and uses it to gate opening the editor
- * GUI and every mutating action inside it.
+ * Server -> Client. Carries the role the server resolved for this player (see
+ * {@code KvePermissionManager#resolve}). The client caches it in {@code ClientPermissionState} and uses it
+ * to gate opening the editor and every mutating action inside it.
  */
 public class PermissionSyncPacket implements CustomPacketPayload {
 

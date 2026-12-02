@@ -37,12 +37,10 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
     private final Screen parent;
     private final Runnable onCerrarHosted;
 
-    // Mismo patron hosted/hostedX/hostedY/hostedW/hostedH que
-    // LootTableEditorScreen/TagEditorScreen (ver Javadoc de
-    // KveStudioShell#reclaimIfHosted(), hueco #1): sin esto, cualquier
-    // refresco interno (cycleTheme()/cycleTextScale()/toggleConfirmDiscards())
-    // recalcularia cx/cy contra Screen#width/height (0 mientras esta
-    // hosteada) en vez de contra el rectangulo que el shell le asigno.
+    // Same hosted/hostedX/hostedY/hostedW/hostedH pattern as LootTableEditorScreen/TagEditorScreen
+    // (see KveStudioShell#reclaimIfHosted()): any internal refresh
+    // (cycleTheme()/cycleTextScale()/toggleConfirmDiscards()) must recompute cx/cy against the
+    // rectangle the shell assigned, not Screen#width/height (0 while hosted).
     private boolean hosted = false;
     private int hostedX, hostedY, hostedW, hostedH;
 
@@ -62,14 +60,14 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
     private String flashMsg = "";
     private long   flashAt  = 0;
 
-    /** Modo standalone (boton de MainMenuScreen, sin cambios de comportamiento). */
+    /** Standalone mode (MainMenuScreen button). */
     public KveSettingsScreen(Screen parent) {
         super(Lang.c("gui.kve.settings.title"));
         this.parent = parent;
         this.onCerrarHosted = null;
     }
 
-    /** Modo tab del shell - ver KveStudioShell#KveStudioShell(), TabEntry "gui.kve.studio.tab.settings". */
+    /** Shell tab mode - see KveStudioShell#KveStudioShell(), TabEntry "gui.kve.studio.tab.settings". */
     public KveSettingsScreen(Screen parent, Runnable onCerrarHosted) {
         super(Lang.c("gui.kve.settings.title"));
         this.parent = parent;
@@ -111,13 +109,9 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
         buildWidgets();
     }
 
-    // overload requerido por
-    // KveStudioTab (mismo contrato que Loot/Tags/etc - ver esa interfaz).
-    // A diferencia de esas tabs (que crecen su GUI_W pero mantienen su
-    // GUI_H fijo), esta pantalla llena el rectangulo COMPLETO que el shell
-    // ofrece (mismo look "panel de pagina completa" que el mockup html le
-    // da a Settings, en vez de la ventanita flotante chica del modo
-    // standalone) - no tiene contenido scrolleable que se rompa por eso.
+    // Overload required by KveStudioTab. Unlike the other tabs (which grow GUI_W but keep a fixed
+    // GUI_H), this screen fills the WHOLE rectangle the shell offers, as a full-page panel instead of
+    // the small floating window of standalone mode; it has no scrollable content that this would break.
     @Override
     public void init(int x0, int y0, int w, int h) {
         if (this.minecraft == null) {
@@ -159,30 +153,50 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
         KveGuiStyle.Layout layout = new KveGuiStyle.Layout(cx + 8, cy + CONTENT_START_Y - scrollOffset, ROW_STEP);
 
         headerAppearanceY = layout.row(SECTION_HEADER_H);
+        rowLabels.clear();
+        int labelW = Math.min(150, fullW / 3);
+        int ctrlX = cx + 8 + labelW, ctrlW = fullW - labelW;
+
         int themeY = layout.row();
-        if (rowVisible(themeY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, themeY, fullW, ROW_H,
-                Component.literal(themeButtonLabel()), b -> cycleTheme()));
+        if (rowVisible(themeY, ROW_H) && !buildThemeSwatches(themeY, ctrlX, ctrlW))
+            addRenderableWidget(new KvePlateButton(cx + 8, themeY, fullW, ROW_H,
+                    Component.literal(themeButtonLabel()), b -> cycleTheme()));
+        else if (rowVisible(themeY, ROW_H)) rowLabels.add(new Object[]{Lang.get("gui.kve.settings.theme_label"), cx + 8, themeY});
+
         int scaleY = layout.row();
-        if (rowVisible(scaleY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, scaleY, fullW, ROW_H,
-                Component.literal(textScaleButtonLabel()), b -> cycleTextScale()));
+        if (rowVisible(scaleY, ROW_H)) {
+            java.util.List<String> lbls = new java.util.ArrayList<>();
+            for (float f : TEXT_SCALE_PRESETS) lbls.add(Math.round(f * 100) + "%");
+            if (!segmentRow(scaleY, ctrlX, ctrlW, Lang.get("gui.kve.settings.text_label"), lbls, nearestTextScale(),
+                    i -> setTextScale(TEXT_SCALE_PRESETS[i]), null))
+                addRenderableWidget(new KvePlateButton(cx + 8, scaleY, fullW, ROW_H,
+                        Component.literal(textScaleButtonLabel()), b -> cycleTextScale()));
+        }
         int uiScaleY = layout.row();
         if (rowVisible(uiScaleY, ROW_H)) {
-            KvePlateButton uiScaleBtn = new KvePlateButton(cx + 8, uiScaleY, fullW, ROW_H,
-                    Component.literal(uiScaleButtonLabel()), b -> cycleUiScale());
-            uiScaleBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.settings.ui_scale.tooltip")));
-            addRenderableWidget(uiScaleBtn);
+            String[] modes = KveUiScale.MODES;
+            java.util.List<String> lbls = new java.util.ArrayList<>();
+            for (String m : modes) lbls.add(switch (m) {
+                case "auto" -> Lang.get("gui.kve.settings.ui_scale.auto_short");
+                case "game" -> Lang.get("gui.kve.settings.ui_scale.game_short");
+                default -> m + "\u00d7";
+            });
+            int sel = Math.max(0, java.util.Arrays.asList(modes).indexOf(com.kve.common.config.KVEConfig.uiScale));
+            if (!segmentRow(uiScaleY, ctrlX, ctrlW, Lang.get("gui.kve.settings.ui_scale_label"), lbls, sel,
+                    i -> setUiScale(modes[i]), Lang.c("gui.kve.settings.ui_scale.tooltip"))) {
+                KvePlateButton uiScaleBtn = new KvePlateButton(cx + 8, uiScaleY, fullW, ROW_H,
+                        Component.literal(uiScaleButtonLabel()), b -> cycleUiScale());
+                uiScaleBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.settings.ui_scale.tooltip")));
+                addRenderableWidget(uiScaleBtn);
+            }
         }
-        // "Hide inventory button": oculta
-        // el boton "[CE]" que ToggleButtonOverlay dibuja sobre el inventario/
-        // creative para entrar al mod. Default false (visible) - ver
-        // KveClientSettings#HIDE_INVENTORY_BUTTON para por que es una key
-        // aparte del toggle de sesion (keybind) que ya existia.
+        // "Hide inventory button": hides the "[CE]" button ToggleButtonOverlay draws over the inventory/
+        // creative screen to open the mod. Default false (visible); see
+        // KveClientSettings#HIDE_INVENTORY_BUTTON for why it is a separate key from the session keybind.
         int hideInvY = layout.row();
-        if (rowVisible(hideInvY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, hideInvY, fullW, ROW_H,
-                Component.literal(hideInventoryButtonLabel()), b -> toggleHideInventoryButton()));
+        toggleRow(hideInvY, fullW, Lang.get("gui.kve.settings.hide_inventory_button"), KveClientSettings.getOrDefault(KveClientSettings.HIDE_INVENTORY_BUTTON, false), this::toggleHideInventoryButton, null);
         int hideViewerY = layout.row();
-        if (rowVisible(hideViewerY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, hideViewerY, fullW, ROW_H,
-                Component.literal(hideViewerButtonLabel()), b -> toggleHideViewerButton()));
+        toggleRow(hideViewerY, fullW, Lang.get("gui.kve.settings.hide_viewer_button"), KveClientSettings.getOrDefault(KveClientSettings.HIDE_VIEWER_BUTTON, false), this::toggleHideViewerButton, null);
 
         customColorRowY = layout.row();
         if (rowVisible(customColorRowY, ROW_H)) {
@@ -202,7 +216,7 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
 
         layout.gap(KveGuiStyle.SECTION_GAP);
         headerWorkflowY = layout.row(SECTION_HEADER_H);
-        // Volver a la bienvenida (perfil + primeros pasos con su estado).
+        // Back to the welcome screen (profile + first steps with their state).
         int personaY = layout.row();
         if (rowVisible(personaY, ROW_H)) {
             UserPersona persona = UserPersona.current();
@@ -212,40 +226,22 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
                     b -> minecraft.setScreen(new StudioOnboardingScreen(parent))));
         }
         int confirmY = layout.row();
-        if (rowVisible(confirmY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, confirmY, fullW, ROW_H,
-                Component.literal(confirmDiscardsLabel()), b -> toggleConfirmDiscards()));
-        // "Auto reload": el hook YA
-        // existia (KveStudioShell#doApplyPending ya lee
-        // KveClientSettings.AUTO_RELOAD y manda /reload solo cuando el
-        // apply no requirio restart), pero no habia ningun boton en
-        // Settings para prenderlo - quedaba atrapado en "siempre false"
-        // porque getOrDefault() nunca encontraba la key guardada. Mismo
-        // patron exacto que confirmDiscardsLabel()/toggleConfirmDiscards()
-        // arriba, default false (ver KveClientSettings#AUTO_RELOAD).
+        toggleRow(confirmY, fullW, Lang.get("gui.kve.settings.confirm_discards"), KveClientSettings.getOrDefault(KveClientSettings.CONFIRM_DISCARDS, false), this::toggleConfirmDiscards, null);
+        // "Auto reload": KveStudioShell#doApplyPending reads KveClientSettings.AUTO_RELOAD and sends
+        // /reload only when the apply didn't need a restart. Same pattern as
+        // confirmDiscardsLabel()/toggleConfirmDiscards() above; default false.
         int autoReloadY = layout.row();
-        if (rowVisible(autoReloadY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, autoReloadY, fullW, ROW_H,
-                Component.literal(autoReloadLabel()), b -> toggleAutoReload()));
+        toggleRow(autoReloadY, fullW, Lang.get("gui.kve.settings.auto_reload"), KveClientSettings.getOrDefault(KveClientSettings.AUTO_RELOAD, false), this::toggleAutoReload, null);
         int powerY = layout.row();
-        if (rowVisible(powerY, ROW_H)) {
-            KvePlateButton powerBtn = addRenderableWidget(new KvePlateButton(cx + 8, powerY, fullW, ROW_H,
-                    Component.literal(powerSaverLabel()), b -> togglePowerSaver()));
-            powerBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(Lang.get("gui.kve.settings.power_saver.tip"))));
-        }
+        toggleRow(powerY, fullW, Lang.get("gui.kve.settings.power_saver"), KveClientSettings.getOrDefault(KveClientSettings.EDITOR_POWER_SAVER, true), this::togglePowerSaver, Lang.c("gui.kve.settings.power_saver.tip"));
         int fpsY = layout.row();
-        if (rowVisible(fpsY, ROW_H)) {
-            KvePlateButton fpsBtn = addRenderableWidget(new KvePlateButton(cx + 8, fpsY, fullW, ROW_H,
-                    Component.literal(fpsLimitLabel()), b -> toggleFpsLimit()));
-            fpsBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(Lang.get("gui.kve.settings.fps_limit.tip", KveGuiStyle.EDITOR_FPS_CAP))));
-        }
+        toggleRow(fpsY, fullW, Lang.get("gui.kve.settings.fps_limit", KveGuiStyle.EDITOR_FPS_CAP), KveClientSettings.getOrDefault(KveClientSettings.EDITOR_FPS_LIMIT, true), this::toggleFpsLimit, Lang.c("gui.kve.settings.fps_limit.tip", KveGuiStyle.EDITOR_FPS_CAP));
         int wasHintY = layout.row();
-        if (rowVisible(wasHintY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, wasHintY, fullW, ROW_H,
-                Component.literal(showWasHintLabel()), b -> toggleShowWasHint()));
+        toggleRow(wasHintY, fullW, Lang.get("gui.kve.settings.was_hint"), KveClientSettings.getOrDefault(KveClientSettings.SHOW_WAS_HINT, true), this::toggleShowWasHint, null);
         int inlineIconsY = layout.row();
-        if (rowVisible(inlineIconsY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, inlineIconsY, fullW, ROW_H,
-                Component.literal(inlineIconsLabel()), b -> toggleInlineIcons()));
+        toggleRow(inlineIconsY, fullW, Lang.get("gui.kve.settings.inline_icons"), KveClientSettings.getOrDefault(KveClientSettings.INLINE_ICONS, true), this::toggleInlineIcons, null);
         int reviewY = layout.row();
-        if (rowVisible(reviewY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, reviewY, fullW, ROW_H,
-                Component.literal(reviewBeforeApplyLabel()), b -> toggleReviewBeforeApply()));
+        toggleRow(reviewY, fullW, Lang.get("gui.kve.settings.review_before_apply"), KveClientSettings.getOrDefault(KveClientSettings.REVIEW_BEFORE_APPLY, false), this::toggleReviewBeforeApply, null);
         int packToolsY = layout.row();
         if (rowVisible(packToolsY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, packToolsY, fullW, ROW_H,
                 Component.literal(Lang.get("gui.kve.pack_tools.settings_btn")), b -> minecraft.setScreen(new PackToolsScreen(minecraft.screen))));
@@ -253,11 +249,8 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
         layout.gap(KveGuiStyle.SECTION_GAP);
         headerBetaY = layout.row(SECTION_HEADER_H);
         int betaEventsY = layout.row();
-        if (rowVisible(betaEventsY, ROW_H)) {
-            KvePlateButton b = addRenderableWidget(new KvePlateButton(cx + 8, betaEventsY, fullW, ROW_H,
-                    Component.literal(betaEventsLabel()), btn -> toggleBetaEvents()));
-            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(Lang.get("gui.kve.settings.beta_events.tip"))));
-        }
+        if (rowVisible(betaEventsY, ROW_H)) toggleRow(betaEventsY, fullW, Lang.get("gui.kve.settings.beta_events"),
+                KveClientSettings.betaEventsEnabled(), this::toggleBetaEvents, Lang.c("gui.kve.settings.beta_events.tip"));
 
         layout.gap(KveGuiStyle.SECTION_GAP);
         headerKeybindsY = layout.row(SECTION_HEADER_H);
@@ -274,6 +267,124 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
         if (rowVisible(resetY, ROW_H)) addRenderableWidget(new KvePlateButton(cx + 8, resetY, fullW, ROW_H,
                 Component.literal(Lang.get("gui.kve.studio.keybind.reset_all")), b -> resetKeybinds()));
 
+    }
+
+    /** Row labels drawn in render: {text, x, y}. */
+    private final java.util.List<Object[]> rowLabels = new java.util.ArrayList<>();
+
+    /** On/off setting: a switch with its name; the state shows in the switch, not in the text. */
+    private void toggleRow(int y, int fullW, String label, boolean on, Runnable flip, Component tip) {
+        if (!rowVisible(y, ROW_H)) return;
+        com.kve.client.gui.KveToggle t = new com.kve.client.gui.KveToggle(cx + 8, y + (ROW_H - KveGuiStyle.BTN_H) / 2,
+                fullW, Component.literal(com.kve.client.gui.KveToggle.labelOf(label)), on, v -> flip.run());
+        if (tip != null) t.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
+        addRenderableWidget(t);
+    }
+
+    /** One choice out of a few, with its label on the left. False when it doesn't fit (caller falls back). */
+    private boolean segmentRow(int y, int x, int w, String label, java.util.List<String> labels, int selected,
+                               java.util.function.IntConsumer onSelect, Component tip) {
+        int natural = com.kve.client.gui.KveSegmented.naturalWidth(labels);
+        if (natural > w) return false;
+        com.kve.client.gui.KveSegmented seg = new com.kve.client.gui.KveSegmented(x, y + (ROW_H - KveGuiStyle.BTN_H) / 2,
+                Math.min(w, Math.max(natural, w / 2)), labels, selected, onSelect);
+        if (tip != null) seg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
+        addRenderableWidget(seg);
+        rowLabels.add(new Object[]{label, cx + 8, y});
+        return true;
+    }
+
+    private int nearestTextScale() {
+        float current = KveGuiStyle.uiTextScale();
+        int nearest = 0;
+        float best = Float.MAX_VALUE;
+        for (int i = 0; i < TEXT_SCALE_PRESETS.length; i++) {
+            float d = Math.abs(TEXT_SCALE_PRESETS[i] - current);
+            if (d < best) { best = d; nearest = i; }
+        }
+        return nearest;
+    }
+
+    private void setTextScale(float s) {
+        KveGuiStyle.setUiTextScale(s);
+        com.kve.common.config.KVEConfig.uiTextScale = s;
+        com.kve.common.config.KVEConfig.save();
+        refresh();
+    }
+
+    private void setUiScale(String mode) {
+        com.kve.common.config.KVEConfig.uiScale = mode;
+        com.kve.common.config.KVEConfig.save();
+        KveUiScale.reapply();
+        refresh();
+    }
+
+    /**
+     * One swatch per theme (its own colors) plus the saved custom colors: a click applies it and the
+     * whole screen repaints in it. False when they don't fit (caller falls back to the cycle button).
+     */
+    private boolean buildThemeSwatches(int y, int x, int w) {
+        var themes = KveGuiStyle.Theme.values();
+        var saved = com.kve.common.config.KVEConfig.savedAccentColors;
+        int n = themes.length + saved.size();
+        int gap = 3;
+        int sw = Math.min(70, (w - gap * (n - 1)) / Math.max(1, n));
+        if (sw < 30) return false;
+        String custom = KveGuiStyle.customAccentHex();
+        for (int i = 0; i < n; i++) {
+            int idx = i;
+            boolean isTheme = i < themes.length;
+            String name;
+            int fill, stripe;
+            boolean selected;
+            if (isTheme) {
+                var t = themes[i];
+                name = t.name().substring(0, 1) + t.name().substring(1).toLowerCase(java.util.Locale.ROOT);
+                fill = t.palette != null ? KveGuiStyle.opaque(t.palette.bgPanel) : KveGuiStyle.mix(KveGuiStyle.opaque(t.border), 0xFF000000, 0.72f);
+                stripe = KveGuiStyle.opaque(t.gold);
+                selected = custom.isEmpty() && t == KveGuiStyle.currentTheme();
+            } else {
+                String hex = saved.get(i - themes.length);
+                Integer rgb = KveGuiStyle.parseHexColor(hex);
+                int c = rgb == null ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.opaque(rgb);
+                name = "#" + hex;
+                fill = KveGuiStyle.mix(c, 0xFF000000, 0.65f);
+                stripe = c;
+                selected = hex.equalsIgnoreCase(custom);
+            }
+            ThemeSwatch s = new ThemeSwatch(x + i * (sw + gap), y, sw, ROW_H, name, fill, stripe, selected, () -> applyThemeIndex(idx));
+            s.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(name)));
+            addRenderableWidget(s);
+        }
+        return true;
+    }
+
+    /** Swatch of a theme: its background with its accent as a stripe; the active one framed. */
+    private static final class ThemeSwatch extends net.minecraft.client.gui.components.Button {
+        private final int fill, stripe;
+        private final boolean selected;
+
+        ThemeSwatch(int x, int y, int w, int h, String name, int fill, int stripe, boolean selected, Runnable onPress) {
+            super(x, y, w, h, Component.literal(name), b -> onPress.run(), DEFAULT_NARRATION);
+            this.fill = fill; this.stripe = stripe; this.selected = selected;
+        }
+
+        @Override
+        public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+            g.fill(x, y, x + w, y + h, fill);
+            g.fill(x, y + h - 4, x + w, y + h, stripe);
+            int text = KveGuiStyle.onColor(fill);
+            var font = Minecraft.getInstance().font;
+            String label = KveGuiStyle.truncate(font, getMessage().getString(), Math.max(1, Math.round((w - 4) / KveGuiStyle.uiTextScale())));
+            KveGuiStyle.drawCenteredTextSafe(g, label, x + w / 2, y + (h - 4 - Math.round(8 * KveGuiStyle.uiTextScale())) / 2, text);
+            if (selected) {
+                g.renderOutline(x - 1, y - 1, w + 2, h + 2, KveGuiStyle.ACCENT_GOLD);
+                g.renderOutline(x, y, w, h, KveGuiStyle.ACCENT_GOLD);
+            } else if (isHoveredOrFocused()) {
+                g.renderOutline(x, y, w, h, KveGuiStyle.TEXT_STRONG);
+            }
+        }
     }
 
     private boolean rowVisible(int y, int h) {
@@ -300,7 +411,13 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
         } else {
             for (int i = 0; i < themes.length; i++) if (themes[i] == KveGuiStyle.currentTheme()) idx = i;
         }
-        int nextIdx = (idx + 1) % (themes.length + saved.size());
+        applyThemeIndex((idx + 1) % (themes.length + saved.size()));
+    }
+
+    /** Index over themes, then saved custom colors (same order as the swatches). */
+    private void applyThemeIndex(int nextIdx) {
+        var themes = KveGuiStyle.Theme.values();
+        var saved = com.kve.common.config.KVEConfig.savedAccentColors;
         if (nextIdx >= themes.length) {
             String hex = saved.get(nextIdx - themes.length);
             if (KveGuiStyle.applyCustomAccentColor(hex)) {
@@ -529,6 +646,11 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.settings.section.beta"), cx + 8, headerBetaY, winW - 16, KveGuiStyle.ACCENT_GOLD);
         if (rowVisible(headerKeybindsY, SECTION_HEADER_H))
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.settings.section.keybinds"), cx + 8, headerKeybindsY, winW - 16, KveGuiStyle.ACCENT_GOLD);
+        for (Object[] rl : rowLabels) {
+            int ry = (int) rl[2];
+            if (rowVisible(ry, ROW_H)) KveGuiStyle.drawTextSafe(g, (String) rl[0], (int) rl[1], ry + (ROW_H - 8) / 2,
+                    Math.min(150, winW / 3) - 6, KveGuiStyle.TEXT_LABEL);
+        }
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);
         if (contentScrollBar != null) contentScrollBar.render(g, mx, my);
         if (flashAt > 0 && System.currentTimeMillis() - flashAt < 5000 && rowVisible(customColorRowY, ROW_H))
@@ -536,15 +658,10 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
     }
 
     /**
- * "Atajos de teclado... configurables" - mientras
-     * {@link #capturingAction} no es null, ESTA pantalla intercepta la
-     * PROXIMA tecla como el nuevo binding para esa accion en vez de
-     * dejarla pasar a los widgets/ESC normales (asi ESC mismo puede
-     * asignarse como atajo si el jugador quisiera, aunque en la practica
-     * lo mas util es que ESC cancele la captura - ver abajo). Cualquier
-     * OTRA tecla (incluido ESC) durante la captura: se toma como binding y
-     * la captura termina; el jugador puede volver a clickear la fila para
-     * reintentar si se equivoco.
+     * Configurable keybinds: while {@link #capturingAction} is not null, THIS screen takes the NEXT key as
+     * the new binding for that action instead of passing it to the widgets/ESC. Any key (ESC included)
+     * during capture becomes the binding and ends the capture; the player can click the row again to
+     * retry.
      */
     @Override
     public boolean keyPressed(int key, int scancode, int mods) {
@@ -568,7 +685,7 @@ public class KveSettingsScreen extends Screen implements KveStudioTab {
         return super.mouseClicked(mx, my, button);
     }
 
-    /** KveStudioTab exige mouseDragged() explicito (no basta con el default heredado de Screen) - ver KveStudioTab#mouseDragged() y el mismo patron ya usado en LootTableEditorScreen. */
+    /** KveStudioTab requires an explicit mouseDragged() (the default inherited from Screen is not enough) - see KveStudioTab#mouseDragged(). */
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (contentScrollBar != null && contentScrollBar.mouseDragged(mx, my, button, dx, dy)) {

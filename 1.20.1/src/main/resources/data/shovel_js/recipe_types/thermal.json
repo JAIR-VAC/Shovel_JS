@@ -333,6 +333,7 @@
   },
   {
     "recipeSerializer": "thermal:crucible",
+    "noOutput": true,
     "displayName": "Thermal Series - Crucible",
     "modId": "thermal",
     "extraFields": [
@@ -428,6 +429,7 @@
   },
   {
     "recipeSerializer": "thermal:refinery",
+    "noOutput": true,
     "displayName": "Thermal Series - Refinery",
     "modId": "thermal",
     "extraFields": [
@@ -475,6 +477,7 @@
   },
   {
     "recipeSerializer": "thermal:brewer",
+    "noOutput": true,
     "displayName": "Thermal Series - Brewer",
     "modId": "thermal",
     "extraFields": [
@@ -586,6 +589,7 @@
   },
   {
     "recipeSerializer": "thermal:pulverizer_catalyst",
+    "noOutput": true,
     "displayName": "Thermal Series - Pulverizer Catalyst",
     "modId": "thermal",
     "stationItem": "thermal:machine_pulverizer",

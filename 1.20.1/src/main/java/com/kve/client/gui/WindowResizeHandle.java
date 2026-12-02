@@ -31,10 +31,9 @@ public class WindowResizeHandle {
     public int height() { return height; }
 
     /**
-     * Call once per init(), after guiLeft/guiTop are known - positions the
-     * grip at the window's bottom-right corner. Must be called even while
-     * a drag is in progress (a resize normally re-runs init(), see class
-     * doc) so the hit-box tracks the live size.
+     * Call once per init(), after guiLeft/guiTop are known: places the grip at the window's bottom-right
+     * corner. Must be called even during a drag (a resize normally reruns init()) so the hit box tracks
+     * the live size.
      */
     public void reposition(int guiLeft, int guiTop, int guiW, int guiH) {
         this.gripX = guiLeft + guiW - GRIP_SIZE;
@@ -55,7 +54,7 @@ public class WindowResizeHandle {
         }
     }
 
-    /** @return true if the click landed on the grip (caller should treat the event as consumed and not fall through to anything else). */
+    /** @return true if the click landed on the grip (the caller treats the event as consumed). */
     public boolean mouseClicked(double mx, double my) {
         if (!isHovered(mx, my)) return false;
         dragging = true;
@@ -67,9 +66,8 @@ public class WindowResizeHandle {
     }
 
     /**
-     * @return true if a drag is in progress and the size changed - the
-     * caller should re-run its init()/layout so every widget positioned
-     * off the old size moves/resizes to match.
+     * @return true if a drag is in progress and the size changed: the caller reruns its init()/layout so
+     * every widget positioned from the old size moves/resizes to match.
      */
     public boolean mouseDragged(double mx, double my) {
         if (!dragging) return false;
@@ -81,7 +79,7 @@ public class WindowResizeHandle {
         return true;
     }
 
-    /** Ends the drag (no-op if none was in progress) and persists the final size - one disk write per drag, not per frame. */
+    /** Ends the drag (no-op if none was in progress) and persists the final size: one disk write per drag, not per frame. */
     public void mouseReleased() {
         if (!dragging) return;
         dragging = false;

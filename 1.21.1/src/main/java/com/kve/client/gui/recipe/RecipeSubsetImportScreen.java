@@ -31,7 +31,7 @@ public class RecipeSubsetImportScreen extends Screen {
     private final List<String> files = new ArrayList<>();
     private String flashMsg = "";
     private long flashAt = 0;
-    private int flashColor = 0xFF66FF99;
+    private int flashColor = KveGuiStyle.TEXT_OK;
 
     public RecipeSubsetImportScreen(Screen parent) {
         super(Lang.c("gui.kve.subset.import.title"));
@@ -71,14 +71,14 @@ public class RecipeSubsetImportScreen extends Screen {
 
     private void doImport(Path file) {
         if (!ClientPermissionState.canEdit()) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.perm.denied");
             flashAt = System.currentTimeMillis();
             return;
         }
         List<RecipeSubsetIO.StagedRecipe> staged = RecipeSubsetIO.importSubsetMerge(file);
         if (staged == null) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.subset.import.fail");
             flashAt = System.currentTimeMillis();
             return;
@@ -89,7 +89,7 @@ public class RecipeSubsetImportScreen extends Screen {
                     KubeJSExporter::commitAdded,
                     () -> KubeJSExporter.discardStagedRecipe(s.recipeId(), s.previous())));
         }
-        flashColor = 0xFF66FF99;
+        flashColor = KveGuiStyle.TEXT_OK;
         flashMsg = Lang.get("gui.kve.subset.import.done", staged.size()) + " - " + Lang.get("gui.kve.pending.queued_hint_reload");
         flashAt = System.currentTimeMillis();
     }

@@ -11,7 +11,7 @@ public final class EnemyRequirements {
 
     private static final Map<String, Set<String>> ENEMIES = new LinkedHashMap<>();
 
-    /** Registers a one-directional forced-aggro relationship: {@code entityId} will always attack {@code enemyEntityId} on sight (and, per {@link #areEnemies()}, the reverse holds too regardless of which side registered it). Adds to whatever's already registered - call {@link #clear(String)}/{@link #clearAll()} first to replace rather than accumulate. */
+    /** Registers {@code entityId} as always attacking {@code enemyEntityId} on sight (and, per {@link #areEnemies()}, the reverse too, whichever side registered it). Adds to what's already registered; call {@link #clear(String)}/{@link #clearAll()} first to replace. */
     public static void register(String entityId, String enemyEntityId) {
         if (entityId == null || entityId.isBlank()) return;
         if (enemyEntityId == null || enemyEntityId.isBlank()) return;
@@ -19,7 +19,7 @@ public final class EnemyRequirements {
         ENEMIES.computeIfAbsent(entityId, k -> new LinkedHashSet<>()).add(enemyEntityId);
     }
 
-    /** Removes every enemy relationship registered FROM {@code entityId} (does not remove {@code entityId} from other mobs' lists - see {@link #areEnemies()} for why that's still enough). */
+    /** Removes every enemy relationship registered FROM {@code entityId} (not {@code entityId} from other mobs' lists; {@link #areEnemies()} checks both directions). */
     public static void clear(String entityId) {
         ENEMIES.remove(entityId);
     }
@@ -29,12 +29,9 @@ public final class EnemyRequirements {
     }
 
     /**
-     * True if {@code a} and {@code b} are configured as forced enemies in
-     * EITHER direction - {@code a} has {@code b} on its list, or {@code b}
-     * has {@code a} on its. Symmetric on purpose, same reasoning as
-     * {@link AllyRequirements#areAllies}: the GUI's "Enemigos" tab edits
-     * one mob at a time, so a relationship typed into either mob's entry
-     * has to force the fight both ways.
+     * True if {@code a} and {@code b} are forced enemies in EITHER direction. Symmetric on purpose, like
+     * {@link AllyRequirements#areAllies}: the GUI edits one mob at a time, so a relationship typed into
+     * either mob's entry forces the fight both ways.
      */
     public static boolean areEnemies(String a, String b) {
         if (a == null || b == null) return false;
@@ -45,12 +42,9 @@ public final class EnemyRequirements {
     }
 
     /**
-     * Every entity id registered as an enemy of {@code entityId}, checked
-     * in both directions (own list, plus every other entry that lists
-     * {@code entityId} back) - what {@link EnemyEnforcer}'s scan needs to
-     * know which nearby entities count as a forced target for this mob.
-     * Returns an empty set (never null) when nothing is registered either
-     * way, so callers can iterate unconditionally.
+     * Every entity id registered as an enemy of {@code entityId}, in both directions (its own list plus
+     * every entry that lists {@code entityId}): the targets {@link EnemyEnforcer}'s scan looks for. Empty
+     * set (never null) when nothing is registered.
      */
     public static Set<String> enemiesOf(String entityId) {
         if (entityId == null) return Set.of();
@@ -62,7 +56,7 @@ public final class EnemyRequirements {
         return result;
     }
 
-    /** Whether ANY entity has enemy relationships registered - lets the enforcer's scan short-circuit instantly when the feature is unused, same as {@link AllyRequirements#anyRegistered()}. */
+    /** Whether any entity has enemy relationships registered, so the enforcer's scan can return immediately when the feature is unused. */
     public static boolean anyRegistered() {
         return !ENEMIES.isEmpty();
     }

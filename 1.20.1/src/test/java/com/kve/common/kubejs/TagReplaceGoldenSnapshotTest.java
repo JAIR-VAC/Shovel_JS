@@ -9,12 +9,7 @@ import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Golden/snapshot test for "replace" mode: a full vanilla
- * {@code "replace": true} datapack tag JSON, pinned exactly (path + pretty-
- * printed content) via {@code TagExporter#previewTagJS()}, same read-only
- * path the in-game preview uses.
- */
+/** Pins a full vanilla {@code "replace": true} tag JSON (path + pretty-printed content) via {@code TagExporter#previewTagJS()}, the in-game preview path. */
 class TagReplaceGoldenSnapshotTest {
 
     @Test

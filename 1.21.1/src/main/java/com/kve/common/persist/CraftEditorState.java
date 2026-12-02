@@ -57,22 +57,18 @@ public class CraftEditorState {
     private static final Set<String> FAVORITE_TAGS    = new LinkedHashSet<>();
 
     /**
-     * Contador que sube con cada mutacion de cualquiera de los 5 sets de
-     * favoritos de arriba (y con cada {@link #load()}, que los repuebla
-     * enteros desde disco).
+     * Counter bumped on every mutation of any of the 5 favorites sets above (and on every {@link #load()},
+     * which repopulates them from disk).
      * <p>
-     * Perf: las grillas de ItemAttributeScreen/BlockAttributeScreen/
-     * MobEditorScreen re-filtran y RE-ORDENAN su lista completa en cada
-     * rebuild de widgets - y un rebuild se dispara en cada evento de
-     * mouseDragged del grip de {@link com.kve.client.gui.ResizeHandle}.
-     * El unico dato externo del que depende ese orden es "que esta
-     * marcado como favorito"; comparar este entero contra el de la ultima
-     * vez les permite saltarse el trabajo entero cuando nada cambio, sin
-     * tener que copiar o hashear los sets.
+     * The ItemAttributeScreen/BlockAttributeScreen/MobEditorScreen grids re-filter and re-sort their whole
+     * list on every widget rebuild, and dragging the {@link com.kve.client.gui.ResizeHandle} grip rebuilds on
+     * every mouseDragged. The only outside input to that order is "what's a favorite", so comparing this
+     * integer with the last one lets them skip the work when nothing changed, without copying or hashing
+     * the sets.
      */
     private static int favoritesEpoch = 0;
 
-    /** Ver {@link #favoritesEpoch()}. */
+    /** See {@link #favoritesEpoch()}. */
     public static int favoritesEpoch() { return favoritesEpoch; }
 
     public static boolean isFavoriteItem(String id)   { return FAVORITE_ITEMS.contains(id); }
@@ -130,13 +126,7 @@ public class CraftEditorState {
     public static List<String> getFavoriteBlocks()  { return new ArrayList<>(FAVORITE_BLOCKS); }
     public static List<String> getFavoriteLoot()    { return new ArrayList<>(FAVORITE_LOOT); }
 
-    /**
-     * Every distinct, non-blank {@code category} value currently used
-     * across the custom recipe list, in first-seen order. Powers the
-     * category filter chips in {@code CraftEditorScreen}; categories are
-     * free text per recipe ({@link RecipeData#category}) - there is no
-     * separate registry of "known" categories to maintain.
-     */
+    /** Every distinct, non-blank {@code category} used in the custom recipe list, in first-seen order, for {@code CraftEditorScreen}'s category filter chips. Categories are free text per recipe ({@link RecipeData#category}); there's no registry of known ones. */
     public static List<String> getRecipeCategories() {
         LinkedHashSet<String> cats = new LinkedHashSet<>();
         for (RecipeData r : KubeJSExporter.getAddedRecipes()) {
@@ -170,13 +160,10 @@ public class CraftEditorState {
     }
 
     /**
-     * Every call that mutates or exports/imports the shared state goes
-     * through this check first. {@code com.kve.client.permission.ClientPermissionState}
-     * holds the role last negotiated with the server over the network (see
-     * that class + {@code KvePermissionManager}); on a dedicated server the
-     * default is fail-closed (NONE) until the server confirms otherwise.
-     * Singleplayer/LAN is unaffected (always resolves to full access), so
-     * this is a no-op behavior-wise for the common case.
+     * Every call that mutates or exports/imports the shared state goes through this check first.
+     * {@code com.kve.client.permission.ClientPermissionState} holds the role last negotiated with the server
+     * (see {@code KvePermissionManager}); on a dedicated server the default is fail-closed (NONE) until the
+     * server confirms otherwise. Singleplayer/LAN always resolves to full access.
      */
     public static boolean canEditNow() {
         return com.kve.common.permission.EditPermission.canEdit();
@@ -265,8 +252,8 @@ public class CraftEditorState {
     }
 
     /**
-     * Lo cargado del disco (o importado) cuenta como aplicado: el estado solo guarda lo aplicado,
-     * nunca borradores pendientes, para que un Aplicar de otra pestania no los vuelva permanentes.
+     * What's loaded from disk (or imported) counts as applied: the state only stores what was applied,
+     * never pending drafts, so an Apply from another tab doesn't make them permanent.
      */
     private static void markAllApplied() {
         KubeJSExporter.markAppliedAdded();
@@ -320,18 +307,10 @@ public class CraftEditorState {
     }
 
     /**
-     * Single dedicated background thread for all async saves. Using the
-     * shared ForkJoinPool (as CompletableFuture.runAsync does by default)
-     * meant a burst of save() calls could have two of its Runnables
-     * actually running at once - cancel(false) on the previous
-     * CompletableFuture only prevents ITS completion callbacks from
-     * firing, it does NOT stop a plain Runnable that's already executing,
-     * since there's no interruption point in it. Two threads racing to
-     * Files.writeString(TEMP_FILE, ...) then Files.move(TEMP_FILE,
-     * STATE_FILE) at the same time could corrupt TEMP_FILE (interleaved
-     * writes) or let an older snapshot win the move over a newer one.
-     * A single-thread executor makes that interleaving impossible: only
-     * one save is ever physically writing at a time.
+     * Single dedicated background thread for all async saves. On a shared pool two saves could run at once
+     * (cancel(false) doesn't stop a Runnable that is already executing), and two threads racing on
+     * Files.writeString(TEMP_FILE) + Files.move(TEMP_FILE, STATE_FILE) could corrupt TEMP_FILE or let an
+     * older snapshot win over a newer one. With one thread only one save writes at a time.
      */
     private static final java.util.concurrent.ExecutorService SAVE_EXECUTOR =
             java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
@@ -341,7 +320,7 @@ public class CraftEditorState {
             });
     private static final java.util.concurrent.atomic.AtomicReference<String> latestSnapshot =
             new java.util.concurrent.atomic.AtomicReference<>();
-    /** True while the single save thread is in its drain loop, so flushAsync() knows whether it needs to (re)start that loop or can just hand off the new snapshot to the loop already running. */
+    /** True while the save thread is in its drain loop, so flushAsync() knows whether to (re)start the loop or just hand the new snapshot to the running one. */
     private static final java.util.concurrent.atomic.AtomicBoolean writerActive =
             new java.util.concurrent.atomic.AtomicBoolean(false);
 
@@ -526,16 +505,13 @@ public class CraftEditorState {
         }
     }
 
-    /** Selectable domains for the unified export/scan screen (KVE-craft-import-export-unify). ALL keeps the historic single-blob behaviour ({@link #exportAll()}). */
+    /** Selectable domains for the unified export/scan screen. ALL exports the whole state ({@link #exportAll()}). */
     public enum ExportDomain { ALL, RECIPES, MOBS, ITEMS, BLOCKS, TAGS, LOOT }
 
     /**
-     * Writes ONLY the selected domain's slice of state to {@link #EXPORT_FILE},
-     * instead of the whole state blob - answers "que tipo de script exportar
-     * (mob, craft, etc)" from the unified interface. Reuses the same
-     * saveXxx() builders {@link #buildJson()} already calls, so the produced
-     * JSON round-trips through {@link #importFrom()} unchanged (every loader
-     * skips keys it doesn't find).
+     * Writes ONLY the selected domain's slice of state to {@link #EXPORT_FILE}. Reuses the saveXxx()
+     * builders {@link #buildJson()} calls, so the JSON round-trips through {@link #importFrom()} unchanged
+     * (every loader skips keys it doesn't find).
      */
     public static boolean exportDomain(ExportDomain domain) {
         if (domain == null || domain == ExportDomain.ALL) return exportAll();
@@ -630,11 +606,7 @@ public class CraftEditorState {
         }
     }
 
-    /**
-     * Parses a single recipe entry from JSON. Extracted from the old inline
-     * loop body so it can also be reused by {@link RecipeSubsetIO} for
-     * partial (per-project) import/export without duplicating field names.
-     */
+    /** Parses a single recipe entry from JSON; shared with {@link RecipeSubsetIO} for partial (per-project) import/export. */
     public static RecipeData recipeFromJson(JsonObject o) {
         RecipeData r = new RecipeData();
         r.recipeId   = str(o, "recipeId", "unknown");
@@ -1291,8 +1263,8 @@ public class CraftEditorState {
                 attrs.add(ao);
             }
             o.add("attributes", attrs);
-            // Solo si hay algo que quitar - el JSON de items que nunca
-            // borraron un atributo por defecto queda identico al de antes.
+            // Only written when there is something to remove, so items that never removed a default attribute
+            // keep the same JSON.
             if (!e.removedAttributes.isEmpty()) {
                 JsonArray removed = new JsonArray();
                 for (String rid : e.removedAttributes) removed.add(rid);
@@ -1451,12 +1423,8 @@ public class CraftEditorState {
         try { return o.has(k) ? o.get(k).getAsDouble() : Double.NaN; } catch (Exception e) { return Double.NaN; }
     }
 
-    // Companero de escritura de odNaN(): Gson tira IllegalArgumentException
-    // al toJson() cualquier double NaN/Infinity - o.addProperty(k, NaN)
-    // rompia el guardado COMPLETO en cuanto un solo item tuviera un stat
-    // core sin cambiar (el caso normal). Omitir la clave por completo
-    // cuando esta "sin cambio" evita el crash Y es lo que odNaN() ya
-    // espera de vuelta (o.has(k)==false -> NaN) - round-trip real.
+    // Write-side counterpart of odNaN(): Gson's toJson() throws IllegalArgumentException on NaN/Infinity,
+    // so an "unchanged" (NaN) value omits the key entirely; odNaN() reads a missing key back as NaN.
     private static void addD(JsonObject o, String k, double v) {
         if (!Double.isNaN(v)) o.addProperty(k, v);
     }
@@ -1530,12 +1498,7 @@ public class CraftEditorState {
         return o;
     }
 
-    /**
-     * Reads back an ItemStack from either the new {id, count, nbt} object
-     * format or the legacy plain-string format (just the item id) that
-     * earlier versions of this mod wrote, for backward compatibility with
-     * existing crafteditor_state.json files.
-     */
+    /** Reads an ItemStack from either the {id, count, nbt} object format or the legacy plain-string format (just the item id), so existing crafteditor_state.json files still load. */
     private static ItemStack stackFromJson(JsonElement el) {
         if (el == null || el.isJsonNull()) return ItemStack.EMPTY;
 

@@ -7,12 +7,10 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Cubre {@link ItemAttrMath}: la conversion campo-de-texto <-> modifier
- * crudo de los stats core de ItemAttributeScreen. Java puro, sin bootstrap.
- * Golden real detras de esto: la velocidad de ataque de una espada vanilla
- * es {@code -2.4F} (= -2.4000000953674316 como double) y con la comparacion
- * cruda vieja 7 de las 11 velocidades float vanilla se exportaban como
- * "editadas" sin que el jugador las tocara.
+ * Covers {@link ItemAttrMath}: text field <-> raw modifier conversion for ItemAttributeScreen's core stats.
+ * Plain Java, no bootstrap. A vanilla sword's attack speed is {@code -2.4F} (= -2.4000000953674316 as a
+ * double), so a raw comparison would report most vanilla float speeds as "edited" without the player
+ * touching them.
  */
 class ItemAttrMathTest {
 

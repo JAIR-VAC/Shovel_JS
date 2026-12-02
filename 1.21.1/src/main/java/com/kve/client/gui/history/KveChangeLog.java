@@ -25,7 +25,7 @@ public final class KveChangeLog {
 
     private KveChangeLog() {}
 
-    /** Known log ids - one per KveStudio tab tracked (Properties splits into Items/Blocks, each its own history). */
+    /** Known log ids - one per KveStudio tab tracked (Properties splits into Items/Blocks, each with its own history). */
     public static final class Log {
         private Log() {}
         public static final String RECIPES = "recipes";
@@ -36,9 +36,9 @@ public final class KveChangeLog {
         public static final String MOBS = "content_mobs";
         public static final String EVENTS = "events";
         public static final String WORLDGEN = "worldgen";
-        /** C4: constante String (no enum, distinta de PendingDomain.TRADES) para KveChangeLog.record(Log.TRADES, ...). */
+        /** String constant (not an enum, separate from PendingDomain.TRADES) for KveChangeLog.record(Log.TRADES, ...). */
         public static final String TRADES = "trades";
-        /** Reglas del pack (nombres, info JEI/REI, compostables, spawns, gamerules) - . */
+        /** Pack rules (names, JEI/REI info, compostables, spawns, gamerules). */
         public static final String PACK_RULES = "pack_rules";
     }
 
@@ -54,7 +54,7 @@ public final class KveChangeLog {
         return Paths.get("kubejs", "config", "shovel_js_changelog_" + logId + ".json");
     }
 
-    /** Appends one entry to {@code logId}. Call only after the write it describes actually succeeded. */
+    /** Appends one entry to {@code logId}. Call only after the write it describes succeeded. */
     public static void record(String logId, PendingChange.Action action, String entryId) {
         List<Entry> list = ensureLoaded(logId);
         list.add(new Entry(System.currentTimeMillis(), action, entryId));

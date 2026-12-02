@@ -15,13 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The five polling triggers (ENTER_BIOME, DIMENSION_CHANGE,
- * ITEM_PICKUP, XP/EFFECT, MOUNT) share a single {@code PlayerEvents.tick}
- * listener instead of registering one each, and ITEM_PICKUP walks the
- * inventory once for all its events with the target item resolved outside
- * the slot loop. The generated script is also dumped to
- * {@code build/tmp/kve_player_poll_events.js} so it can be syntax-checked
- * with {@code node --check}.
+ * The five polling triggers (ENTER_BIOME, DIMENSION_CHANGE, ITEM_PICKUP, XP/EFFECT, MOUNT) share a single
+ * {@code PlayerEvents.tick} listener, and ITEM_PICKUP walks the inventory once for all its events with the
+ * target item resolved outside the slot loop. The script is also dumped to
+ * {@code build/tmp/kve_player_poll_events.js} so it can be checked with {@code node --check}.
  */
 class EventExporterPlayerPollTest {
 

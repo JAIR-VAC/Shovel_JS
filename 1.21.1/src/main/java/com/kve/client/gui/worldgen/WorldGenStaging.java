@@ -11,10 +11,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.util.List;
 
 /**
- * Encolar reglas de world gen NUEVAS que no salen del editor
- * (importadas de la biblioteca). Mismo PendingChange que Guardar en
- * {@link WorldGenEditorScreen}: requiere volver a entrar al mundo, y Descartar
- * las saca de nuevo.
+ * Queues NEW world gen rules that don't come from the editor (imported from the library). Same
+ * PendingChange as Save in {@link WorldGenEditorScreen}: needs re-entering the world, and Discard
+ * removes them again.
  */
 @OnlyIn(Dist.CLIENT)
 public final class WorldGenStaging {

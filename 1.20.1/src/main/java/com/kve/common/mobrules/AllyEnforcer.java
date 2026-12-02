@@ -33,14 +33,10 @@ public final class AllyEnforcer {
     }
 
     /**
-     * Safety net for anything that still results in an attack roll against
-     * an ally despite {@link #onChangeTarget()} (see class javadoc) - e.g. a
-     * player manually attacking, or modded AI/goals that bypass vanilla's
-     * target-selector goals entirely. Hooks {@link LivingAttackEvent}
-     * rather than {@code LivingHurtEvent}: it fires BEFORE damage/knockback
-     * is computed and is cancelable, so canceling it here means the attack
-     * never happens at all (no damage, no knockback, no hurt sound) instead
-     * of merely zeroing out damage after the fact.
+     * Safety net for attacks against an ally that get past {@link #onChangeTarget()} (see class doc), e.g. a
+     * player attacking manually, or modded AI that bypasses vanilla's target selectors. Uses
+     * {@link LivingAttackEvent} rather than {@code LivingHurtEvent}: it fires before damage/knockback and
+     * is cancelable, so the attack doesn't happen at all (no damage, knockback or hurt sound).
      */
     @SubscribeEvent
     public static void onLivingAttack(LivingAttackEvent event) {

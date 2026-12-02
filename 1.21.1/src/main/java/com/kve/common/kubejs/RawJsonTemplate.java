@@ -31,9 +31,9 @@ public final class RawJsonTemplate {
     public static final class Result {
         public final JsonObject json;
         public final List<String> missing;
-        /** Ids de las ranuras del slotLayout que faltan o tienen un valor que el mod no acepta. */
+        /** slotLayout slot ids that are missing or hold a value the mod doesn't accept. */
         public final Set<String> missingSlots;
-        /** Claves de los extraFields obligatorios que faltan. */
+        /** Keys of required extraFields that are missing. */
         public final Set<String> missingFields;
         Result(JsonObject json, List<String> missing, Set<String> missingSlots, Set<String> missingFields) {
             this.json = json;
@@ -556,8 +556,12 @@ public final class RawJsonTemplate {
                 o.add("stack", itemStack(s, false));
                 return o;
             }
+            case "item_legacy": {
+                // pre-1.20.5 item shape ({"item", "count"}), which some mods still read in 1.21.1
+                return legacyItemStack(s);
+            }
             case "bm_added_output": {
-                JsonElement st = itemStack(s, false);
+                JsonElement st = legacyItemStack(s);
                 if (st == null) return null;
                 JsonObject o = new JsonObject();
                 o.add("type", st);
@@ -568,8 +572,8 @@ public final class RawJsonTemplate {
             case "amount":
                 return new JsonPrimitive(s.type == RecipeData.MachineSlotType.FLUID ? amount : stackSize(s));
             case "chance": {
-                // Mekanism sawmill "secondaryChance": the slot's own chance
-                // (Ctrl+rueda sobre el slot de salida), must stay in (0, 1].
+                // Mekanism sawmill "secondaryChance": the slot's own chance (Ctrl+scroll on the output slot), must
+                // stay in (0, 1].
                 double c = Math.round(Math.max(0.01, Math.min(1.0, s.chance)) * 100.0) / 100.0;
                 return new JsonPrimitive(c);
             }
@@ -608,6 +612,14 @@ public final class RawJsonTemplate {
         o.addProperty("type", tag ? "neoforge:tag" : "neoforge:single");
         o.addProperty("amount", Math.max(1, amount));
         o.addProperty(tag ? "tag" : "fluid", fluidId);
+        return o;
+    }
+
+    private static JsonElement legacyItemStack(RecipeData.MachineSlot s) {
+        if (s.type != RecipeData.MachineSlotType.ITEM) return null;
+        JsonObject o = new JsonObject();
+        o.addProperty("item", Objects.requireNonNull(KubeJSExporter.itemId(s.item)));
+        if (s.item.getCount() > 1) o.addProperty("count", s.item.getCount());
         return o;
     }
 

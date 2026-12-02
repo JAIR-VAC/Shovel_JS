@@ -18,7 +18,7 @@ public final class KveFilesUiState {
     private static boolean moreActionsExpanded = false;
     private static boolean loaded = false;
 
-    /** Copia en orden de insercion de los pines guardados - nunca la referencia interna, para que el caller (CodeEditorScreen#pinned) sea libre de mutar su propio set sin pisar el cache de esta clase. */
+    /** Insertion-ordered copy of the saved pins, never the internal reference, so the caller (CodeEditorScreen#pinned) can mutate its own set without touching this class's cache. */
     public static synchronized Set<Path> loadPinned() {
         loadIfNeeded();
         Set<Path> out = new LinkedHashSet<>();
@@ -28,7 +28,7 @@ public final class KveFilesUiState {
         return out;
     }
 
-    /** Reemplaza el set completo guardado y persiste - CodeEditorScreen llama esto cada vez que `pinned` cambia (toggle, borrado/rename de archivo), mismo criterio "escribir el estado completo" que {@code KveAddonFlags#setEnabled} usa para un flag individual. */
+    /** Replaces the whole saved set and persists it: CodeEditorScreen calls this every time `pinned` changes (toggle, file delete/rename), writing the full state like {@code KveAddonFlags#setEnabled}. */
     public static synchronized void savePinned(Set<Path> pinned) {
         loadIfNeeded();
         PINNED.clear();
@@ -36,7 +36,7 @@ public final class KveFilesUiState {
         save();
     }
 
-    /** Ultimo texto tipeado en el searchBox de la lista de archivos, vacio si nunca se guardo nada (o si el jugador lo dejo vacio la ultima vez). */
+    /** Last text typed in the file list search box; empty if nothing was saved (or the player left it empty last time). */
     public static synchronized String loadLastSearch() {
         loadIfNeeded();
         return lastSearch;
@@ -48,7 +48,7 @@ public final class KveFilesUiState {
         save();
     }
 
-    /** Si el toolbar "Mas opciones" estaba desplegado la ultima vez que se cerro esta pantalla. */
+    /** Whether the "More options" toolbar was expanded the last time this screen closed. */
     public static synchronized boolean loadMoreActionsExpanded() {
         loadIfNeeded();
         return moreActionsExpanded;

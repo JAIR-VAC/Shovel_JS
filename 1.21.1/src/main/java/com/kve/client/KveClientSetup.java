@@ -14,23 +14,17 @@ import static com.kve.CraftEditorMod.LOGGER;
 import static com.kve.CraftEditorMod.NAME;
 import static com.kve.CraftEditorMod.VERSION;
 
-/**
- * Arranque SOLO de cliente (separado de CraftEditorMod en el port 1.21.1):
- * cualquier referencia a Minecraft/ClientLevel/KeyMapping dentro de la clase
- * principal hace que un servidor dedicado intente cargar esas clases al
- * verificarla y el mod no arranca. Solo se llama cuando el Dist es CLIENT.
- */
+/** CLIENT-only startup, kept out of CraftEditorMod: any reference to Minecraft/ClientLevel/KeyMapping in the main class makes a dedicated server try to load those classes when verifying it, and the mod fails to start. Only called when the Dist is CLIENT. */
 @OnlyIn(Dist.CLIENT)
 public final class KveClientSetup {
     private KveClientSetup() {}
 
-    /** Constructor del mod: KeyMappings antes de RegisterKeyMappingsEvent (ver comentario en CraftEditorMod). */
+    /** Mod constructor: KeyMappings before RegisterKeyMappingsEvent (see the comment in CraftEditorMod). */
     public static void registerModBus(IEventBus modBus) {
         KeyBindings.register();
         modBus.register(KeyBindings.class);
     }
 
-    /** FMLClientSetupEvent. */
     public static void applyUiConfig() {
         com.kve.client.gui.KveGuiStyle.applyTheme(com.kve.client.gui.KveGuiStyle.Theme.fromId(KVEConfig.theme));
         if (!KVEConfig.customAccentColor.isBlank()) {
@@ -40,7 +34,7 @@ public final class KveClientSetup {
         com.kve.client.keybind.KveShellKeybinds.loadFromConfig();
     }
 
-    /** El runtime pregunta por EditPermission; aca se conecta al rol negociado con el servidor. */
+    /** The runtime asks EditPermission; this wires it to the role negotiated with the server. */
     public static void installPermissionHooks() {
         com.kve.common.permission.EditPermission.canEdit = com.kve.client.permission.ClientPermissionState::canEdit;
         com.kve.common.permission.EditPermission.canApply = com.kve.client.permission.ClientPermissionState::canApply;
@@ -53,17 +47,14 @@ public final class KveClientSetup {
         com.kve.common.kubejs.ExternalScriptScanner.setMainThreadExecutor(net.minecraft.client.Minecraft::getInstance);
             NeoForge.EVENT_BUS.register(ToggleButtonOverlay.class);
             NeoForge.EVENT_BUS.register(KeyTickHandler.class);
-            // -
-            // ver Javadoc de la clase para el por que no alcanza con
-            // cancelar el evento de tecla.
+            // see the class Javadoc for why cancelling the key event is not enough.
             NeoForge.EVENT_BUS.register(com.kve.client.keybind.KveTypingKeyGuard.class);
             NeoForge.EVENT_BUS.register(WorldChangeListener.class);
-            // Comerciantes modded: el Trade Editor clasifica entidades y
-            // lista oficios observados usando el nivel del CLIENTE (no el del server
-            // integrado desde el hilo de render). Codigo comun no puede referenciar
-            // ClientLevel, por eso se inyecta aca.
-            // 1.21: componentes de items que apuntan a registros de datapack
-            // (encantamientos) necesitan el RegistryAccess de la conexion.
+            // Modded merchants: the Trade Editor classifies entities and lists seen professions using the CLIENT
+            // level (not the integrated server's from the render thread). Common code can't reference ClientLevel,
+            // so it's injected here.
+            // Item components that point to datapack registries (enchantments) need the connection's
+            // RegistryAccess.
             com.kve.common.util.ItemExtraDataCodec.setClientAccess(() -> {
                 var conn = net.minecraft.client.Minecraft.getInstance().getConnection();
                 return conn == null ? null : conn.registryAccess();

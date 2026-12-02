@@ -9,7 +9,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Seleccion por patron y edicion en masa de items. */
+/** Pattern selection and bulk item editing. */
 class BulkEditTest {
 
     private static final List<String> IDS = List.of("minecraft:iron_ore", "minecraft:deepslate_iron_ore", "create:zinc_ore",

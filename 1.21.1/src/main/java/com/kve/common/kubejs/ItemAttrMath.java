@@ -13,27 +13,24 @@ public final class ItemAttrMath {
         return (v == Math.floor(v)) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.3f", v);
     }
 
-    /** Crudo (modifier real) -> lo que se pinta. NaN pasa como NaN. */
+    /** Raw (real modifier) -> what is painted. NaN passes as NaN. */
     public static double toEffective(double raw, boolean additive, double base) {
         return additive ? raw + base : raw;
     }
 
-    /** Lo que se tipeo -> crudo (modifier real). NaN (campo vacio o no numerico) pasa como NaN. */
+    /** What was typed -> raw (real modifier). NaN (empty or non-numeric field) passes as NaN. */
     public static double fromEffective(double effective, boolean additive, double base) {
         if (Double.isNaN(effective)) return Double.NaN;
         return additive ? effective - base : effective;
     }
 
     /**
-     * True si {@code draftRaw} (lo que salio de leer el campo de texto)
-     * representa el mismo valor que {@code baselineRaw} (el modifier real del
-     * item) - es decir, el jugador NO lo cambio. Ambos NaN cuentan como
-     * iguales ("sin dato" contra "sin dato").
+     * True if {@code draftRaw} (read from the text field) represents the same value as {@code baselineRaw}
+     * (the item's real modifier), i.e. the player did NOT change it. Both NaN count as equal.
      * <p>
-     * Un valor que difiere del baseline solo por el redondeo de
-     * {@link #fmt} (float promovido a double, o mas de 3 decimales reales)
-     * cuenta como igual: es exactamente lo que el jugador estaba viendo en
-     * el campo, no una edicion.
+     * A value that differs from the baseline only by {@link #fmt}'s rounding (float promoted to double, or
+     * more than 3 real decimals) counts as equal: it is exactly what the player saw in the field, not an
+     * edit.
      */
     public static boolean sameAsBaseline(double draftRaw, double baselineRaw, boolean additive, double base) {
         boolean dn = Double.isNaN(draftRaw), bn = Double.isNaN(baselineRaw);

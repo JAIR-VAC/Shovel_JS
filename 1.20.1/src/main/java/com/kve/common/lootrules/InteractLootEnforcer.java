@@ -25,7 +25,7 @@ public final class InteractLootEnforcer {
 
     private InteractLootEnforcer() {}
 
-    /** One-shot warning per bad item id per server run, so a typo'd itemId logs once instead of spamming on every interaction. */
+    /** One warning per bad item id per server run, so a typo'd itemId logs once instead of on every interaction. */
     private static final Set<String> WARNED_BAD_ITEM_IDS = new HashSet<>();
 
     @SubscribeEvent

@@ -10,27 +10,19 @@ import java.util.*;
 /**
  * Backs {@link RecipeTypeDescriptor.DedicatedCall#requiresAddon}.
  *
- * Some recipe-type addons can't be verified through Forge's {@code ModList}
- * at all - the most common case being KJSPKG packages (e.g.
- * kubejs-more-recipe-types): those are plain .js files copied into
- * kubejs/, not a mod jar, so they never register a modid anywhere KVE could
- * check. Others technically ARE separate mod jars, but this catalog isn't
- * confident enough about their exact modid string to gate on it
- * automatically (getting that wrong either silently never fires the
- * dedicated call - safe - or, worse, could match an unrelated mod that
- * happens to share the guessed id).
+ * Some recipe-type addons can't be detected through Forge's {@code ModList}: KJSPKG packages (e.g.
+ * kubejs-more-recipe-types) are plain .js files copied into kubejs/, not a mod jar, so they register no
+ * modid. Others are mod jars whose exact modid this catalog isn't sure of, and guessing wrong could
+ * match an unrelated mod.
  *
- * Rather than guess, every {@code requiresAddon} label is OFF by default
- * and the player/pack maker flips it on once, after actually confirming
- * the addon is installed, in:
+ * So every {@code requiresAddon} label is OFF by default and the pack maker turns it on once the addon
+ * is confirmed installed, in:
  *
  *   kubejs/config/kve_addon_flags.json
  *   { "kubejs-more-recipe-types": true, "kubejs-mekanism": false, ... }
  *
- * The file is regenerated (adding any newly-seen labels, defaulted to
- * false) every time the descriptor catalog reloads, so a modpack maker
- * always sees the full list of labels currently in use without having to
- * read Java source to find them.
+ * The file is regenerated (adding newly seen labels as false) every time the descriptor catalog reloads,
+ * so it always lists every label in use.
  */
 public final class KveAddonFlags {
     private KveAddonFlags() {}
@@ -47,14 +39,7 @@ public final class KveAddonFlags {
         return FLAGS.getOrDefault(addonLabel, false);
     }
 
-    /**
-     * Flips a single flag and persists it immediately. This is what lets
-     * the "Tipo conocido... habilita X" hint in CraftEditorScreen /
-     * MachineRecipeEditScreen offer an in-game toggle instead of telling
-     * the player to go hand-edit kve_addon_flags.json - the whole point of
-     * KVE is not needing a text editor, so a config file with no in-game
-     * way to change it was a gap in that promise.
-     */
+    /** Flips a single flag and saves it immediately, so the "Known type... enable X" hint in CraftEditorScreen / MachineRecipeEditScreen can offer an in-game toggle instead of sending the player to edit kve_addon_flags.json. */
     public static synchronized void setEnabled(String addonLabel, boolean value) {
         if (addonLabel == null || addonLabel.isBlank()) return;
         loadIfNeeded();
@@ -63,8 +48,8 @@ public final class KveAddonFlags {
     }
 
     /** Called by the descriptor registry after loading every descriptor, so any label used by a
-     *  bundled/user JSON file that isn't in the flags file yet gets added (defaulted to false)
-     *  instead of silently having no way to ever be turned on. */
+     *  bundled/user JSON file that isn't in the flags file yet is added (as false) and can be
+     *  turned on. */
     public static synchronized void ensureKnown(Collection<String> addonLabels) {
         loadIfNeeded();
         boolean changed = false;

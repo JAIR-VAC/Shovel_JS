@@ -18,7 +18,7 @@ public final class SafeItemRender {
 
     private static final Set<String> BROKEN = Collections.synchronizedSet(new HashSet<>());
 
-    /** Dibuja {@code stack} en (x, y) con su tamano normal de 16px. Devuelve false si no se pudo (y se dibujo el marcador). */
+    /** Draws {@code stack} at (x, y) at its normal 16px size. Returns false if it couldn't (and the marker was drawn). */
     public static boolean render(GuiGraphics g, ItemStack stack, int x, int y) {
         if (stack == null || stack.isEmpty()) return true;
         String id = idOf(stack);
@@ -36,7 +36,7 @@ public final class SafeItemRender {
         }
     }
 
-    /** Igual que {@link #render} pero para la decoracion (contador, durabilidad) - si falla se omite sin marcador. */
+    /** Like {@link #render} but for the decoration (count, durability); if it fails it is skipped without a marker. */
     public static void decorations(GuiGraphics g, net.minecraft.client.gui.Font font, ItemStack stack, int x, int y) {
         if (stack == null || stack.isEmpty()) return;
         String id = idOf(stack);
@@ -51,19 +51,19 @@ public final class SafeItemRender {
         }
     }
 
-    /** Item sin contexto de stack (iconos de pantalla): mismo criterio que {@link #render}. */
+    /** Item without stack context (screen icons): same rule as {@link #render}. */
     public static boolean render(GuiGraphics g, Item item, int x, int y) {
         if (item == null) return true;
         return render(g, new ItemStack(item), x, y);
     }
 
-    /** true si este item ya se marco como roto (lo usa el panel de diagnostico). */
+    /** true if this item was already marked as broken (used by the diagnostics panel). */
     public static boolean isBroken(String itemId) { return BROKEN.contains(itemId); }
 
-    /** Ids rotos de esta sesion, para mostrar en Diagnostico. */
+    /** Broken ids of this session, shown in Diagnostics. */
     public static Set<String> brokenIds() { return Set.copyOf(BROKEN); }
 
-    /** Solo tests / reinicio de sesion. */
+    /** Tests / session reset only. */
     public static void clearForTests() { BROKEN.clear(); }
 
     private static void fail(String id, Throwable t) {
@@ -72,7 +72,7 @@ public final class SafeItemRender {
 
     private static void drawMarker(GuiGraphics g, int x, int y) {
         g.fill(x, y, x + 16, y + 16, KveGuiStyle.th(0xFF3A1820));
-        KveGuiStyle.drawTextSafe(g, "?", x + 5, y + 4, 12, 0xFFFF6B6B);
+        KveGuiStyle.drawTextSafe(g, "?", x + 5, y + 4, 12, KveGuiStyle.TEXT_ERROR);
     }
 
     private static String idOf(ItemStack stack) {

@@ -22,11 +22,11 @@ public final class MenuSlotProber {
 
     /** One slot position harvested from a real {@link AbstractContainerMenu}. */
     public static final class ProbedSlot {
-        /** This slot's index within {@code menu.slots} (stable identity for a re-probe, not meant to be shown to the player). */
+        /** This slot's index within {@code menu.slots} (stable identity for a re-probe, not shown to the player). */
         public final int menuSlotIndex;
         public final int x;
         public final int y;
-        /** "input" or "output" - a best-effort GUESS, see {@link #classifyRole(Slot)}. Always to be confirmed by a human before it's trusted. */
+        /** "input" or "output" - a best-effort GUESS, see {@link #classifyRole(Slot)}. Must be confirmed by a human before it's trusted. */
         public final String probableRole;
 
         ProbedSlot(int menuSlotIndex, int x, int y, String probableRole) {
@@ -37,11 +37,11 @@ public final class MenuSlotProber {
         }
     }
 
-    /** Outcome of one {@link #probeMenuSlots(String)} call - either a list of harvested slots, or an honest reason nothing could be harvested. */
+    /** Outcome of one {@link #probeMenuSlots(String)} call: a list of harvested slots, or the reason nothing could be harvested. */
     public static final class ProbeResult {
         public final String menuTypeId;
         public final boolean success;
-        /** Null when {@link #success} is true. Human-readable (Spanish, matching the rest of KVE's in-editor text), meant to be shown directly to the player - never a raw exception message. */
+        /** Null when {@link #success} is true. Readable text shown directly to the player, never a raw exception message. */
         public final String failureReason;
         public final List<ProbedSlot> slots;
 
@@ -60,16 +60,7 @@ public final class MenuSlotProber {
             return new ProbeResult(menuTypeId, true, null, slots);
         }
 
-        /**
-         * Converts the harvested slots into {@link RecipeTypeDescriptor.SlotDef}
-         * proposals - same shape a human would type by hand into a
-         * {@code recipe_types} JSON, so a future "aceptar propuesta" UI
-         * can hand these straight to the existing
-         * slotLayout editing/rendering code with no extra translation step.
-         * Still just a proposal: nothing here is validated against
-         * {@link RecipeTypeDescriptor.SlotLayout#hasAtLeastOneOfEachRole}
-         * or written anywhere.
-         */
+        /** Converts the harvested slots into {@link RecipeTypeDescriptor.SlotDef} proposals, the same shape a human would type into a {@code recipe_types} JSON, so the existing slotLayout code can use them as is. Still only a proposal: not validated against {@link RecipeTypeDescriptor.SlotLayout#hasAtLeastOneOfEachRole} or written anywhere. */
         public List<RecipeTypeDescriptor.SlotDef> toSlotDefProposal() {
             List<RecipeTypeDescriptor.SlotDef> out = new ArrayList<>();
             for (ProbedSlot s : slots) {
@@ -85,20 +76,15 @@ public final class MenuSlotProber {
     }
 
     /**
-     * Harvests slot geometry for {@code menuTypeId} (e.g. "mekanism:crushing_gui",
-     * the {@code MenuType} id - NOT the recipe serializer id, those are
-     * usually different registries/ids for the same addon). Always runs
-     * entirely client-side and read-only; see the class javadoc for the
-     * full list of things this deliberately never does.
+     * Harvests slot geometry for {@code menuTypeId} (e.g. "mekanism:crushing_gui", the {@code MenuType} id, NOT
+     * the recipe serializer id; they're usually different). Runs entirely client-side and read-only; see the
+     * class doc for what it never does.
      * <p>
-     * Must be called with a local player already in a world (client-side
-     * integrated or remote server, doesn't matter which - nothing is sent
-     * over the network either way). Calling this with no local player
-     * (e.g. from the main menu, or accidentally from a server-side script
-     * context) fails gracefully with an explanatory reason instead of
+     * Needs a local player in a world (integrated or remote server; nothing is sent over the network).
+     * Without one (main menu, or a server-side script) it fails with an explanatory reason instead of
      * throwing.
      */
-    /** El jugador local, o null en un servidor dedicado (ahi la clase Minecraft no existe). */
+    /** The local player, or null on a dedicated server (where the Minecraft class doesn't exist). */
     private static Player localPlayer() {
         var dist = net.minecraftforge.fml.loading.FMLEnvironment.dist;
         if (dist != null && !dist.isClient()) return null;
@@ -132,13 +118,9 @@ public final class MenuSlotProber {
 
         AbstractContainerMenu menu;
         try {
-            // Unico punto de entrada publico de MenuType: para tipos sin
-            // datos extra esto ya alcanza. Para tipos que si registran
-            // datos extra via la fabrica de 3 argumentos de Forge
-            // (IForgeMenuType), Forge los resuelve puertas adentro de este
-            // mismo metodo - ver la limitacion documentada en la clase
-            // sobre ese caso cuando nunca hubo un open-screen real de por
-            // medio.
+            // MenuType's only public entry point: enough for types without extra data. For types that register
+            // extra data via Forge's 3-argument factory (IForgeMenuType), Forge resolves it inside this same
+            // method; see the limitation documented in the class for when no real open-screen happened.
             menu = type.create(0, playerInv);
         } catch (Exception ex) {
             CraftEditorMod.LOGGER.debug("[Shovel JS] probeMenuSlots({}): no se pudo instanciar el menu: {}", menuTypeId, ex.toString());

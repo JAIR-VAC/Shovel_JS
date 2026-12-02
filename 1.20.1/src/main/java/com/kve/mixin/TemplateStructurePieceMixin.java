@@ -41,7 +41,7 @@ public abstract class TemplateStructurePieceMixin {
         try {
             id = makeTemplateLocation();
         } catch (RuntimeException ex) {
-            return; // nombre de plantilla invalido en una pieza de otro mod - nunca romper la generacion
+            return; // invalid template name in another mod's piece: never break generation
         }
         JigsawSpawnCapBridge.onPiecePlaced(serverLevel, id, templatePosition, placeSettings);
     }

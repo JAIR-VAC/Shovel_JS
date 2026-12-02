@@ -6,16 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * "Attribute modifiers
- * completos". Same style as {@code WorldGenExporterGoldenTest} - pins the
- * exact KubeJS script {@link CustomItemExporter#previewJs()} produces for a
- * draft that has {@link CustomItemDraft#attributeModifiers} set, via the
- * read-only preview method (no disk I/O, no registry bootstrap needed since
- * {@link CustomItemExporter#previewJs()} never touches {@code
- * BuiltInRegistries} - that live check only happens in {@code
- * validateForExport}).
- */
+/** Pins the exact KubeJS script {@link CustomItemExporter#previewJs()} produces for a draft with {@link CustomItemDraft#attributeModifiers}, like {@code WorldGenExporterGoldenTest}. Read-only preview: no disk I/O and no registry bootstrap (the live registry check only happens in {@code validateForExport}). */
 class CustomItemExporterAttributeGoldenTest {
 
     @Test

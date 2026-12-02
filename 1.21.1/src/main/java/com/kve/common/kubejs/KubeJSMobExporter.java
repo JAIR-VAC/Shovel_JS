@@ -32,7 +32,7 @@ public class KubeJSMobExporter {
             "FIRE_IMMUNE", "FALL_IMMUNE", "DROWN_IMMUNE", "EXPLOSION_IMMUNE", "PROJECTILE_IMMUNE", "NO_KNOCKBACK"
     };
 
-    /** Flags de actitud mutuamente excluyentes - elegir uno en el picker desmarca los otros (HOSTILE y PASSIVE a la vez no tiene sentido). */
+    /** Mutually exclusive attitude flags: picking one in the picker unchecks the others (HOSTILE and PASSIVE together make no sense). */
     public static final Set<String> EXCLUSIVE_ATTITUDE_FLAGS = new LinkedHashSet<>(Arrays.asList("HOSTILE", "NEUTRAL", "PASSIVE"));
 
     static List<String> validateCombat(MobEntry e) {
@@ -53,14 +53,10 @@ public class KubeJSMobExporter {
     }
 
     /**
-     * True if {@code attrId} is one of {@link #LEGACY_ATTR_IDS} - exposed
-     * for {@code com.kve.common.mobrules.MobAttributeEnforcer}, which
-     * needs the exact same dedup rule this class already used inside the
-     * old {@code appendGeneratedMobBody()} attributeMods loop (a custom
-     * Atributos Personalizados entry that repeats one of the 8 dedicated
-     * fields must lose to the dedicated field, not double-apply / silently
-     * override it) now that the enforcer applies attributes directly in
-     * Java instead of via generated JS - see its class doc.
+     * True if {@code attrId} is one of {@link #LEGACY_ATTR_IDS}. Used by
+     * {@code com.kve.common.mobrules.MobAttributeEnforcer}, which applies attributes directly in Java and
+     * needs the same dedup rule: a custom attribute entry that repeats one of the 8 dedicated fields loses
+     * to the dedicated field instead of double-applying or silently overriding it.
      */
     public static boolean isLegacyAttrId(String attrId) {
         return LEGACY_ATTR_IDS.contains(attrId);
@@ -88,7 +84,7 @@ public class KubeJSMobExporter {
         public String itemId = "";
         public double dropChance = 0.0;
         public double spawnChance = 1.0;
-        /** Raw SNBT (e.g. `{Enchantments:[{id:"minecraft:sharpness",lvl:5}]}`), empty when the item carries no extra data. Same string shape CraftEditorScreen/NbtEditorScreen already use for recipe ingredients - see KubeJSExporter#itemJs. */
+        /** Raw SNBT (e.g. `{Enchantments:[{id:"minecraft:sharpness",lvl:5}]}`), empty when the item carries no extra data. Same string shape CraftEditorScreen/NbtEditorScreen use for recipe ingredients - see KubeJSExporter#itemJs. */
         public String nbt = "";
 
         public EquipmentItem() {}
@@ -137,7 +133,7 @@ public class KubeJSMobExporter {
         return out;
     }
 
-    /** Lee un valor de probabilidad tipeado en la GUI: {@code <= 1} es fraccion (0.1 = 10%), {@code > 1} se toma como porcentaje (50 = 50%). Resultado siempre en 0..1; NaN si no es un numero. */
+    /** Reads a probability typed in the GUI: {@code <= 1} is a fraction (0.1 = 10%), {@code > 1} is a percentage (50 = 50%). Always in 0..1; NaN if it isn't a number. */
     public static double parseProbability(String raw) {
         double v;
         try { v = Double.parseDouble(raw.trim().replace(',', '.').replace("%", "")); } catch (Exception e) { return Double.NaN; }
@@ -148,7 +144,7 @@ public class KubeJSMobExporter {
 
     public static class EquipmentBuild {
         public String name = "";
-        /** Relative weight, not a 0..1 probability - e.g. two builds both at weight 1 are 50/50 regardless of their absolute value. Zero or negative excludes the build entirely. */
+        /** Relative weight, not a 0..1 probability: two builds both at weight 1 are 50/50 regardless of the absolute value. Zero or negative excludes the build. */
         public double weight = 1.0;
         public boolean enabled = true;
         public List<EquipmentItem> equipment = new ArrayList<>();
@@ -186,47 +182,30 @@ public class KubeJSMobExporter {
         public List<EquipmentBuild> equipmentBuilds = new ArrayList<>();
 
         /**
-         * Status effects this mob has a chance of applying to whatever it
-         * hits in melee - reuses {@link KubeJSItemAttrExporter.FoodEffect}
-         * (effectId/durationTicks/amplifier/chance) rather than a new type,
-         * since the shape is identical to a food's "chance to also apply an
-         * effect" list; see {@link #appendAttackEffectHandlers()} for how this
-         * is exported.
+         * Effects this mob may apply to whatever it hits in melee. Reuses {@link KubeJSItemAttrExporter.FoodEffect}
+         * (effectId/durationTicks/amplifier/chance), since the shape is identical to a food's "chance to also
+         * apply an effect" list; see {@link #appendAttackEffectHandlers()} for the export.
          */
         public List<KubeJSItemAttrExporter.FoodEffect> attackEffects = new ArrayList<>();
 
         /**
-         * Status effects the mob itself has a chance of spawning with -
-         * same {@link KubeJSItemAttrExporter.FoodEffect} shape as
-         * {@link #attackEffects} (effectId/durationTicks/amplifier/chance),
-         * but applied to the mob, not to whatever it hits. Unlike
-         * attackEffects this needs no separate event hook - it's applied
-         * directly in the per-mob spawn body, see
-         * {@link #writeMobEffects()}/{@link #appendGeneratedMobBody()}. Added
-         * Alongside the MobEditorScreen "Efectos" tab rename
-         * (was "Efectos de ataque", now covers both lists).
+         * Status effects the mob itself has a chance of spawning with: same {@link KubeJSItemAttrExporter.FoodEffect}
+         * shape as {@link #attackEffects}, but applied to the mob, not to whatever it hits. Applied directly in
+         * the per-mob spawn body, see {@link #writeMobEffects()}/{@link #appendGeneratedMobBody()}.
          */
         public List<KubeJSItemAttrExporter.FoodEffect> mobEffects = new ArrayList<>();
 
         /**
-         * Entity ids this mob is configured to never fight (checked both
-         * ways at enforcement time - see
-         * {@code AllyRequirements#areAllies}), i.e. "no friendly fire"
-         * between this mob and whatever's on the list. Exported via
-         * {@code ShovelAPI.addAlly()} the same way {@link #attackEffects} is
-         * exported via {@code ShovelAPI.addAttackEffect()} - see
+         * Entity ids this mob never fights ("no friendly fire"), checked both ways at enforcement time - see
+         * {@code AllyRequirements#areAllies}. Exported via {@code ShovelAPI.addAlly()}, see
          * {@link #appendAllyHandlers()}.
          */
         public List<String> allies = new ArrayList<>();
 
         /**
-         * Entity ids this mob is configured to ALWAYS attack on sight
-         * (checked both ways at enforcement time - see {@code
-         * EnemyRequirements#areEnemies}), i.e. forced aggro between this
-         * mob and whatever's on the list - the opposite of {@link
-         * #allies}. Exported via {@code ShovelAPI.addEnemy()} the same way
-         * {@link #allies} is exported via {@code ShovelAPI.addAlly()} - see
-         * {@link #appendEnemyHandlers()}.
+         * Entity ids this mob ALWAYS attacks on sight (forced aggro, the opposite of {@link #allies}), checked
+         * both ways at enforcement time - see {@code EnemyRequirements#areEnemies}. Exported via
+         * {@code ShovelAPI.addEnemy()}, see {@link #appendEnemyHandlers()}.
          */
         public List<String> enemies = new ArrayList<>();
 
@@ -234,16 +213,16 @@ public class KubeJSMobExporter {
 
         public String scriptOverride = "";
 
-        /** XP que suelta al morir; -1 = la de vanilla/mod. */
+        /** XP dropped on death; -1 = the vanilla/mod value. */
         public int    xpDrop          = -1;
-        /** Vida que regenera por segundo; NaN = sin regeneracion extra. */
+        /** Health regenerated per second; NaN = no extra regeneration. */
         public double regenPerSecond  = Double.NaN;
-        /** Multiplicador del daño que RECIBE (0.5 = la mitad); NaN = sin cambio. */
+        /** Multiplier for damage TAKEN (0.5 = half); NaN = unchanged. */
         public double damageTakenMult = Double.NaN;
-        /** Multiplicador del daño que HACE, cuerpo a cuerpo y proyectiles propios; NaN = sin cambio. */
+        /** Multiplier for damage DEALT, melee and its own projectiles; NaN = unchanged. */
         public double damageDealtMult = Double.NaN;
 
-        /** True si algun campo de combate esta seteado (para resumenes/preview). */
+        /** True if any combat field is set (for summaries/preview). */
         public boolean hasCombatTweaks() {
             return xpDrop >= 0 || !Double.isNaN(regenPerSecond) || !Double.isNaN(damageTakenMult) || !Double.isNaN(damageDealtMult);
         }
@@ -272,11 +251,9 @@ public class KubeJSMobExporter {
     }
 
     /**
-     * Semantic validation for a mob entry: is {@code entityId} a real,
-     * well-formed entity type (checked against the live registry when one
-     * is available, see {@link SemanticValidator}), and are the item ids
-     * used in its equipment/equipmentBuilds well-formed/existing too? An
-     * entry that fails this never reaches {@code crafteditor_mobs.js} -
+     * Semantic validation for a mob entry: is {@code entityId} a real, well-formed entity type (checked
+     * against the live registry when available, see {@link SemanticValidator}), and are the item ids in its
+     * equipment/equipmentBuilds valid too? A failing entry never reaches {@code crafteditor_mobs.js} -
      * see {@link #writeScript()}.
      */
     public static List<String> validateMob(MobEntry e) {
@@ -317,7 +294,7 @@ public class KubeJSMobExporter {
         return errors;
     }
 
-    /** Entries omitted from the last {@link #writeScript()} because {@link #validateMob()} failed, with the reason(s) why - see the class-level note on {@code TagExporter.LAST_WRITE_WARNINGS} for why this is "omit and warn" rather than ever mixing a bad entry's broken reference into the same handler map as good ones. */
+    /** Entries omitted from the last {@link #writeScript()} because {@link #validateMob()} failed, with the reasons. A bad entry is left out and reported rather than mixed into the same handler map as the good ones. */
     private static final List<String> LAST_WRITE_WARNINGS = new ArrayList<>();
 
     public static List<String> getLastWriteWarnings() { return Collections.unmodifiableList(LAST_WRITE_WARNINGS); }
@@ -325,8 +302,8 @@ public class KubeJSMobExporter {
     private static final Map<String, MobEntry> ENTRIES = new LinkedHashMap<>();
 
     /**
-     * Lo ultimo aplicado (o cargado al arrancar): lo que se guarda en el estado y lo que leen
-     * los enforcers. Los borradores pendientes viven solo en ENTRIES hasta Aplicar.
+     * The last applied state (or loaded at startup): what is saved and what the enforcers read. Pending
+     * drafts live only in ENTRIES until Apply.
      */
     private static volatile Map<String, MobEntry> APPLIED = Map.of();
 
@@ -334,7 +311,7 @@ public class KubeJSMobExporter {
     public static MobEntry getAppliedEntry(String id) { return APPLIED.get(id); }
     public static boolean hasAppliedEntries() { return !APPLIED.isEmpty(); }
 
-    /** Toma la foto de ENTRIES como aplicada; se llama al escribir el script y al cargar el estado. */
+    /** Takes the ENTRIES snapshot as applied; called when the script is written and when the state loads. */
     public static void markApplied() {
         Map<String, MobEntry> m = new LinkedHashMap<>();
         for (Map.Entry<String, MobEntry> e : ENTRIES.entrySet()) m.put(e.getKey(), e.getValue().copy());
@@ -348,7 +325,7 @@ public class KubeJSMobExporter {
                 }
             };
 
-    /** Stages a mob into ENTRIES (in-memory only, no script/state write). */
+    /** Stages a mob into ENTRIES (in memory only, no script/state write). */
     public static void stageMob(MobEntry e) {
         MobEntry previous = ENTRIES.get(e.entityId);
         if (previous != null) pushHistory(e.entityId, previous);
@@ -361,13 +338,13 @@ public class KubeJSMobExporter {
         else ENTRIES.remove(id);
     }
 
-    /** Stages a mob deletion (in-memory only). */
+    /** Stages a mob deletion (in memory only). */
     public static void stageDeleteMob(String id) {
         ENTRIES.remove(id);
         HISTORY.remove(id);
     }
 
-    /** Stages an undo (in-memory only, no script/state write) - see stageMob(). Returns the restored entry, or null if there's nothing to undo. */
+    /** Stages an undo (in memory only, no script/state write) - see stageMob(). Returns the restored entry, or null if there's nothing to undo. */
     public static MobEntry stageUndo(String id) {
         Deque<MobEntry> h = HISTORY.get(id);
         if (h == null || h.isEmpty()) return null;
@@ -376,7 +353,7 @@ public class KubeJSMobExporter {
         return restored;
     }
 
-    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores whatever ENTRIES had before the undo (null if it was new). */
+    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores what ENTRIES had before the undo (null if it was new). */
     public static void discardStagedUndo(String id, MobEntry restored, MobEntry beforeUndoOrNull) {
         Deque<MobEntry> h = HISTORY.computeIfAbsent(id, k -> new ArrayDeque<>());
         h.addFirst(restored);
@@ -384,7 +361,7 @@ public class KubeJSMobExporter {
         else ENTRIES.remove(id);
     }
 
-    /** Stages an enabled/disabled toggle (in-memory only, no script/state write) - see stageMob(). Returns false if there's no such entry to toggle. */
+    /** Stages an enabled/disabled toggle (in memory only, no script/state write) - see stageMob(). Returns false if there's no such entry to toggle. */
     public static boolean stageSetEnabled(String id, boolean enabled) {
         MobEntry e = ENTRIES.get(id);
         if (e == null) return false;
@@ -393,13 +370,13 @@ public class KubeJSMobExporter {
         return true;
     }
 
-    /** Undoes a stageSetEnabled(): restores the previous enabled value (mirrors discardStagedMob()'s "put the old state back" contract). */
+    /** Undoes a stageSetEnabled(): restores the previous enabled value (same "put the old state back" contract as discardStagedMob()). */
     public static void discardStagedSetEnabled(String id, boolean previousEnabled) {
         MobEntry e = ENTRIES.get(id);
         if (e != null) e.enabled = previousEnabled;
     }
 
-    /** Writes the currently staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
+    /** Writes the staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
     public static void commitMobs() {
         writeScript();
         CraftEditorState.save();
@@ -440,7 +417,7 @@ public class KubeJSMobExporter {
     public static Collection<MobEntry> getEntries()    { return Collections.unmodifiableCollection(ENTRIES.values()); }
     public static MobEntry             getEntry(String id) { return ENTRIES.get(id); }
 
-    /** Whether ANY mob entry exists at all - lets {@code MobAttributeEnforcer}'s periodic reinforcement tick short-circuit instantly on worlds/sessions that never configured a single mob, same pattern as {@code MobBehaviorTypeFlags#anyRegistered()}. */
+    /** Whether any mob entry exists, so {@code MobAttributeEnforcer}'s periodic tick can return immediately on worlds that never configured a mob (same pattern as {@code MobBehaviorTypeFlags#anyRegistered()}). */
     public static boolean hasEntries() { return !ENTRIES.isEmpty(); }
 
     public static void clearAll() { ENTRIES.clear(); APPLIED = Map.of(); HISTORY.clear(); }
@@ -499,12 +476,7 @@ public class KubeJSMobExporter {
         }
     }
 
-    /**
-     * Public boot-time entry point for {@link com.kve.CraftEditorMod#commonSetup} -
-     * same cleanup as {@link #deleteLegacyMobScript()}, just reachable
-     * before any Mob Editor Save has happened this session (see call site
-     * for why that matters).
-     */
+    /** Boot-time entry point for {@link com.kve.CraftEditorMod#commonSetup}: same cleanup as {@link #deleteLegacyMobScript()}, reachable before any Mob Editor Save this session. */
     public static void deleteLegacyMobScriptOnBoot() {
         deleteLegacyMobScript();
     }
@@ -688,11 +660,8 @@ public class KubeJSMobExporter {
         if (e.behaviorFlags.contains("LEFT_HANDED")) {
             writeFlagCall(sb, indent, "mob.setLeftHanded(true)");
         }
-        // NAME_VISIBLE queda afuera a proposito (ver javadoc de
-        // BEHAVIOR_FLAGS - duplicaria customNameVisible); si un MobEntry
-        // viejo todavia trae ese string en behaviorFlags, se ignora en
-        // silencio en vez de fallar, mismo criterio "dato viejo inofensivo"
-        // que el resto del exporter.
+        // NAME_VISIBLE is left out on purpose (it would duplicate customNameVisible, see BEHAVIOR_FLAGS);
+        // if an old MobEntry still has that string in behaviorFlags it is silently ignored.
     }
 
     private static void writeFlagCall(StringBuilder sb, String indent, String call) {
@@ -758,16 +727,11 @@ public class KubeJSMobExporter {
     }
 
     /**
-     * Applies {@link MobEntry#allies} (the "Aliados" tab - no friendly fire
-     * between the listed entity types) by emitting calls to {@code
-     * ShovelAPI.addAlly(...)}, enforced by a real Forge {@code
-     * LivingAttackEvent} hook ({@code com.kve.common.mobrules.AllyEnforcer})
-     * - same "generate a call into a real Java-backed API instead of
-     * hand-rolled event JS" pattern as {@link #appendAttackEffectHandlers()},
-     * for the same reason: resolving both combatants' entity types
-     * reliably needs real Forge API, not a JS-side {@code event.source}/
-     * {@code event.entity} guess. Skips emitting anything when nothing uses
-     * this feature, so mobs without allies pay zero extra cost.
+     * Applies {@link MobEntry#allies} (no friendly fire between the listed entity types) by emitting
+     * {@code ShovelAPI.addAlly(...)} calls, enforced by a Forge {@code LivingAttackEvent} hook
+     * ({@code com.kve.common.mobrules.AllyEnforcer}): resolving both combatants' entity types reliably
+     * needs the Java API, not a JS-side guess from {@code event.source}/{@code event.entity}. Emits nothing
+     * when no mob uses allies.
      */
     private static void appendAllyHandlers(StringBuilder sb, List<MobEntry> validEntries) {
         boolean any = false;
@@ -796,17 +760,10 @@ public class KubeJSMobExporter {
     }
 
     /**
-     * Applies {@link MobEntry#enemies} (the "Enemigos" tab - forced aggro
-     * against the listed entity types) by emitting calls to {@code
-     * ShovelAPI.addEnemy(...)}, enforced by a real Forge {@code
-     * LivingEvent.LivingTickEvent} scan ({@code
-     * com.kve.common.mobrules.EnemyEnforcer}, see its class doc for why
-     * this needs a tick scan rather than a reactive event hook like
-     * {@link #appendAllyHandlers()} uses) - same "generate a call into a
-     * real Java-backed API instead of hand-rolled event JS" pattern as
-     * {@link #appendAllyHandlers()}/{@link #appendAttackEffectHandlers()}.
-     * Skips emitting anything when nothing uses this feature, so mobs
-     * without enemies pay zero extra cost.
+     * Applies {@link MobEntry#enemies} (forced aggro against the listed entity types) by emitting
+     * {@code ShovelAPI.addEnemy(...)} calls, enforced by a {@code LivingEvent.LivingTickEvent} scan
+     * ({@code com.kve.common.mobrules.EnemyEnforcer}, see its class doc for why it needs a tick scan).
+     * Emits nothing when no mob uses enemies.
      */
     private static void appendEnemyHandlers(StringBuilder sb, List<MobEntry> validEntries) {
         boolean any = false;
@@ -897,8 +854,8 @@ public class KubeJSMobExporter {
             sum += probs[i];
         }
         if (builds.isEmpty()) return;
-        // Suma >= 1 (redondeo incluido): el ultimo build es el "else"
-        // incondicional; si no, lo que sobra es "spawnea sin equipo".
+        // Sum >= 1 (including rounding): the last build is the unconditional "else"; otherwise the rest of the
+        // probability means "spawn without equipment".
         boolean exhaustive = sum >= 0.99999;
 
         sb.append(indent).append("try {\n");

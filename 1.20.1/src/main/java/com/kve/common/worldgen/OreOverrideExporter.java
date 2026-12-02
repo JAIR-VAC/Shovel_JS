@@ -40,7 +40,7 @@ public final class OreOverrideExporter {
 
     public static void stage(OreOverride o) { ENTRIES.put(o.key(), o); }
     public static void stageDelete(String key) { ENTRIES.remove(key); }
-    /** Deshace un stage: vuelve a {@code previousOrNull} (null = no habia override). */
+    /** Undoes a stage: goes back to {@code previousOrNull} (null = there was no override). */
     public static void discardStaged(String key, OreOverride previousOrNull) {
         if (previousOrNull != null) ENTRIES.put(key, previousOrNull); else ENTRIES.remove(key);
     }
@@ -55,10 +55,7 @@ public final class OreOverrideExporter {
     private static Path dataRoot() { return Paths.get("kubejs", "data"); }
     private static Path kveData() { return dataRoot().resolve(NS); }
 
-    /**
-     * Archivo -> contenido que este override necesita. Vacio si esta
-     * deshabilitado, no cambia nada o su id es inseguro. Sin I/O.
-     */
+    /** File -> content this override needs. Empty if it's disabled, changes nothing or has an unsafe id. No I/O. */
     public static Map<Path, JsonObject> buildFiles(OreOverride o) {
         Map<Path, JsonObject> out = new LinkedHashMap<>();
         if (o == null || !o.enabled || o.isNoop()) return out;
@@ -184,7 +181,7 @@ public final class OreOverrideExporter {
         return a;
     }
 
-    /** Lo que se escribiria para este override, archivo por archivo (diff/vista previa). */
+    /** What would be written for this override, file by file (diff/preview). */
     public static String preview(OreOverride o) {
         if (o == null) return "";
         Map<Path, JsonObject> files = buildFiles(o);

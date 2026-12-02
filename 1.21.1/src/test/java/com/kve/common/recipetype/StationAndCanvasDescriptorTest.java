@@ -19,10 +19,7 @@ import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Canvas de solo entrada, estructuras de estacion por JSON y los
- * ids de estacion/decoracion contra los jars reales de extrasources/.
- */
+/** Input-only canvas, station structures from JSON, and station/decoration ids checked against the real extrasources/ jars. */
 class StationAndCanvasDescriptorTest {
 
     @Test
@@ -68,8 +65,8 @@ class StationAndCanvasDescriptorTest {
                     for (ZipEntry e : java.util.Collections.list(z.entries())) {
                         Matcher m = asset.matcher(e.getName());
                         if (m.matches()) ids.add(m.group(1) + ":" + m.group(2));
-                        // Un namespace cuenta como "de este jar" solo si trae su propio lang:
-                        // otros mods meten assets sueltos de compat (Iron's trae algunos de apotheosis).
+                        // A namespace counts as "from this jar" only if it has its own lang: other mods ship loose compat assets
+                        // (Iron's includes some from apotheosis).
                         Matcher l = lang.matcher(e.getName());
                         if (l.matches()) namespaces.add(l.group(1));
                     }

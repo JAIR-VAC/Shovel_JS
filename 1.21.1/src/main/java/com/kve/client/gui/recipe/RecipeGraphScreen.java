@@ -63,7 +63,7 @@ public class RecipeGraphScreen extends Screen implements KveOpaqueScreen {
     private static final Deque<View> FORWARD = new ArrayDeque<>();
     private static View last;
 
-    /** Ultimo item visto en el grafo (para reabrirlo sin buscarlo), o EMPTY. */
+    /** Last item seen in the graph (to reopen it without searching), or EMPTY. */
     public static ItemStack lastRoot() { return last == null ? ItemStack.EMPTY : last.root().copy(); }
 
     public static boolean lastUsesMode() { return last != null && last.usesMode(); }
@@ -438,7 +438,7 @@ public class RecipeGraphScreen extends Screen implements KveOpaqueScreen {
         buildWidgets();
     }
 
-    /** Selecciona un nodo y lo pasa al panel; con cambios sin guardar el panel se queda en su receta. */
+    /** Selects a node and passes it to the panel; with unsaved changes the panel keeps its recipe. */
     private void select(GNode n) {
         selected = n;
         RecipeIndex.Entry e = n instanceof RecipeNode rn ? rn.recipe : null;
@@ -598,14 +598,14 @@ public class RecipeGraphScreen extends Screen implements KveOpaqueScreen {
     private void drawNodeChrome(GuiGraphics g, GNode n, boolean sel, boolean hov, boolean icons) {
         int border = sel ? KveGuiStyle.ACCENT_GOLD : hov ? KveGuiStyle.TEXT_LABEL : KveGuiStyle.BORDER_SUBTLE;
         if (n instanceof RecipeNode rn) {
-            g.fill(n.x, n.y, n.x + n.w, n.y + n.h, 0xF0141C2C);
-            g.fill(n.x, n.y, n.x + n.w, n.y + 20, 0xF01C2A40);
-            outline(g, n, !sel && rn.recipe.pending() ? 0xFFFFAA55 : border);
+            g.fill(n.x, n.y, n.x + n.w, n.y + n.h, KveGuiStyle.withAlpha(KveGuiStyle.BG_FIELD, 0xF0));
+            g.fill(n.x, n.y, n.x + n.w, n.y + 20, KveGuiStyle.withAlpha(KveGuiStyle.BG_TITLEBAR, 0xF0));
+            outline(g, n, !sel && rn.recipe.pending() ? KveGuiStyle.TEXT_WARN : border);
             g.drawString(font, rn.typeText, n.x + 22, n.y + 6, KveGuiStyle.ACCENT_GOLD, false);
             int bx = n.x + 4, by = n.y + 22;
             for (int i = 0; i < rn.inputs.size(); i++) {
                 int ix = bx + (i % INPUT_COLS) * ICON, iy = by + (i / INPUT_COLS) * ICON;
-                g.fill(ix, iy, ix + 16, iy + 16, icons ? 0xFF0A1220 : edgeColor(rn.inputs.get(i).shown));
+                g.fill(ix, iy, ix + 16, iy + 16, icons ? KveGuiStyle.BG_FIELD : edgeColor(rn.inputs.get(i).shown));
             }
             int cols = Math.max(1, Math.min(INPUT_COLS, rn.inputs.size()));
             int rows = Math.max(1, (rn.inputs.size() + INPUT_COLS - 1) / INPUT_COLS);
@@ -613,10 +613,10 @@ public class RecipeGraphScreen extends Screen implements KveOpaqueScreen {
             int midY = by + (rows * ICON) / 2 - 4;
             g.drawString(font, "→", arrowX, midY, KveGuiStyle.TEXT_MUTED, false);
             int ox = arrowX + 12, oy = midY - 4;
-            g.fill(ox - 1, oy - 1, ox + 17, oy + 17, 0xFF2A4A6A);
-            g.fill(ox, oy, ox + 16, oy + 16, icons ? 0xFF0A1220 : rn.swatch);
+            g.fill(ox - 1, oy - 1, ox + 17, oy + 17, KveGuiStyle.BORDER_SUBTLE);
+            g.fill(ox, oy, ox + 16, oy + 16, icons ? KveGuiStyle.BG_FIELD : rn.swatch);
         } else if (n instanceof ItemNode in) {
-            int bg = in.isRoot ? 0xF0203A28 : in.cycle ? 0xF0181820 : 0xF0142418;
+            int bg = KveGuiStyle.withAlpha(in.isRoot ? KveGuiStyle.okBg() : in.cycle ? KveGuiStyle.hoverBg() : KveGuiStyle.cardBg(), 0xF0);
             g.fill(n.x, n.y, n.x + n.w, n.y + n.h, bg);
             outline(g, n, sel ? KveGuiStyle.ACCENT_GOLD : in.isRoot ? KveGuiStyle.TEXT_OK : border);
             if (!icons) g.fill(n.x + 3, n.y + 3, n.x + 19, n.y + 19, edgeColor(in.stack));
@@ -713,7 +713,7 @@ public class RecipeGraphScreen extends Screen implements KveOpaqueScreen {
 
     @Override public boolean keyPressed(int key, int scan, int mods) {
         if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
-        // un campo de la edicion rapida con foco se queda con las teclas (Backspace no vuelve atras)
+        // a focused quick-edit field keeps the keys (Backspace doesn't go back)
         if (getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.isFocused()) {
             return box.keyPressed(key, scan, mods) || box.canConsumeInput();
         }

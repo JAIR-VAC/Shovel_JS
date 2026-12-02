@@ -27,7 +27,7 @@ public final class SemanticValidator {
 
     private static final Pattern NAMESPACE_PATH = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
 
-    /** True if the item registry actually has entries in it right now - false very early in loading, or in a plain unit test with no game bootstrap at all. */
+    /** True if the item registry has entries right now - false very early in loading, or in a unit test with no game bootstrap. */
     public static boolean itemRegistryReady() {
         try { return !BuiltInRegistries.ITEM.keySet().isEmpty(); }
         catch (Throwable t) { return false; }
@@ -43,7 +43,7 @@ public final class SemanticValidator {
         catch (Throwable t) { return false; }
     }
 
-    /** Bare {@code namespace:path} check, no registry lookup - used for tag ids, recipe/serializer type ids, and anything else that's a resource location but isn't backed by one single registry. */
+    /** Bare {@code namespace:path} check, no registry lookup - for tag ids, recipe/serializer type ids, and other resource locations not backed by a single registry. */
     public static List<String> validateNamespacedIdFormat(String id, String label) {
         List<String> errors = new ArrayList<>();
         if (id == null || id.isBlank()) { errors.add(msg("gui.kve.validation.id_empty", label)); return errors; }
@@ -64,10 +64,7 @@ public final class SemanticValidator {
                 rl -> BuiltInRegistries.FLUID.containsKey(rl));
     }
 
-    /**
-     * Quimicos de Mekanism (gas, slurry, pigment, infuse_type) que un descriptor
-     * declara en sus slots y tanques. Vacio = el descriptor solo usa fluidos de Forge.
-     */
+    /** Mekanism chemicals (gas, slurry, pigment, infuse_type) a descriptor declares in its slots and tanks. Empty = the descriptor only uses Forge fluids. */
     public static List<String> chemicalKindsOf(RecipeTypeDescriptor descriptor) {
         List<String> kinds = new ArrayList<>();
         if (descriptor == null || descriptor.slotLayout == null) return kinds;
@@ -81,11 +78,10 @@ public final class SemanticValidator {
     }
 
     /**
-     * Un id que puede ser un fluido de Forge o un quimico de Mekanism (gas,
-     * slurry...). {@code kinds} son los quimicos que el descriptor declara para
-     * esa receta; con lista vacia solo se busca en fluidos. Un quimico de
-     * Mekanism NO es un fluido de Forge (plutonio, desechos nucleares, slurries),
-     * por eso buscarlo solo en fluidos marcaba recetas validas como inexistentes.
+     * An id that may be a Forge fluid or a Mekanism chemical (gas, slurry...). {@code kinds} are the
+     * chemicals the descriptor declares for that recipe; with an empty list only fluids are searched. A
+     * Mekanism chemical is NOT a Forge fluid (plutonium, nuclear waste, slurries), so looking only in
+     * fluids would flag valid recipes as missing.
      */
     public static List<String> validateFluidOrChemicalId(String id, String label, List<String> kinds) {
         List<String> errors = new ArrayList<>();
@@ -123,7 +119,7 @@ public final class SemanticValidator {
                 rl -> BuiltInRegistries.BLOCK.containsKey(rl));
     }
 
-    /** {@code MobEffect} is a Forge-registered registry (not one of the vanilla {@code BuiltInRegistries}), so it's checked against {@code ForgeRegistries.MOB_EFFECTS} instead of the {@code BuiltInRegistries}-based helper the other id kinds share. */
+    /** {@code MobEffect} is a Forge registry (not one of the vanilla {@code BuiltInRegistries}), so it's checked against {@code ForgeRegistries.MOB_EFFECTS}. */
     public static boolean effectRegistryReady() {
         try { return !net.minecraftforge.registries.ForgeRegistries.MOB_EFFECTS.getEntries().isEmpty(); }
         catch (Throwable t) { return false; }
@@ -193,7 +189,7 @@ public final class SemanticValidator {
         return validateNamespacedIdFormat(tagId, label);
     }
 
-    /** Parses {@code snbt} with the game's own {@link TagParser}. A blank/null value is not an error - it just means "no NBT", which is always valid. */
+    /** Parses {@code snbt} with the game's own {@link TagParser}. A blank/null value is not an error: it means "no NBT", which is always valid. */
     public static List<String> validateNbt(String snbt, String label) {
         List<String> errors = new ArrayList<>();
         if (snbt == null || snbt.isBlank()) return errors;
@@ -206,13 +202,9 @@ public final class SemanticValidator {
     }
 
     /**
-     * Validates a recipe's freeform "extra JSON" box: must parse as a JSON
-     * object, and, if {@code descriptor} is non-null (i.e. this recipe's
-     * type is a KNOWN type with a declared field schema), every field the
-     * descriptor declares that's actually present in the JSON must match
-     * its declared type. An unknown recipe type (no descriptor) only gets
-     * the generic "is it a JSON object" check - there's no schema to check
-     * field types against.
+     * Validates a recipe's freeform "extra JSON" box: it must parse as a JSON object, and if
+     * {@code descriptor} is non-null (a known type with a field schema), every declared field present in the
+     * JSON must match its declared type. An unknown recipe type only gets the "is it a JSON object" check.
      */
     public static List<String> validateExtraJson(String extraJson, RecipeTypeDescriptor descriptor, String label) {
         List<String> errors = new ArrayList<>();

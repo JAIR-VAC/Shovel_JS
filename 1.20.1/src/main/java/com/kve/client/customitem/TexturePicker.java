@@ -2,7 +2,7 @@ package com.kve.client.customitem;
 
 import com.kve.CraftEditorMod;
 import com.kve.common.Lang;
-import com.kve.client.gui.TexturePickerScreen;
+import com.kve.client.gui.properties.TexturePickerScreen;
 import com.kve.common.config.KVEConfig;
 import com.kve.common.customitem.ImportRoot;
 import net.minecraft.client.Minecraft;
@@ -23,21 +23,15 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Two entry points, chosen by {@link KVEConfig#filePicker}:
- * Opción A ({@link #openNative()}, OS-native dialog via LWJGL tinyfd) and
- * Opción B ({@link #openInGame()}, {@link TexturePickerScreen} anchored to
- * {@link ImportRoot}). {@link #open} is the only method callers outside
- * this package should use - it picks between the two and,
- * riesgo #6, transparently falls back Opción A -> B the first time tinyfd
- * throws (macOS threading quirks, missing native lib, headless/CI
- * environments, etc.) instead of ever showing the player a crash.
+ * Two entry points, chosen by {@link KVEConfig#filePicker}: the OS-native dialog
+ * ({@link #openNative()}, LWJGL tinyfd) and the in-game browser ({@link #openInGame()},
+ * {@link TexturePickerScreen} anchored to {@link ImportRoot}). Callers outside this package
+ * use {@link #open}, which picks one and falls back to the in-game browser the first time
+ * tinyfd throws (macOS threading quirks, missing native lib, headless environments).
  * <p>
- * Also owns the live-preview texture lifecycle loading
- * an arbitrary PNG from disk into a real, renderable {@link ResourceLocation}
- * BEFORE the player has exported anything (so {@code CustomItemCreatorEditorScreen}
- * can show what the item will look like), and releasing it again so
- * repeated picks/screen closes don't leak {@link DynamicTexture}s into
- * video memory across an editing session.
+ * Also owns the live-preview texture lifecycle: it loads an arbitrary PNG from disk into a
+ * renderable {@link ResourceLocation} before anything is exported, and releases it again so
+ * repeated picks don't leak {@link DynamicTexture}s into video memory.
  */
 public final class TexturePicker {
 

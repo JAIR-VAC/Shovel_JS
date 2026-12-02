@@ -55,13 +55,12 @@ import java.util.Set;
 import java.util.function.IntConsumer;
 
 /**
- * Aleatorizador de la herramienta Fun. Respeta la progresion: cada item tiene un
- * puntaje (pasos de crafteo desde materiales crudos + rareza + material), y los
- * valores nuevos se reparten por ranking para que algo facil de conseguir nunca
- * supere a algo dificil del mismo tipo, ni un mob comun a un jefe.
+ * Randomizer of the Fun tool. It respects progression: every item gets a score (crafting steps
+ * from raw materials + rarity + material), and new values are handed out by rank so something
+ * easy to get never beats something hard of the same kind, nor a common mob a boss.
  * <p>
- * Corre por lotes en el hilo del cliente ({@link #step}); nada se toca hasta la
- * ultima fase, que deja un cambio pendiente por categoria.
+ * Runs in batches on the client thread ({@link #step}); nothing is touched until the last phase,
+ * which leaves one pending change per category.
  */
 @OnlyIn(Dist.CLIENT)
 public final class FunRandomizer {
@@ -75,12 +74,12 @@ public final class FunRandomizer {
             "minecraft:regeneration", "minecraft:fire_resistance", "minecraft:jump_boost", "minecraft:absorption"};
     private static final String[] CREATURE_BUFFS = {"minecraft:speed", "minecraft:jump_boost", "minecraft:regeneration"};
     private static final String[] TOUGH_FLAGS = {"FIRE_IMMUNE", "FALL_IMMUNE", "DROWN_IMMUNE", "NO_KNOCKBACK"};
-    /** Materiales de armadura de mob, de mas facil a mas dificil. */
+    /** Mob armor materials, from easiest to hardest. */
     private static final String[] ARMOR_TIERS = {"leather", "chainmail", "golden", "iron", "diamond", "netherite"};
     private static final String[] SWORD_TIERS = {"wooden", "stone", "golden", "iron", "diamond", "netherite"};
     private static final String[] ARMOR_SLOTS = {"HEAD", "CHEST", "LEGS", "FEET"};
     private static final String[] ARMOR_PIECES = {"helmet", "chestplate", "leggings", "boots"};
-    /** Duracion "permanente" para efectos que el mob trae al aparecer. */
+    /** "Permanent" duration for effects the mob spawns with. */
     private static final int SPAWN_EFFECT_TICKS = 1_000_000;
     private static final Set<String> KNOWN_BOSSES = Set.of("minecraft:ender_dragon", "minecraft:wither",
             "minecraft:warden", "minecraft:elder_guardian");
@@ -155,9 +154,9 @@ public final class FunRandomizer {
         phases.add(new Phase("gui.kve.fun.step.queue", 1, k -> { for (Runnable r : stagers) r.run(); }, () -> {}));
     }
 
-    // ---- avance ----
+    // ---- progress ----
 
-    /** Corre unidades hasta agotar el presupuesto; true cuando termino todo. */
+    /** Runs units until the budget is spent; true when everything is done. */
     public boolean step(long budgetNanos) {
         long end = System.nanoTime() + budgetNanos;
         while (!finished && System.nanoTime() < end) {
@@ -206,7 +205,7 @@ public final class FunRandomizer {
 
     public List<String> notes() { return notes; }
 
-    // ---- progresion ----
+    // ---- progression ----
 
     private double raw(Item item) {
         Double s = steps.get(item);
@@ -265,7 +264,7 @@ public final class FunRandomizer {
 
     private double scoreOf(Item item) { return score.getOrDefault(item, 3.0); }
 
-    /** Item al azar del pool con puntaje en [min, max] que no este en {@code avoid}; null si no hay. */
+    /** Random item from the pool with a score in [min, max] that is not in {@code avoid}; null if none. */
     private Item pick(double min, double max, Set<Item> avoid) {
         List<Item> c = new ArrayList<>();
         for (Item it : pool) {
@@ -284,8 +283,8 @@ public final class FunRandomizer {
     private static String idOf(Item item) { return BuiltInRegistries.ITEM.getKey(item).toString(); }
 
     /**
-     * Reparte {@code values} (ya aleatorizados) entre {@code members} ordenados por dificultad:
-     * el mas dificil recibe el valor mas alto, asi se conserva la progresion.
+     * Hands out {@code values} (already randomized) among {@code members} sorted by difficulty:
+     * the hardest gets the highest value, which keeps progression.
      */
     private static <T> Map<T, Double> rankAssign(List<T> members, Map<T, Double> difficulty, Map<T, Double> original,
                                                  Map<T, Double> values) {
@@ -299,7 +298,7 @@ public final class FunRandomizer {
         return out;
     }
 
-    // ---- recetas ----
+    // ---- recipes ----
 
     private void planRecipes() {
         List<FunCompat.RecipeView> chosen = new ArrayList<>();
@@ -358,8 +357,8 @@ public final class FunRandomizer {
     }
 
     /**
-     * Cambia un ingrediente por otro de dificultad parecida (y menor que el resultado) en todos los
-     * lugares donde aparece. Mantiene la cantidad de cada slot.
+     * Swaps an ingredient for another of similar difficulty (and lower than the result) everywhere
+     * it appears. Keeps the amount of each slot.
      */
     private boolean swapIngredient(List<ItemStack> ings, Item result) {
         List<Item> distinct = new ArrayList<>();
@@ -382,8 +381,8 @@ public final class FunRandomizer {
     }
 
     /**
-     * Recetas de estaciones (hornos, maquinas de mods, tipos JSON conocidos): solo se cambian
-     * ingredientes, nunca se agregan, porque cada estacion tiene sus slots fijos.
+     * Station recipes (furnaces, modded machines, known JSON types): ingredients are only swapped,
+     * never added, because each station has fixed slots.
      */
     private boolean mutateStation(RecipeData d, Item result) {
         if (d.type != RecipeData.RecipeType.CUSTOM_JSON || d.customTypeId == null || d.customTypeId.isBlank()) return false;
@@ -430,7 +429,7 @@ public final class FunRandomizer {
         return sb.toString();
     }
 
-    // ---- atributos de items ----
+    // ---- item attributes ----
 
     private record ItemStat(Item item, String group, double damage, double armor, double toughness) {}
 
@@ -527,7 +526,7 @@ public final class FunRandomizer {
         };
     }
 
-    /** Herramientas: prisa al sostenerlas; armas fuertes: a veces prenden fuego o roban vida. */
+    /** Tools: haste while held; strong weapons: sometimes set on fire or steal life. */
     private void addWeaponExtras(KubeJSItemAttrExporter.ItemEntry e, ItemStat s) {
         double tier = scoreOf(s.item());
         boolean tool = !s.group().equals("sword") && !s.group().equals("weapon");
@@ -559,7 +558,7 @@ public final class FunRandomizer {
 
     // ---- mobs ----
 
-    /** {@code gear}: 0 no usa equipo, 1 solo armadura (ya trae su arma, ej. arco), 2 armadura y arma. */
+    /** {@code gear}: 0 uses no gear, 1 armor only (brings its own weapon, e.g. a bow), 2 armor and weapon. */
     private record MobStat(EntityType<?> type, String group, boolean boss, double health, double damage, double speed, int gear) {}
 
     private List<EntityType<?>> livingTypes() {
@@ -656,7 +655,7 @@ public final class FunRandomizer {
         });
     }
 
-    /** Efectos, equipo, aliados y comportamientos; los mas fuertes de cada grupo reciben lo mejor. */
+    /** Effects, gear, allies and behaviors; the strongest of each group get the best. */
     private void addMobExtras(KubeJSMobExporter.MobEntry e, MobStat s, double rank, List<MobStat> group) {
         if (s.boss()) {
             if (rnd.nextDouble() < intensity * 0.3) addMobEffect(e, new String[]{"minecraft:resistance", "minecraft:regeneration"}, 0);
@@ -696,7 +695,7 @@ public final class FunRandomizer {
         e.mobEffects.add(new KubeJSItemAttrExporter.FoodEffect(fx, SPAWN_EFFECT_TICKS, amp, (float) (0.5 + 0.4 * intensity)));
     }
 
-    /** Armadura (y arma) del material que toca por ranking; la intensidad sube el techo del material. */
+    /** Armor (and weapon) of the material its rank calls for; intensity raises the material ceiling. */
     private void addGear(KubeJSMobExporter.MobEntry e, boolean weapon, double rank) {
         int maxTier = intensity >= 0.9 ? ARMOR_TIERS.length - 1 : intensity >= 0.5 ? 4 : 3;
         int tier = Math.min(maxTier, (int) Math.floor(rank * (maxTier + 1) * (0.7 + rnd.nextDouble() * 0.5)));
@@ -731,13 +730,13 @@ public final class FunRandomizer {
         }
     }
 
-    // ---- estructuras ----
+    // ---- structures ----
 
     private record SetSpread(String id, int spacing, int separation) {}
 
     /**
-     * Cambia cada cuanto aparece cada set de estructuras (espaciado/separacion). El orden de
-     * rareza se respeta: un set mas raro que otro sigue siendolo despues del cambio.
+     * Changes how often each structure set spawns (spacing/separation). Rarity order is kept: a set
+     * rarer than another stays rarer after the change.
      */
     private void planStructures() {
         Minecraft mc = Minecraft.getInstance();
@@ -856,7 +855,7 @@ public final class FunRandomizer {
         }));
     }
 
-    /** Items relacionados: hechos con sus drops, ingredientes de sus drops o con nombre parecido. */
+    /** Related items: made from its drops, ingredients of its drops, or with a similar name. */
     private List<Item> relatedItems(String targetId, LootTableExporter.LootTableEntry table, double cap) {
         Set<Item> drops = new HashSet<>();
         for (var p : table.pools) {
@@ -888,7 +887,7 @@ public final class FunRandomizer {
         return out;
     }
 
-    // ---- comercios ----
+    // ---- trades ----
 
     private record TradeSlot(String professionId, boolean wandering, int level) {}
 
@@ -989,7 +988,7 @@ public final class FunRandomizer {
                 .withMode(restart ? ApplyMode.RESTART : live ? ApplyMode.LIVE : ApplyMode.RELOAD));
     }
 
-    // ---- generacion de mundo ----
+    // ---- world generation ----
 
     private void planWorldgen() {
         List<ExistingOreScanner.ExistingOre> scanned = ExistingOreScanner.scan();

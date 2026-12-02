@@ -132,7 +132,7 @@ public final class MobBehaviorFlagsEnforcer {
         return false;
     }
 
-    /** NEUTRAL: solo reacciona cuando lo golpean - no busca nada por su cuenta, a diferencia de HOSTILE. PASSIVE gana si por algún motivo un mob tiene los dos flags juntos. */
+    /** NEUTRAL: only reacts when hit, never looks for targets on its own like HOSTILE. PASSIVE wins if a mob has both flags. */
     @SubscribeEvent
     public static void onLivingHurt(LivingIncomingDamageEvent event) {
         if (!MobBehaviorTypeFlags.anyRegistered()) return;
@@ -150,7 +150,7 @@ public final class MobBehaviorFlagsEnforcer {
         if (src instanceof Player player) mob.setTarget(player);
     }
 
-    /** Mismo mecanismo que {@link AllyEnforcer#onChangeTarget()} - PASSIVE nunca deja que un target LLEGUE a asignarse, sin importar de dónde venga el intento (vanilla, otro mod, o incluso HOSTILE/NEUTRAL de este mismo enforcer si quedaran mal configurados juntos). */
+    /** Same mechanism as {@link AllyEnforcer#onChangeTarget()}: PASSIVE never lets a target be set, wherever the attempt comes from (vanilla, another mod, or this enforcer's HOSTILE/NEUTRAL if misconfigured together). */
     @SubscribeEvent
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         if (!MobBehaviorTypeFlags.anyRegistered()) return;

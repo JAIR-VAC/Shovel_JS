@@ -12,10 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Lectura de recetas existentes de otros mods desde su JSON crudo
- * Los JSON son copias literales de los jars de extrasources/.
- */
+/** Reading other mods' existing recipes from their raw JSON. The JSON files are literal copies from the extrasources/ jars. */
 class RawRecipeInputsTest {
 
     @BeforeEach
@@ -117,7 +114,7 @@ class RawRecipeInputsTest {
         assertEquals("#minecraft:axes", RawRecipeInputs.plain(JsonParser.parseString("[{\"tag\":\"minecraft:axes\"}]"), "").getAsString());
     }
 
-    /** irons_spellbooks-1.20.1-3.16.3: alchemist_cauldron/fill_water_bucket.json - "sound" y "mustFitAll" se perdian. */
+    /** irons_spellbooks-1.20.1-3.16.3: alchemist_cauldron/fill_water_bucket.json - "sound" and "mustFitAll" must be kept. */
     @Test
     void ironsCauldronSoundAndMustFitAllAreRead() {
         JsonObject root = json("{\"type\":\"irons_spellbooks:alchemist_cauldron_fill\",\"fluid\":{\"Amount\":1000,\"FluidName\":\"minecraft:water\"},"

@@ -16,15 +16,12 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Mismo
- * criterio que {@link RawJsonTemplateNativeFormatTest} - cada caso arma con
- * los slots/campos del editor una receta REAL del jar del mod (carpeta
- * extrasources/unsoported mod/mods, ruta indicada en cada test) y compara el
- * JSON exportado. Los items del mod se reemplazan por items vanilla (sin el
- * mod cargado no existen); lo que se verifica es la FORMA (claves, anidado,
- * tipos). Donde el jar escribe el resultado como id suelto y el serializer
- * acepta tambien el objeto {"item": ...} (confirmado en su bytecode), el
- * esperado usa el objeto, que es lo que KVE emite.
+ * Same approach as {@link RawJsonTemplateNativeFormatTest}: each case builds, from the editor's
+ * slots/fields, a REAL recipe from the mod's jar (extrasources/unsoported mod/mods, path in each test) and
+ * compares the exported JSON. Mod items are replaced by vanilla items (they don't exist without the mod);
+ * what's checked is the SHAPE (keys, nesting, types). Where the jar writes the result as a bare id and the
+ * serializer also accepts {"item": ...} (confirmed in its bytecode), the expected value uses the object,
+ * which is what KVE emits.
  */
 class PopularModsNativeFormatTest {
 
@@ -121,7 +118,7 @@ class PopularModsNativeFormatTest {
     @Test
     void twilightUncraftingMatchesJar() {
         // data/twilightforest/recipe/uncrafting/tipped_arrow.json:
-        // {"cost":4,"input":{"count":8,"ingredient":{"item":"minecraft:tipped_arrow"}},"key":{"A":{"item":"minecraft:arrow"}},"pattern":["AAA","A A","AAA"]}
+        // (twilightforest-1.21.1-4.8.3345) {"cost":4,"input":{"item":"minecraft:tipped_arrow"},"input_count":8,"key":{"A":{"item":"minecraft:arrow"}},"pattern":["AAA","A A","AAA"]}
         RecipeData r = new RecipeData();
         r.recipeId = "native_test";
         r.type = RecipeData.RecipeType.CUSTOM_JSON;
@@ -133,7 +130,7 @@ class PopularModsNativeFormatTest {
         r.output = new ItemStack(Items.TIPPED_ARROW, 8);
         r.customExtraJson = "{\"cost\": 4}";
         assertTrue(KubeJSExporter.validateRecipe(r).isEmpty(), "uncrafting debe validar como grilla posicional");
-        assertJson("{\"type\":\"twilightforest:uncrafting\",\"input\":{\"ingredient\":{\"item\":\"minecraft:tipped_arrow\"},\"count\":8},"
+        assertJson("{\"type\":\"twilightforest:uncrafting\",\"input\":{\"item\":\"minecraft:tipped_arrow\"},\"input_count\":8,"
                 + "\"pattern\":[\"AAA\",\"A A\",\"AAA\"],\"key\":{\"A\":{\"item\":\"minecraft:arrow\"}},\"cost\":4}", exported(r));
     }
 
@@ -418,17 +415,17 @@ class PopularModsNativeFormatTest {
         r.machineInputs.add(item(new ItemStack(Items.DRIED_KELP)));
         r.machineOutputs.add(item(new ItemStack(Items.BLACK_DYE)));
         assertJson("{\"type\":\"refurbished_furniture:cutting_board_slicing\",\"ingredient\":{\"item\":\"minecraft:dried_kelp\"},"
-                + "\"result\":\"minecraft:black_dye\",\"count\":1}", exported(r));
+                + "\"result\":{\"id\":\"minecraft:black_dye\",\"count\":1}}", exported(r));
     }
 
     @Test
-    void refurbishedFryingPanUsesBareResultId() {
+    void refurbishedFryingPanUsesResultObject() {
         RecipeData r = machine("refurbished_furniture:frying_pan_cooking");
         r.machineInputs.add(item(new ItemStack(Items.BREAD)));
         r.machineOutputs.add(item(new ItemStack(Items.COOKED_BEEF)));
         r.customExtraJson = "{\"time\": \"400\"}";
         assertJson("{\"type\":\"refurbished_furniture:frying_pan_cooking\",\"category\":\"food\",\"ingredient\":{\"item\":\"minecraft:bread\"},"
-                + "\"result\":\"minecraft:cooked_beef\",\"time\":400}", exported(r));
+                + "\"result\":{\"id\":\"minecraft:cooked_beef\",\"count\":1},\"time\":400}", exported(r));
     }
 
     @Test
@@ -439,7 +436,7 @@ class PopularModsNativeFormatTest {
         r.machineInputs.add(item(new ItemStack(Items.WHITE_WOOL, 2)));
         r.machineInputs.add(item(new ItemStack(Items.BLACK_DYE)));
         r.machineOutputs.add(item(new ItemStack(Items.BLACK_BED, 2)));
-        assertJson("{\"type\":\"refurbished_furniture:workbench_constructing\",\"materials\":[{\"tag\":\"minecraft:planks\",\"count\":6},{\"item\":\"minecraft:wheat\",\"count\":16},{\"item\":\"minecraft:white_wool\",\"count\":2},{\"item\":\"minecraft:black_dye\",\"count\":1}],\"result\":{\"id\":\"minecraft:black_bed\",\"count\":2},\"show_notification\":false}", exported(r));
+        assertJson("{\"type\":\"refurbished_furniture:workbench_constructing\",\"materials\":[{\"count\":6,\"ingredient\":{\"tag\":\"minecraft:planks\"}},{\"count\":16,\"ingredient\":{\"item\":\"minecraft:wheat\"}},{\"count\":2,\"ingredient\":{\"item\":\"minecraft:white_wool\"}},{\"count\":1,\"ingredient\":{\"item\":\"minecraft:black_dye\"}}],\"result\":{\"id\":\"minecraft:black_bed\",\"count\":2},\"show_notification\":false}", exported(r));
     }
 
     @Test

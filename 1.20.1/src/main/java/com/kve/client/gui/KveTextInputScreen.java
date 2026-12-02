@@ -11,17 +11,12 @@ import org.lwjgl.glfw.GLFW;
 import java.util.function.Consumer;
 
 /**
- * Dialogo generico "un campo de texto + Aceptar/Cancelar". Mismo patron
- * visual ({@link KveGuiStyle#drawWindow()}/{@link KvePlateButton}) que
- * {@link KveConfirmScreen}, con un {@link KveScaledEditBox} en vez de un
- * mensaje fijo.
+ * Generic "one text field + OK/Cancel" dialog, styled like {@link KveConfirmScreen}
+ * ({@link KveGuiStyle#drawWindow()}/{@link KvePlateButton}) with a {@link KveScaledEditBox} instead
+ * of a fixed message.
  * <p>
- * Deliberadamente sin validacion propia: el {@code onConfirm} recibe el
- * texto tal cual lo tipeo el jugador (recortado de espacios) y es el
- * caller quien decide si es valido (nombre vacio, extension, caracteres
- * permitidos, colision con un archivo existente) - esta clase no conoce
- * nada de archivos ni de KVE, es un dialogo de texto puro reusable para
- * lo que haga falta despues.
+ * No validation of its own: {@code onConfirm} receives the text as typed (trimmed) and the caller
+ * decides whether it is valid (empty name, extension, allowed characters, existing file).
  */
 @OnlyIn(Dist.CLIENT)
 public class KveTextInputScreen extends Screen {

@@ -13,13 +13,7 @@ import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Golden/snapshot test for a single loot pool: pins the exact vanilla
- * loot_table datapack JSON (path + pretty-printed content) that a DEATH
- * entry with one pool/one entry produces, via
- * {@code LootTableExporter#previewLoot()} - same read-only path the
- * in-game preview button uses.
- */
+/** Pins the exact vanilla loot_table JSON (path + pretty-printed content) a DEATH entry with one pool/one entry produces, via {@code LootTableExporter#previewLoot()} (the in-game preview path). */
 class LootPoolGoldenSnapshotTest {
 
     @Test

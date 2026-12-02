@@ -11,20 +11,14 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Handles adding/removing entries to/from tags (existing or brand new),
- * for items, blocks, entity types, and fluids, plus a "replace" mode that
- * fully overwrites a tag's contents.
+ * Adds/removes entries to/from tags (existing or new) for items, blocks, entity types and fluids, plus
+ * a "replace" mode that overwrites a tag's contents.
  *
- * Two different mechanisms are used on purpose:
- *  - add/remove (default mode) is written as a KubeJS startup script
- *    (ServerEvents.tags), because "remove a specific entry from a tag"
- *    isn't something the vanilla datapack tag format can express on its
- *    own - it requires the scripting layer to merge tags then strip
- *    entries at runtime.
- *  - replace mode is written as a plain vanilla tag JSON file with
- *    "replace": true, because that IS a native datapack feature and
- *    doing it that way is 100% reliable regardless of KubeJS version,
- *    instead of guessing at a scripting method that may not exist.
+ * Two mechanisms on purpose:
+ *  - add/remove is written as a KubeJS script (ServerEvents.tags): removing a specific entry from a
+ *    tag can't be expressed in the vanilla datapack tag format.
+ *  - replace is written as a plain vanilla tag JSON with "replace": true, a native datapack feature that
+ *    works regardless of the KubeJS version.
  */
 public class TagExporter {
 
@@ -74,8 +68,8 @@ public class TagExporter {
     private static final Map<String, TagEntry> ENTRIES = new LinkedHashMap<>();
 
     /**
-     * Lo ultimo aplicado (o cargado al arrancar): lo que se guarda en el estado y lo que leen
-     * los enforcers. Los borradores pendientes viven solo en ENTRIES hasta Aplicar.
+     * The last applied state (or loaded at startup): what is saved and what the enforcers read. Pending
+     * drafts live only in ENTRIES until Apply.
      */
     private static volatile Map<String, TagEntry> APPLIED = Map.of();
 
@@ -83,7 +77,7 @@ public class TagExporter {
     public static TagEntry getAppliedEntry(String id) { return APPLIED.get(id); }
     public static boolean hasAppliedEntries() { return !APPLIED.isEmpty(); }
 
-    /** Toma la foto de ENTRIES como aplicada; se llama al escribir el script y al cargar el estado. */
+    /** Takes the ENTRIES snapshot as applied; called when the script is written and when the state loads. */
     public static void markApplied() {
         Map<String, TagEntry> m = new LinkedHashMap<>();
         for (Map.Entry<String, TagEntry> e : ENTRIES.entrySet()) m.put(e.getKey(), e.getValue().copy());
@@ -97,7 +91,7 @@ public class TagExporter {
                 }
             };
 
-    /** Stages a tag into ENTRIES (in-memory only, no script/state write). */
+    /** Stages a tag into ENTRIES (in memory only, no script/state write). */
     public static void stageTag(TagEntry e) {
         TagEntry previous = ENTRIES.get(e.key());
         if (previous != null) pushHistory(e.key(), previous);
@@ -110,13 +104,13 @@ public class TagExporter {
         else ENTRIES.remove(key);
     }
 
-    /** Stages a tag deletion (in-memory only). */
+    /** Stages a tag deletion (in memory only). */
     public static void stageDeleteTag(String key) {
         ENTRIES.remove(key);
         HISTORY.remove(key);
     }
 
-    /** Stages an undo (in-memory only, no script/state write) - see stageTag(). Returns the restored entry, or null if there's nothing to undo. */
+    /** Stages an undo (in memory only, no script/state write) - see stageTag(). Returns the restored entry, or null if there's nothing to undo. */
     public static TagEntry stageUndo(String key) {
         Deque<TagEntry> h = HISTORY.get(key);
         if (h == null || h.isEmpty()) return null;
@@ -125,7 +119,7 @@ public class TagExporter {
         return restored;
     }
 
-    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores whatever ENTRIES had before the undo (null if it was new). */
+    /** Undoes a stageUndo(): pushes the restored entry back onto the undo history and restores what ENTRIES had before the undo (null if it was new). */
     public static void discardStagedUndo(String key, TagEntry restored, TagEntry beforeUndoOrNull) {
         Deque<TagEntry> h = HISTORY.computeIfAbsent(key, k -> new ArrayDeque<>());
         h.addFirst(restored);
@@ -133,7 +127,7 @@ public class TagExporter {
         else ENTRIES.remove(key);
     }
 
-    /** Writes the currently staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
+    /** Writes the staged ENTRIES to disk (KubeJS script + KVE state). Only called from a PendingChange's onApply. */
     public static void commitTags() {
         writeAll();
         CraftEditorState.save();
@@ -167,11 +161,7 @@ public class TagExporter {
     public static void clearAll() { ENTRIES.clear(); APPLIED = Map.of(); HISTORY.clear(); }
     public static void loadEntry(TagEntry e) { ENTRIES.put(e.key(), e); }
 
-    /**
-     * A short curated list of commonly used tags per registry type, offered
-     * in the "Common Tags" picker so people don't have to remember exact
-     * ids for the tags they reach for most.
-     */
+    /** Short curated list of commonly used tags per registry type, offered in the "Common Tags" picker. */
     public static List<String> commonTags(RegistryType type) {
         return switch (type) {
             case ITEM -> List.of(
@@ -191,11 +181,7 @@ public class TagExporter {
         };
     }
 
-    /**
-     * Basic validation: needs a namespaced tag id and at least one add/remove
-     * entry (or, in replace mode, at least one value), otherwise the
-     * generated file/script would be a silent no-op.
-     */
+    /** Basic validation: needs a namespaced tag id and at least one add/remove entry (or, in replace mode, one value); otherwise the generated file/script would do nothing. */
     public static List<String> validateTag(TagEntry e) {
         List<String> errors = new ArrayList<>();
         if (e.tagId == null || e.tagId.isBlank()) {
@@ -212,10 +198,8 @@ public class TagExporter {
             if (!anyAdd && !anyRemove) errors.add(com.kve.common.Lang.get("gui.kve.tag.err.need_add_or_remove"));
         }
 
-        // Semantic layer: each value must at least look like a valid id for
-        // e.regType, and (when the matching registry is actually populated)
-        // must exist in it. See SemanticValidator for the graceful-
-        // degradation rule when no registry is available to check against.
+        // Semantic layer: each value must look like a valid id for e.regType and, when that registry is
+        // populated, exist in it. See SemanticValidator for what happens when there is no registry to check.
         if (e.added != null) for (String v : e.added) errors.addAll(semanticValueErrors(e.regType, v));
         if (e.removed != null) for (String v : e.removed) errors.addAll(semanticValueErrors(e.regType, v));
 
@@ -255,7 +239,7 @@ public class TagExporter {
         writeScript();
     }
 
-    /** Filters {@code values} down to the ones that pass {@link #semanticValueErrors()} for {@code type}, warning (and logging) about every one that's dropped instead of ever letting a bad value ride along with the good ones into the same generated add()/remove()/replace-file. */
+    /** Filters {@code values} down to the ones that pass {@link #semanticValueErrors()} for {@code type}, warning (and logging) about each dropped one, so a bad value never goes into the same add()/remove()/replace file as the good ones. */
     private static List<String> filterValid(RegistryType type, List<String> values, String tagId) {
         List<String> ok = new ArrayList<>();
         if (values == null) return ok;
@@ -371,7 +355,7 @@ public class TagExporter {
         ScriptWriteGuard.writeIfValid(KveScriptPaths.tagsFile(), sb.toString(), "shovel_js_tags");
     }
 
-    /** Writes one tag's event.add(...)/event.remove(...) calls (add/remove mode only - replace mode has no JS form, see previewTagJS()). Only values that pass the semantic guard are emitted - a bad value is dropped (with a warning, see filterValid()) instead of riding along into the same call as the good ones. */
+    /** Writes one tag's event.add(...)/event.remove(...) calls (add/remove mode only; replace mode has no JS form, see previewTagJS()). Values that fail the semantic guard are dropped with a warning, see filterValid(). */
     private static void appendTagEntry(StringBuilder sb, TagEntry e, String indent) {
         List<String> added = filterValid(e.regType, e.added, e.tagId);
         List<String> removed = filterValid(e.regType, e.removed, e.tagId);
@@ -395,12 +379,9 @@ public class TagExporter {
     }
 
     /**
-     * Read-only preview of exactly what saving this tag entry would emit,
-     * without touching disk or the ENTRIES map. Replace-mode entries don't
-     * have a JS form at all (see the class-level note on why) so those get
-     * the plain datapack JSON instead, with a comment noting where it'd
-     * actually be written. Same pattern as
-     * {@code KubeJSExporter#previewRecipeJS}.
+     * Read-only preview of exactly what saving this tag entry would emit, without touching disk or ENTRIES.
+     * Replace-mode entries have no JS form (see the class doc), so they show the datapack JSON with a
+     * comment saying where it would be written. Same role as {@code KubeJSExporter#previewRecipeJS}.
      */
     public static String previewTagJS(TagEntry e) {
         if (e == null) return "// (sin datos de tag)";

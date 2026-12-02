@@ -20,26 +20,16 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * World gen ore features - something KubeJS's own README still lists as
- * not supported (custom world generation / features are a documented gap).
+ * World gen ore features, which KubeJS itself doesn't support.
  * <p>
- * DELIBERATELY NOT a Forge Java registry call. Configured/placed features
- * and biome modifiers are all datapack-driven (JSON) in 1.20.1 - the actual
- * Forge registry involved (biome modifier SERIALIZERS) only needs a
- * built-in type ({@code forge:add_features}), so this can be pure JSON
- * written straight into {@code kubejs/data/**}, the same low-priority
- * datapack overlay KubeJS already serves for tags/structures (see
- * {@link com.kve.common.structure.StructureFrequencyExporter}). That
- * sidesteps the registry-event-timing problem entirely: this can be called
- * any time (script load, GUI action, doesn't matter), not just during a
- * narrow FML registry phase.
+ * Not a Java registry call: configured/placed features and biome modifiers are datapack JSON, and the
+ * only registry involved (biome modifier serializers) just needs the built-in {@code add_features} type.
+ * So this is pure JSON written into {@code kubejs/data/**}, the datapack overlay KubeJS serves for
+ * tags/structures (see {@link com.kve.common.structure.StructureFrequencyExporter}), and can be called at
+ * any time, not only during a registry phase.
  * <p>
- * CAVEAT: unlike recipes/tags, biome modifiers are baked when a world's
- * biomes are loaded - a plain {@code /reload} is NOT enough to add a
- * feature to a world already in progress. Existing worlds need the ore to
- * already be reachable via a datapack reload only if the biome was already
- * baked without it; safest guarantee is a fresh world or a full restart -
- * same "requiresRestart" caveat this mod already surfaces elsewhere.
+ * CAVEAT: unlike recipes/tags, biome modifiers are baked when a world's biomes load: {@code /reload} is
+ * NOT enough for a world already running. A fresh world or a full restart is needed.
  */
 public final class OreFeatureExporter {
 
@@ -64,22 +54,12 @@ public final class OreFeatureExporter {
 
         public enum HeightDistribution { UNIFORM, TRAPEZOID }
 
-        /** 0 = {@link #veinsPerChunk} intentos por chunk; N > 0 = una veta cada N chunks ({@code minecraft:rarity_filter}). */
+        /** 0 = {@link #veinsPerChunk} attempts per chunk; N > 0 = one vein every N chunks ({@code minecraft:rarity_filter}). */
         public int rarity = 0;
         /** Biome selector for the biome modifier, e.g. "#minecraft:is_overworld" or a single "modid:biome_id". */
         public String biomeFilter = "#minecraft:is_overworld";
 
-        /**
-         * WorldGenExporter:
-         * multi-biome selector, additive alongside {@link #biomeFilter} so
-         * {@code KveScriptAPI#addOreFeature()} (existing public KubeJS
-         * scripting surface, single-string biomeFilter) keeps working
-         * unchanged. When non-null/non-empty this takes priority and is
-         * emitted as a JSON array mixing plain ids and "#tag" entries -
-         * [VERIFICAR CONTRA JAR REAL] mismo caveat que el resto de shapes
-         * de biome modifier especulativos de este proyecto, no confirmado
-         * contra un jar de Forge 1.20.1 real todavía.
-         */
+        /** Multi-biome selector, alongside {@link #biomeFilter} so {@code KveScriptAPI#addOreFeature()} (single-string biomeFilter) keeps working. When non-empty it wins; a list that mixes ids and "#tag" entries is backed by a generated biome tag (see the selector builder below). */
         public List<String> biomeFilters;
 
         public List<OreTarget> extraTargets;
@@ -213,32 +193,26 @@ public final class OreFeatureExporter {
         return built;
     }
 
-    /**
-     * El placed feature de la veta listo para colocarse en vivo
-     * (prueba en el chunk del jugador, sin reiniciar): el configured feature va
-     * dentro (todavia no esta en el registro) y sin el filtro de bioma ni la
-     * rareza, para que la prueba coloque algo siempre.
-     */
+    /** The vein's placed feature ready to place live (test in the player's chunk, no restart): with the configured feature inline (it isn't in the registry yet) and without the biome filter or rarity, so the test always places something. */
     public static JsonObject testPlacedFeature(OreFeature f) {
         String[] idParts = f.id.contains(":") ? f.id.split(":", 2) : new String[]{"shovel_js", f.id};
         Built b = buildJsons(f, idParts[0], idParts[1]);
         return WorldGenTestJson.inline(b.placedFeature, b.configuredFeature);
     }
 
-    /** Valor del campo "biomes" de un biome modifier y, si hace falta, el biome tag generado que lo respalda. */
+    /** Value of a biome modifier's "biomes" field and, if needed, the generated biome tag backing it. */
     public static final class BiomeSelector {
         public final JsonElement biomes;
-        /** Null = los biomas van inline. */
+        /** Null = the biomes go inline. */
         public final JsonObject tag;
         BiomeSelector(JsonElement biomes, JsonObject tag) { this.biomes = biomes; this.tag = tag; }
     }
 
     /**
-     * Arma el HolderSet "biomes" de un biome modifier: un "#tag" o un id
-     * sueltos, una lista de ids, o (si hay 2+ selectores y alguno es tag)
-     * una referencia a un biome tag generado {@code ns:tagPath} - un "#tag"
-     * dentro de la lista no decodifica (ver Javadoc de {@link #buildJsons()}).
-     * Compartido por las vetas y los extras de bioma ({@link BiomeExtrasExporter}).
+     * Builds a biome modifier's "biomes" HolderSet: a single "#tag" or id, a list of ids, or (with 2+
+     * selectors where any is a tag) a reference to a generated biome tag {@code ns:tagPath}, because a "#tag"
+     * inside a list doesn't decode (see {@link #buildJsons()}). Shared by veins and biome extras
+     * ({@link BiomeExtrasExporter}).
      */
     public static BiomeSelector biomeSelector(List<String> selectors, String ns, String tagPath) {
         List<String> clean = new ArrayList<>();
@@ -271,11 +245,7 @@ public final class OreFeatureExporter {
         return target;
     }
 
-    /**
-     * Writes the three JSON files this feature needs. Returns validation
-     * errors (empty = success, files were written). Overwriting an id
-     * that was already added replaces all three files in place.
-     */
+    /** Writes the three JSON files this feature needs. Returns validation errors (empty = success, files written). Overwriting an existing id replaces all three files in place. */
     public static List<String> addOreFeature(OreFeature f) {
         List<String> errors = f.validate();
         if (!errors.isEmpty()) return errors;
@@ -328,7 +298,7 @@ public final class OreFeatureExporter {
         WRITTEN_IDS.remove(id);
     }
 
-    /** Ids added since the process started (does not scan disk - callers that need the persisted set should track it themselves, same as other KVE exporters do via CraftEditorState). */
+    /** Ids added since the process started (doesn't scan disk; callers that need the persisted set track it themselves, like the other KVE exporters via CraftEditorState). */
     public static Set<String> getWrittenIds() { return new LinkedHashSet<>(WRITTEN_IDS); }
 
     private static void writeJson(Path path, JsonObject json) throws IOException {

@@ -12,36 +12,37 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.kve.client.gui.settings.KveClientSettings;
 
 public final class KveGuiStyle {
     private KveGuiStyle() {}
 
     private static float uiTextScale = 1.0f;
 
-    /** Leido por cada draw* de texto de esta clase; espejo de KVEConfig.uiTextScale(). */
+    /** Read by every text draw* of this class; mirrors KVEConfig.uiTextScale(). */
     public static float uiTextScale() { return uiTextScale; }
 
-    /** Tamanio de la casilla de seleccion multiple. */
+    /** Size of the multi-select checkbox. */
     public static final int CHECK = 9;
 
-    /** Casilla de seleccion multiple, la misma de "Editar varias": marco y relleno verde si esta marcada. */
+    /** Multi-select checkbox, the same as "Edit several": frame, and green fill when checked. */
     public static void drawCheck(GuiGraphics g, int x, int y, boolean on, boolean hov) {
         g.fill(x, y, x + CHECK, y + CHECK, 0xFF0A1220);
         g.renderOutline(x, y, CHECK, CHECK, hov ? ACCENT_GOLD : BORDER_FIELD);
         if (on) g.fill(x + 2, y + 2, x + CHECK - 2, y + CHECK - 2, TEXT_OK);
     }
 
-    /** Ancho de un texto con la escala de letra de Ajustes (para menus y listas que dibujan su propio texto). */
+    /** Width of a text at the Settings text scale (for menus and lists that draw their own text). */
     public static int textWidth(String text) {
         return Math.round(Minecraft.getInstance().font.width(text) * uiTextScale);
     }
 
-    /** Alto de una fila de texto de {@code base} px a escala 1, ajustado a la escala de letra. */
+    /** Height of a text row of {@code base} px at scale 1, adjusted to the text scale. */
     public static int rowHeight(int base) {
         return Math.max(base - 2, Math.round(base * Math.max(1f, uiTextScale)));
     }
 
-    /** Dibuja texto con la escala de letra de Ajustes, sin recortar. */
+    /** Draws text at the Settings text scale, without clipping. */
     public static void drawText(GuiGraphics g, String text, int x, int y, int color) {
         Font font = Minecraft.getInstance().font;
         if (uiTextScale > 0.999f && uiTextScale < 1.001f) { g.drawString(font, text, x, y, color, false); return; }
@@ -53,27 +54,26 @@ public final class KveGuiStyle {
     }
 
     /**
-     * Escala que deben usar los tooltips de vanilla mientras {@code screen}
-     * esta abierta: la del mod si es una pantalla del mod (incluido el shell
-     * de KveStudio), 1 en cualquier otra. Ver GuiGraphicsTooltipScaleMixin.
+     * Scale vanilla tooltips must use while {@code screen} is open: the mod's scale for a mod screen
+     * (including the KveStudio shell), 1 for any other. See GuiGraphicsTooltipScaleMixin.
      */
-    /** Limite de FPS de las pantallas del editor con "Ahorro de recursos" (ver MinecraftFramerateMixin). */
+    /** FPS cap of editor screens with "Resource saving" (see MinecraftFramerateMixin). */
     public static final int EDITOR_FPS_CAP = 120;
 
     private static boolean powerSaver() {
-        return com.kve.client.gui.KveClientSettings.getOrDefault(com.kve.client.gui.KveClientSettings.EDITOR_POWER_SAVER, true);
+        return com.kve.client.gui.settings.KveClientSettings.getOrDefault(com.kve.client.gui.settings.KveClientSettings.EDITOR_POWER_SAVER, true);
     }
 
     private static boolean fpsLimit() {
-        return com.kve.client.gui.KveClientSettings.getOrDefault(com.kve.client.gui.KveClientSettings.EDITOR_FPS_LIMIT, true);
+        return com.kve.client.gui.settings.KveClientSettings.getOrDefault(com.kve.client.gui.settings.KveClientSettings.EDITOR_FPS_LIMIT, true);
     }
 
-    /** True si el mundo no hace falta dibujarlo: el Studio lo tapa entero (ver GameRendererEditorMixin). */
+    /** True if the world doesn't need drawing: the Studio covers it entirely (see GameRendererEditorMixin). */
     public static boolean shouldSkipWorldRender(net.minecraft.client.gui.screens.Screen screen) {
         return (screen instanceof com.kve.client.gui.studio.KveStudioShell || screen instanceof KveOpaqueScreen) && powerSaver();
     }
 
-    /** True si la pantalla abierta es del editor y hay que limitarla a {@link #EDITOR_FPS_CAP}. */
+    /** True if the open screen belongs to the editor and must be capped at {@link #EDITOR_FPS_CAP}. */
     public static boolean shouldCapEditorFps(net.minecraft.client.gui.screens.Screen screen) {
         return screen != null && screen.getClass().getName().startsWith("com.kve.") && fpsLimit();
     }
@@ -83,7 +83,7 @@ public final class KveGuiStyle {
         return uiTextScale;
     }
 
- /** Llamado por KVEConfig al cargar/guardar y por el boton de ciclo en KveSettingsScreen. Clamp defensivo: nunca 0 ni negativo (dividiria por cero en drawTextSafeScaled()). */
+ /** Called by KVEConfig on load/save and by the cycle button in KveSettingsScreen. Clamped: never 0 or negative (drawTextSafeScaled() divides by it). */
     public static void setUiTextScale(float scale) {
         uiTextScale = Math.max(0.5f, Math.min(1.25f, scale));
     }
@@ -108,9 +108,97 @@ public final class KveGuiStyle {
     public static int TEXT_PRIMARY  = BASE_TEXT_PRIMARY;
     public static int TEXT_LABEL    = BASE_TEXT_LABEL;
     public static int TEXT_MUTED    = BASE_TEXT_MUTED;
-    public static final int TEXT_OK       = 0xFF66DD99;
-    public static final int TEXT_WARN     = 0xFFFF8844;
-    public static final int TEXT_ERROR    = 0xFFFF6644;
+    // =========================================================
+    // Semantic tokens. Screens paint with these roles, never with a color literal: the active Theme
+    // (or the custom accent) sets them, so a light theme gets dark, readable variants
+    // (see #applySemanticColors). Test: GuiColorLiteralTest.
+    // =========================================================
+
+    /** Success, "will be written", vanilla namespace. */
+    public static int TEXT_OK       = 0xFF66DD99;
+    /** Needs attention but doesn't block (pending, partial, missing optional). */
+    public static int TEXT_WARN     = 0xFFFF8844;
+    /** Blocks or breaks (invalid value, missing id, delete). */
+    public static int TEXT_ERROR    = 0xFFFF6644;
+    /** Highest-contrast text: selected or hovered rows. */
+    public static int TEXT_STRONG   = 0xFFFFFFFF;
+    /** Informative hints and secondary links. */
+    public static int TEXT_INFO     = 0xFF7DB8E0;
+
+    // Categorical palette: things that are told apart by kind (hub categories, file kinds, slot kinds).
+    public static int CAT_RED    = 0xFFE07A6A;
+    public static int CAT_BLUE   = 0xFF7DB8E0;
+    public static int CAT_GOLD   = 0xFFE8C96A;
+    public static int CAT_GREEN  = 0xFF7DE0B0;
+    public static int CAT_PURPLE = 0xFFD98AE8;
+    public static int CAT_CYAN   = 0xFF4FC3E0;
+    public static int CAT_ORANGE = 0xFFE0A040;
+    public static int CAT_GRAY   = 0xFF9CA3AF;
+
+    /** True if the panel is light (WHITE theme): text and overlays must go dark instead of light. */
+    public static boolean isLightTheme() { return luminance(BG_PANEL | 0xFF000000) > 0.5f; }
+
+    private static void applySemanticColors() {
+        if (isLightTheme()) {
+            TEXT_OK = 0xFF1E7F46; TEXT_WARN = 0xFFAA5500; TEXT_ERROR = 0xFFC0392B;
+            TEXT_STRONG = 0xFF0B0D10; TEXT_INFO = 0xFF1F5FA8;
+            CAT_RED = 0xFFB3402F; CAT_BLUE = 0xFF2B6CB0; CAT_GOLD = 0xFF8A6200; CAT_GREEN = 0xFF1E8A5A;
+            CAT_PURPLE = 0xFF8E3FA8; CAT_CYAN = 0xFF0E7C93; CAT_ORANGE = 0xFFB0600A; CAT_GRAY = 0xFF5B6270;
+        } else {
+            TEXT_OK = 0xFF66DD99; TEXT_WARN = 0xFFFF8844; TEXT_ERROR = 0xFFFF6644;
+            TEXT_STRONG = 0xFFFFFFFF; TEXT_INFO = 0xFF7DB8E0;
+            CAT_RED = 0xFFE07A6A; CAT_BLUE = 0xFF7DB8E0; CAT_GOLD = 0xFFE8C96A; CAT_GREEN = 0xFF7DE0B0;
+            CAT_PURPLE = 0xFFD98AE8; CAT_CYAN = 0xFF4FC3E0; CAT_ORANGE = 0xFFE0A040; CAT_GRAY = 0xFF9CA3AF;
+        }
+    }
+
+    /** Softer success: "added" list entries, selected options. */
+    public static int okSoft()    { return blend(TEXT_OK, TEXT_PRIMARY, 0.40f); }
+    /** Softer error: "removed" list entries, delete glyphs at rest. */
+    public static int errorSoft() { return blend(TEXT_ERROR, TEXT_PRIMARY, 0.40f); }
+    /** Softer warning. */
+    public static int warnSoft()  { return blend(TEXT_WARN, TEXT_PRIMARY, 0.40f); }
+    /** Low-key hint text in the accent's family (footer hints, "restart required"). */
+    public static int textHint()  { return blend(ACCENT_GOLD, TEXT_MUTED, 0.45f); }
+
+    /** Row background of something missing or about to be removed. */
+    public static int dangerBg()      { return opaque(blend(BG_FIELD, TEXT_ERROR, 0.16f)); }
+    public static int dangerBgHover() { return opaque(blend(BG_FIELD, TEXT_ERROR, 0.30f)); }
+    public static int warnBg()        { return opaque(blend(BG_FIELD, TEXT_WARN, 0.16f)); }
+    public static int okBg()          { return opaque(blend(BG_FIELD, TEXT_OK, 0.16f)); }
+    /** Background of a tag chip / tag slot. */
+    public static int tagBg()         { return opaque(blend(BG_FIELD, ACCENT_PURPLE, 0.22f)); }
+    /** Hovered row or chip, opaque. */
+    public static int hoverBg()       { return opaque(blend(BG_FIELD, BORDER_SUBTLE, 0.5f)); }
+    /** Card or inset panel, between the field and the title bar. */
+    public static int cardBg()        { return opaque(blend(BG_FIELD, BG_TITLEBAR, 0.5f)); }
+
+    /** Translucent veil over a row: light on dark themes, dark on light themes. {@code alpha} 0-255. */
+    public static int overlay(int alpha) {
+        int a = Math.max(0, Math.min(255, alpha)) << 24;
+        return isLightTheme() ? a : a | 0xFFFFFF;
+    }
+
+    /** Hovered list row veil. */
+    public static int hoverOverlay() { return overlay(0x22); }
+
+    /** {@code argb} with its alpha replaced. */
+    public static int withAlpha(int argb, int alpha) {
+        return (Math.max(0, Math.min(255, alpha)) << 24) | (argb & 0xFFFFFF);
+    }
+
+    public static int opaque(int argb) { return 0xFF000000 | (argb & 0xFFFFFF); }
+
+    /** {@code from} moved {@code amount} (0-1) toward {@code to}; keeps {@code from}'s alpha. */
+    public static int mix(int from, int to, float amount) { return blend(from, to, amount); }
+
+    /** Readable text over a filled background of color {@code bg}. */
+    public static int onColor(int bg) { return luminance(bg) > 0.55f ? 0xFF101010 : 0xFFFFFFFF; }
+
+    /** Namespace label color: vanilla in the success color, mods in the accent. */
+    public static int namespaceColor(String namespace) {
+        return "minecraft".equals(namespace) ? TEXT_OK : ACCENT_GOLD;
+    }
 
     public static final int SYNTAX_KEYWORD = 0xFF569CD6;
     public static final int SYNTAX_STRING  = 0xFFCE9178;
@@ -135,20 +223,11 @@ public final class KveGuiStyle {
                 0xFFC29E84,
                 0xFF8A6B57
         )),
-        // Tema "elegante oscuro". Mismo
-        // tratamiento que BRONZE arriba: paleta a mano completa en vez de
-        // un retint HSV del navy BASE_, porque retintar un navy hacia negro
-        // via HSV solo le baja el brillo (V) y termina en un gris-azulado
-        // apagado, no en el negro/grafito real que "elegante oscuro"
-        // implica - el mismo motivo por el que BRONZE trae su propia
-        // Palette en vez de derivarse. Acento dorado clasico (mismo tono
-        // que ACCENT_GOLD de CYAN, 0xFFE8C96A, pero un poco mas calido/
-        // saturado, 0xFFD4AF37 - "gold" heraldico) sobre grafito casi
-        // negro: look tipo "panel de vidrio esmerilado con detalle en oro"
-        // en vez del navy+cyan por defecto. ACCENT_PURPLE se mantiene en la
-        // misma familia violeta apagada que el resto de temas (no dorado)
-        // para que los elementos "featured/highlighted" sigan
-        // distinguiendose del texto/acento normal.
+        // "Elegant dark" theme. Like BRONZE, a full hand-made palette instead of an HSV retint of the
+        // navy BASE_ values: retinting navy toward black via HSV only lowers V and ends in a dull
+        // bluish gray, not real graphite. Classic gold accent (0xFFD4AF37, warmer than CYAN's
+        // ACCENT_GOLD) over near-black graphite. ACCENT_PURPLE stays in the muted violet family of the
+        // other themes so featured elements still stand out from normal text and accent.
         DARK(0xFF6E6E78, 0xFFD4AF37, 0xFF9A8FD0, new Palette(
                 0xF2131316,
                 0xFF1B1B1F,
@@ -162,19 +241,11 @@ public final class KveGuiStyle {
         SILVER(0xFFAEAEB6, 0xFFE2E2E2, 0xFFC4C4CE, null),
         SAGE(0xFF8FA888, 0xFFCBDBB9, 0xFFA9BA9B, null),
         SLATE(0xFF7E8FA3, 0xFFC8D1DD, 0xFF9BA7B9, null),
-        // Tema "blanco": SILVER ya
-        // se llamaba "plata/blanco" en el comentario de arriba, pero sigue
-        // retiñendo BASE_BG_PANEL (navy oscuro, 0xF0080C1A) via HSV - el
-        // motor de tint solo reemplaza el HUE y escala saturacion/valor
-        // proporcionalmente, así que un panel oscuro con sat~0 sigue dando
-        // un GRIS OSCURO, nunca blanco real (mismo motivo por el que
-        // BRONZE/DARK no usan el motor de retint: invertir V de oscuro a
-        // claro no es algo que #tint pueda hacer, solo reescalarlo).
-        // Mismo tratamiento que BRONZE/DARK entonces: Palette a mano
-        // completa con fondos claros/blancos y texto oscuro, más sus propias
-        // ramas en #applyPlateColors()/#applyScrollColors() (ver abajo) -
-        // blend(BG_FIELD, negro,...) para el bisel de botones asume
-        // BG_FIELD oscuro y da bordes casi invisibles sobre un panel claro.
+        // "White" theme. The HSV retint can't turn the dark BASE_BG_PANEL into white: it only replaces the
+        // hue and scales saturation/value, so a dark panel with sat~0 stays dark gray. Like BRONZE/DARK,
+        // it uses a full hand-made Palette with light backgrounds and dark text, plus its own branches in
+        // #applyPlateColors()/#applyScrollColors(), because blend(BG_FIELD, black, ...) for button bevels
+        // assumes a dark BG_FIELD and gives near-invisible borders on a light panel.
         WHITE(0xFF5A6B8C, 0xFFB8860B, 0xFF7A6FD1, new Palette(
                 0xF2F2F3F5,
                 0xFFE2E5EA,
@@ -236,6 +307,7 @@ public final class KveGuiStyle {
             applyAccentColor((theme.gold >> 16) & 0xFF, (theme.gold >> 8) & 0xFF, theme.gold & 0xFF);
         }
         applyPlateColors(theme);
+        applySemanticColors();
     }
 
     public static int PLATE_HI = 0xFF2A4258;
@@ -312,9 +384,8 @@ public final class KveGuiStyle {
         }
     }
 
-    // Referencia: el dorado de CYAN (0xFFE8C96A) es el color "sin tinte" -
-    // cada BASE_* de arriba se eligio contra ese tono. Se calcula una vez desde
-    // el propio valor para que nunca se desincronice de Theme.CYAN.
+    // Reference: CYAN's gold (0xFFE8C96A) is the "untinted" color every BASE_* value was chosen
+    // against. Computed once from that value so it never drifts from Theme.CYAN.
     private static final float REF_SAT;
     private static final float REF_LIGHT;
     static {
@@ -328,14 +399,11 @@ public final class KveGuiStyle {
     private static final java.util.Map<Integer, Integer> TINT_CACHE = new java.util.HashMap<>();
 
     /**
-     * Recalcula cada campo retintable (BG_/BORDER_SUBTLE/BORDER_FIELD/TEXT_)
-     * desde su valor BASE_, llevado al tono del acento en HSL: el tono se
-     * reemplaza, la saturacion se escala segun cuan saturado es el acento y
-     * la luminosidad del BASE_ se conserva (con un ajuste leve segun lo claro
-     * que sea el acento), asi un fondo oscuro sigue oscuro y un texto claro
-     * sigue claro. El dorado de CYAN (232,201,106) es "sin tema": no se
-     * retiñe y el look por defecto queda identico, sin pasar por una
-     * conversion de color.
+     * Recomputes every retintable field (BG_/BORDER_SUBTLE/BORDER_FIELD/TEXT_) from its BASE_ value,
+     * moved to the accent hue in HSL: the hue is replaced, saturation scales with how saturated the
+     * accent is, and the BASE_ lightness is kept (with a slight adjustment for the accent's lightness),
+     * so a dark background stays dark and light text stays light. CYAN's gold (232,201,106) means "no
+     * theme": it is not retinted and the default look stays identical.
      */
     public static void applyAccentColor(int r, int g, int b) {
         float[] hsl = toHsl(r, g, b);
@@ -355,28 +423,22 @@ public final class KveGuiStyle {
     }
 
     // =========================================================
-    // Custom accent color: a diferencia
-    // de Theme (paletas fijas cicladas con un boton), esto deja al jugador
-    // tipear CUALQUIER color como codigo hex y lo aplica directo, sin pasar
-    // por ningun Theme predefinido. Reusa el mismo motor de retint HSV que
-    // ya usan CYAN/GOLD/PURPLE/GREEN/SILVER/SAGE/SLATE (#applyAccentColor())
-    // para los fondos/texto derivados, pero ADEMAS pisa BORDER_OUTER/
-    // ACCENT_GOLD/ACCENT_PURPLE con el color EXACTO que el jugador tipeo
-    // (los Theme normales los eligen a mano por separado, ver el enum
-    // arriba) - asi el acento que ve es literalmente el elegido, no una
-    // aproximacion derivada.
+    // Custom accent color: unlike Theme (fixed palettes cycled with a button), the player types ANY
+    // hex color and it applies directly. It reuses the HSV retint engine of the regular themes
+    // (#applyAccentColor()) for derived backgrounds and text, and ALSO sets BORDER_OUTER/ACCENT_GOLD/
+    // ACCENT_PURPLE to the EXACT typed color, so the accent shown is the one chosen, not an
+    // approximation.
     // =========================================================
 
     private static String customAccentHex = "";
 
-    /** Codigo hex activo ("RRGGBB", sin '#') o "" si no hay ninguno (tema normal). */
+    /** Active hex code ("RRGGBB", without '#') or "" if there is none (normal theme). */
     public static String customAccentHex() { return customAccentHex; }
 
     /**
-     * Parsea "RRGGBB"/"#RRGGBB" (o la forma corta "RGB"/"#RGB") a un entero
-     * 0xRRGGBB. Devuelve null si {@code hex} no es un color valido (longitud
-     * incorrecta o digitos no hexadecimales) - el llamador decide que hacer
-     * (KveSettingsScreen muestra un flash de error y no cambia nada).
+     * Parses "RRGGBB"/"#RRGGBB" (or the short "RGB"/"#RGB") to an int 0xRRGGBB. Returns null if
+     * {@code hex} is not a valid color; the caller decides what to do (KveSettingsScreen flashes an
+     * error and changes nothing).
      */
     public static Integer parseHexColor(String hex) {
         if (hex == null) return null;
@@ -392,10 +454,9 @@ public final class KveGuiStyle {
     }
 
     /**
-     * Aplica {@code hex} como acento personalizado - ver comentario de
-     * seccion arriba. No toca nada y devuelve false si {@code hex} no
-     * parsea (ver {@link #parseHexColor()}). Llamado desde KVEConfig.load
-     * (sesion siguiente) y desde KveSettingsScreen (en vivo).
+     * Applies {@code hex} as the custom accent (see the section comment above). Touches nothing and
+     * returns false if {@code hex} doesn't parse (see {@link #parseHexColor()}). Called from
+     * KVEConfig.load (next session) and from KveSettingsScreen (live).
      */
     public static boolean applyCustomAccentColor(String hex) {
         Integer rgb = parseHexColor(hex);
@@ -408,6 +469,7 @@ public final class KveGuiStyle {
         BORDER_OUTER  = blend(argb, BG_PANEL | 0xFF000000, 0.35f);
         ACCENT_PURPLE = readableAccent(hueShift(argb, 30f / 360f));
         applyGenericPlateAndScrollColors();
+        applySemanticColors();
         return true;
     }
 
@@ -427,26 +489,22 @@ public final class KveGuiStyle {
     }
 
     // =========================================================
-    // Colores fijos de las pantallas: ~70 pantallas
-    // dibujaban con literales de la paleta CYAN por defecto (fila
-    // seleccionada 0xFF2A5E9A, divisores 0xFF2A4A6A, marcos de icono,
-    // grises azulados de texto...). Con cualquier otro tema quedaban
-    // manchas azules sobre un panel dorado/rosa/blanco. th traduce esos
-    // literales al rol equivalente del tema activo; con CYAN sin acento
-    // personalizado devuelve el mismo valor (el look por defecto no cambia).
-    // Colores semanticos (verde/rojo/naranja), blanco y negro no se tocan.
+    // Fixed screen colors: many screens draw with literals from the default CYAN palette (selected
+    // row 0xFF2A5E9A, dividers 0xFF2A4A6A, icon frames, bluish text grays...). th maps those literals
+    // to the equivalent role of the active theme; with CYAN and no custom accent it returns the same
+    // value. Semantic colors (green/red/orange), white and black are left alone.
     // =========================================================
 
     private static boolean themedLook() {
         return currentTheme != Theme.CYAN || !customAccentHex.isEmpty();
     }
 
-    /** Fondo de la fila/elemento seleccionado, en la familia del tema. */
+    /** Background of the selected row/element, in the theme's family. */
     public static int selectionBg() {
         return themedLook() ? blend(BG_FIELD, BORDER_OUTER, 0.45f) : 0xFF2A5E9A;
     }
 
-    /** Traduce un color literal de la paleta por defecto al rol equivalente del tema activo. */
+    /** Maps a literal color of the default palette to the equivalent role of the active theme. */
     public static int th(int argb) {
         if (!themedLook()) return argb;
         int a = argb & 0xFF000000;
@@ -470,18 +528,16 @@ public final class KveGuiStyle {
         return a | (rgb & 0xFFFFFF);
     }
 
-    /** Vuelve al Theme actual (descarta el acento personalizado). */
+    /** Goes back to the current Theme (drops the custom accent). */
     public static void clearCustomAccentColor() {
         customAccentHex = "";
         applyTheme(currentTheme);
     }
 
     /**
-     * Corre la misma rama "generica" (no BRONZE/DARK/WHITE) que
-     * {@link #applyPlateColors()}/{@link #applyScrollColors()} ya usan para
-     * CYAN/GOLD/PURPLE/GREEN/SILVER/SAGE/SLATE - Theme.CYAN nunca matchea
-     * ninguno de esos 3 casos especiales, asi que pasarlo aca equivale a
-     * correr la rama generica directamente sin duplicar su logica.
+     * Runs the same generic branch (not BRONZE/DARK/WHITE) that {@link #applyPlateColors()}/
+     * {@link #applyScrollColors()} use for the regular themes: Theme.CYAN never matches those three
+     * special cases, so passing it here runs the generic branch without duplicating it.
      */
     private static void applyGenericPlateAndScrollColors() {
         applyPlateColors(Theme.CYAN);
@@ -546,20 +602,19 @@ public final class KveGuiStyle {
         return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
-    /** Fondo del lienzo de nodos (grafo de recetas, editor de maquina): un paso mas oscuro que los campos del tema activo. */
+    /** Background of the node canvas (recipe graph, machine editor): one step darker than the active theme's fields. */
     public static int canvasBg() { return 0xFF000000 | (blend(BG_FIELD, 0x000000, 0.15f) & 0xFFFFFF); }
 
-    /** Puntos de la grilla del lienzo de nodos, sobre {@link #canvasBg()}. */
+    /** Grid dots of the node canvas, over {@link #canvasBg()}. */
     public static int canvasDot() { return 0xFF000000 | (blend(canvasBg(), TEXT_MUTED, 0.3f) & 0xFFFFFF); }
 
     private static float lerp(float from, float to, float t) { return from + (to - from) * t; }
     private static int clamp255(int v) { return Math.max(0, Math.min(255, v)); }
 
     /**
-     * Caja en relieve: degrade vertical top-&gt;bot, una linea de luz arriba y
-     * sombra abajo y a la derecha por dentro, y un borde de 1px sin las 4
-     * esquinas (se ve levemente redondeado). x2/y2 son exclusivos (igual que
-     * el resto de esta clase / GuiGraphics#fill).
+     * Raised box: vertical top-&gt;bot gradient, a light line on top and shadow at the bottom and right
+     * inside, and a 1px border without the 4 corners (looks slightly rounded). x2/y2 are exclusive
+     * (like the rest of this class / GuiGraphics#fill).
      */
     public static void plate(GuiGraphics g, int x1, int y1, int x2, int y2, int top, int bot, int border) {
         if (x2 <= x1 || y2 <= y1) return;
@@ -580,11 +635,9 @@ public final class KveGuiStyle {
     public enum ButtonState { NORMAL, HOVER, ACTIVE, DISABLED }
 
     /**
-     * {@link #plate} with per-state
-     * top/bot/border, plus centered text on top. This is a pure render
-     * call (no click handling) so it works for both a hand-rolled hotspot
-     * and a real widget wrapping it, like
-     * {@code KvePlateButton} does for the Screen widget system.
+     * {@link #plate} with per-state top/bot/border, plus centered text on top. A pure render call (no
+     * click handling), so it works for a hand-rolled hotspot and for a real widget wrapping it, like
+     * {@code KvePlateButton}.
      */
     public static void button(GuiGraphics g, int x, int y, int w, int h, String text, ButtonState state) {
         int top, bot, border, textColor;
@@ -644,6 +697,15 @@ public final class KveGuiStyle {
         }
     }
 
+    /** Label color {@link #button} uses for {@code state}, for buttons that draw their own label. */
+    public static int buttonTextColor(ButtonState state) {
+        return switch (state) {
+            case HOVER, ACTIVE -> ACCENT_GOLD;
+            case DISABLED -> TEXT_MUTED;
+            default -> TEXT_PRIMARY;
+        };
+    }
+
     /** Convenience overload for the common Screen#render case: derives {@link ButtonState} from mouse position + active flag instead of making every call site branch by hand. */
     public static void button(GuiGraphics g, int x, int y, int w, int h, String text, int mx, int my, boolean active) {
         ButtonState state = !active ? ButtonState.DISABLED
@@ -652,33 +714,29 @@ public final class KveGuiStyle {
     }
 
     // =========================================================
-    // Button layout: Raiz del problema: 20
-    // pantallas tenian cada una su propio helper `btn(label,x,y,w,...)`
-    // local con `w` fijo elegido a ojo, lo que truncaba labels largos
-    // ("Hi...ial", "D...icar") y desalineaba alturas entre tabs (12/13/14
-    // sueltos). Unico lugar que ya lo hacia bien: KveStudioShell#buildTabBar
-    // (`w = Math.max(36, font.width(label) + 10)`) - este bloque generaliza
-    // ese patron en vez de inventar uno nuevo.
-    /** Altura unica de boton, reemplaza los 12/13/14/16/18 sueltos por pantalla. */
+    // Button layout: widths come from the label (`w = max(36, font.width(label) + 10)`, the
+    // KveStudioShell#buildTabBar rule) instead of a fixed width per screen, so long labels aren't
+    // truncated and heights line up across tabs.
+    /** Single button height for every screen. */
     public static final int BTN_H = 14;
-    /** Padding horizontal interno usado por {@link #btnWidth()}. */
+    /** Inner horizontal padding used by {@link #btnWidth()}. */
     public static final int BTN_PAD_X = 10;
-    /** Piso de ancho, para iconos/labels de una palabra corta. */
+    /** Width floor, for icons and one-word labels. */
     public static final int BTN_MIN_W = 36;
-    /** Separacion horizontal fija entre botones de una misma fila. */
+    /** Fixed horizontal gap between buttons of the same row. */
     public static final int BTN_GAP = 3;
 
     public static int btnWidth(String label) {
         return Math.max(BTN_MIN_W, Minecraft.getInstance().font.width(label) + BTN_PAD_X * 2);
     }
 
-    /** {@link KvePlateButton} factory que calcula su ancho con {@link #btnWidth()} - ningun call site vuelve a pasar `w` a mano. */
+    /** {@link KvePlateButton} factory that computes its width with {@link #btnWidth()}, so no call site passes `w` by hand. */
     public static KvePlateButton plateBtn(int x, int y, Component label, Button.OnPress action) {
         int w = btnWidth(label.getString());
         return new KvePlateButton(x, y, w, BTN_H, label, action);
     }
 
-    /** Overload de string plano, para call sites que hoy pasan labels como String en vez de Component. */
+    /** Plain-string overload, for call sites that pass labels as String instead of Component. */
     public static KvePlateButton plateBtn(int x, int y, String label, Button.OnPress action) {
         return plateBtn(x, y, Component.literal(label), action);
     }
@@ -694,54 +752,40 @@ public final class KveGuiStyle {
     }
 
     /**
-     * Ancho real de {@link #clampedBtn()}: piso {@link #BTN_MIN_W} (nunca
-     * ilegible) y techo {@code maxW} (nunca invade al vecino) - a
-     * diferencia de {@link #smartWidth()}, que trata cualquier `w` de texto
-     * como piso decorativo y jamas como techo. Factoreado aparte para que
-     * {@link ButtonRow#add} pueda usar el mismo calculo sin duplicarlo.
+     * Real width of {@link #clampedBtn()}: floor {@link #BTN_MIN_W} (never unreadable) and ceiling
+     * {@code maxW} (never invades the neighbor), unlike {@link #smartWidth()}, which treats any text `w`
+     * as a decorative floor and never as a ceiling. Factored out so {@link ButtonRow#add} uses the same
+     * math.
      */
     private static int clampedWidth(int maxW, String label) {
-        // Antes Math.max(BTN_MIN_W, maxW) dejaba el boton con 36px aunque
-        // el hueco fuera menor: el boton se salia del marco. Ahora nunca pasa de maxW;
-        // si el texto no entra, el boton encoge y button lo trunca con elipsis.
+        // Never wider than maxW, even when that is under BTN_MIN_W: the button stays inside its frame,
+        // and if the text doesn't fit, button shrinks it and truncates with an ellipsis.
         return Math.max(1, Math.min(btnWidth(label), maxW));
     }
 
     /**
-     * Como {@link #smartBtn()}, pero {@code maxW} es una restriccion DURA
-     * del layout (una columna, un hueco entre 2 vecinos fijos) - nunca
-     * decorativa. Si {@code btnWidth(label) > maxW}, el boton se crea con
-     * {@code w = maxW} igual (nunca mas ancho) y {@link #button} se
-     * encarga de encoger la letra (fit-scale existente) y, si ni asi
-     * entra, truncar con elipsis (truncate existente). Nunca devuelve
-     * un boton mas ancho que {@code maxW} - a diferencia de smartBtn()/
-     * smartWidth(), que ignoran el `w` para texto. Piso {@link #BTN_MIN_W}
-     * se mantiene igual (ver {@link #clampedWidth()}); si {@code maxW} <
-     * BTN_MIN_W, el boton gana el piso y el layout que le da una columna
-     * mas angosta que BTN_MIN_W es responsable de ese error de diseno, no
-     * el boton.
+     * Like {@link #smartBtn()}, but {@code maxW} is a HARD layout limit (a column, a gap between two
+     * fixed neighbors). If {@code btnWidth(label) > maxW} the button is still created with
+     * {@code w = maxW} and {@link #button} shrinks the text (fit-scale) and, if that is not enough,
+     * truncates with an ellipsis. Never returns a button wider than {@code maxW}. The
+     * {@link #BTN_MIN_W} floor still applies (see {@link #clampedWidth()}); a layout giving it a column
+     * narrower than that is a layout bug.
      */
     public static KvePlateButton clampedBtn(int x, int y, int maxW, String label, Button.OnPress action) {
         return new KvePlateButton(x, y, clampedWidth(maxW, label), BTN_H, Component.literal(label), action);
     }
 
     /**
-     * Fila de botones que wrappea a una linea nueva en vez de solapar o
-     * salirse del ancho disponible. Uso:
+     * Row of buttons that wraps to a new line instead of overlapping or overflowing the available
+     * width. Usage:
      * <pre>
      * KveGuiStyle.ButtonRow row = new KveGuiStyle.ButtonRow(bx, by, maxX);
      * addRenderableWidget(row.add(0, saveLabel, b -&gt; save));
-     *   addRenderableWidget(row.add(0, deleteLabel, b -&gt; delete));
-     *...
-     *   int nextY() = row.bottomY(); // para lo que se dibuje debajo de la fila
+     * addRenderableWidget(row.add(0, deleteLabel, b -&gt; delete));
+     * int nextY = row.bottomY(); // for whatever is drawn below the row
      * </pre>
-     * No reemplaza el cursor manual (`cx += btnWidth(...) + BTN_GAP`) que
-     * ya usan varias pantallas migradas - es una alternativa para filas
-     * NUEVAS o pantallas que se migren mas adelante, que ademas resuelve
-     * el wrap que ese patron manual no cubre. Ninguna pantalla existente
-     * fue reescrita para usar esto todavia.
      */
-    /** Tooltip de dos lineas: el nombre en dorado y, si hay, que hace debajo en gris. */
+    /** Two-line tooltip: the name in gold and, if present, what it does below in gray. */
     public static net.minecraft.client.gui.components.Tooltip iconTip(String nameKey, String descKey) {
         net.minecraft.network.chat.MutableComponent c = Component.literal(com.kve.common.Lang.get(nameKey))
                 .withStyle(net.minecraft.ChatFormatting.GOLD);
@@ -750,10 +794,9 @@ public final class KveGuiStyle {
     }
 
     /**
-     * Fila de acciones de un editor: a la vista solo Guardar (destacado), "Mas ▾" y Eliminar
-     * (al final, en rojo). Todo lo demas va dentro del menu, en grupos separados por una linea
-     * y siempre en el mismo orden: revisar (vista previa, duplicar), herramientas del editor,
-     * estado (activo, solo lectura) y deshacer/restablecer.
+     * Action row of an editor: only Save (highlighted), "More ▾" and Delete (last, in red) are in
+     * view. Everything else goes inside the menu, in groups separated by a line and always in the same
+     * order: review (preview, duplicate), editor tools, state (active, read-only) and undo/reset.
      */
     public static final class ActionBar {
         private static final int REVIEW = 0, TOOLS = 1, STATE = 2, HISTORY = 3;
@@ -769,7 +812,7 @@ public final class KveGuiStyle {
             this.add = add;
         }
 
-        /** La accion principal, siempre a la vista. */
+        /** The main action, always in view. */
         public KvePlateButton primary(String label, Button.OnPress action) {
             KvePlateButton b = row.add(0, label, action).withPrimary(true);
             add.accept(b);
@@ -781,15 +824,15 @@ public final class KveGuiStyle {
             return this;
         }
 
-        /** Revisar: vista previa, duplicar. */
+        /** Review: preview, duplicate. */
         public ActionBar button(String label, Button.OnPress action) { return put(REVIEW, label, () -> action.onPress(null), true); }
 
-        /** Herramientas propias del editor (plantillas, ver drops, historial...). */
+        /** The editor's own tools (templates, view drops, history...). */
         public ActionBar more(String label, Runnable action) { return put(TOOLS, label, action, true); }
 
         public ActionBar more(String label, Runnable action, boolean active) { return put(TOOLS, label, action, active); }
 
-        /** Estado activo/desactivado, escrito como estado ("Activo: Sí"). */
+        /** Active/inactive state, written as a state ("Active: Yes"). */
         public ActionBar enabled(boolean on, Button.OnPress action) {
             return put(STATE, com.kve.common.Lang.get(on ? "gui.kve.actions.enabled_on" : "gui.kve.actions.enabled_off"),
                     () -> action.onPress(null), true);
@@ -797,12 +840,12 @@ public final class KveGuiStyle {
 
         public ActionBar state(String label, Runnable action) { return put(STATE, label, action, true); }
 
-        /** Deshacer y restablecer. */
+        /** Undo and reset. */
         public ActionBar history(String label, Runnable action) { return put(HISTORY, label, action, true); }
 
         public ActionBar history(String label, Runnable action, boolean active) { return put(HISTORY, label, action, active); }
 
-        /** Cierra la fila: el menu "Mas ▾" (si tiene algo) y Eliminar al final (si {@code delete} no es null). */
+        /** Closes the row: the "More ▾" menu (if it has anything) and Delete last (if {@code delete} is not null). */
         public void end(Runnable delete) {
             if (!entries.isEmpty()) {
                 List<Entry> sorted = new ArrayList<>(entries);
@@ -831,17 +874,10 @@ public final class KveGuiStyle {
         private final int startX;
         private final int maxX;
         private int x, y;
-        // variante que crece hacia
-        // ARRIBA en vez de hacia abajo al wrappear - para filas ancladas
-        // cerca del borde inferior REAL de la ventana (TradeEditorScreen,
-        // by=T+GUI_H-20) donde crecer hacia abajo empuja lineas nuevas mas
-        // alla de GUI_H, encima de la barra inferior del shell. La linea
-        // pasada al constructor sigue siendo la ULTIMA (la de mas abajo,
-        // siempre visible - "Guardar"/"Mas opciones"); cada wrap agrega
-        // una linea NUEVA arriba de la anterior en vez de abajo, asi el
-        // borde inferior de la fila nunca se mueve. Default false (mismo
-        // comportamiento de siempre) para no tocar los 39 call sites
-        // existentes.
+        // Variant that grows UPWARD when it wraps, for rows anchored near the real bottom edge of the
+        // window (TradeEditorScreen, by=T+GUI_H-20), where growing down would push new lines past GUI_H
+        // over the shell's bottom bar. The line passed to the constructor stays the LAST one (always
+        // visible); each wrap adds a new line above, so the row's bottom edge never moves. Default false.
         private final boolean growUpward;
 
         public ButtonRow(int x, int y, int maxX) {
@@ -856,13 +892,13 @@ public final class KveGuiStyle {
             this.growUpward = growUpward;
         }
 
-        /** X donde iria el proximo boton (para alinear otros botones a la misma fila). */
+        /** X where the next button would go (to align other buttons on the same row). */
         public int nextX() { return x; }
 
-        /** Y de la linea actual (cambia si la fila wrappeo). */
+        /** Y of the current line (changes if the row wrapped). */
         public int nextY() { return y; }
 
-        /** Reserva el lugar de un boton de ancho {@code bw} (con el mismo salto de linea que add) y devuelve {x, y}. */
+        /** Reserves the place of a button of width {@code bw} (with the same line wrap as add) and returns {x, y}. */
         public int[] reserve(int bw) {
             if (x != startX && x + bw > maxX) {
                 x = startX;
@@ -888,7 +924,10 @@ public final class KveGuiStyle {
         }
 
         /**
-         * Separador visual dentro de la fila: agrega {@code px} de aire extra antes del proximo {@link #add}, para agrupar por proximidad - acciones seguras/frecuentes juntas, acciones destructivas (Eliminar/Limpiar) separadas al final, lejos de Guardar (error prevention + Fitts: el clic apurado sobre "Guardar" no cae sobre "Eliminar"). No hace nada al inicio de una linea (nada que separar) - un {@link #add} que wrappea igual reinicia x en startX, asi que el aire nunca se arrastra a la linea nueva.
+         * Visual separator inside the row: adds {@code px} of extra space before the next {@link #add}, to group by
+         * proximity: safe or frequent actions together, destructive ones (Delete/Clear) apart at the end, away
+         * from Save, so a hasty click on Save never lands on Delete. Does nothing at the start of a line; an
+         * {@link #add} that wraps resets x to startX, so the space never carries over.
          */
         public ButtonRow gap(int px) {
             if (x != startX) x += Math.max(0, px);
@@ -896,9 +935,8 @@ public final class KveGuiStyle {
         }
 
         /**
-         * Empieza una seccion con titulo dentro de la fila (corta la
-         * linea actual y reserva {@code headerH} px arriba de la siguiente).
-         * Devuelve la Y donde dibujar el titulo.
+         * Starts a titled section inside the row (ends the current line and reserves {@code headerH} px
+         * above the next). Returns the Y where the title is drawn.
          */
         public int section(int headerH) {
             if (x != startX) {
@@ -910,31 +948,27 @@ public final class KveGuiStyle {
             return headerY;
         }
 
-        /** Y del borde inferior de la ultima linea usada - para posicionar lo que va debajo de la fila sin asumir a mano cuantas lineas termino ocupando. No usar con growUpward=true (ahi la linea "de abajo" siempre es la del constructor; usar {@link #y} + BTN_H si hace falta el borde inferior real). */
+        /** Y of the bottom edge of the last used line, to place what goes below the row. Not for growUpward=true (there the bottom line is always the constructor's; use {@link #y} + BTN_H). */
         public int bottomY() {
             return y + BTN_H;
         }
 
-        /** Y del borde SUPERIOR de la primera linea usada (la mas arriba tras wrappear) - para growUpward=true, cuando hace falta saber hasta donde crecio la fila hacia arriba para no superponer algo encima. */
+        /** Y of the TOP edge of the first used line (the highest after wrapping), for growUpward=true: how far the row grew upward, to avoid overlapping something above. */
         public int topY() {
             return y;
         }
 
-        /** Cursor X actual (despues del ultimo add, o startX si la fila esta vacia) - para un widget final que necesita "llenar lo que queda" de la fila (ej. un boton Menu que se estira hasta el borde derecho) en vez de un ancho fijo propio. */
+        /** Current X cursor (after the last add, or startX if the row is empty), for a final widget that fills the rest of the row (e.g. a Menu button stretched to the right edge). */
         public int x() { return x; }
 
         public int y() { return y; }
     }
 
     /**
-     * Columna de botones apilados en Y, todos con el MISMO {@code maxW}
-     * real (el ancho del panel/columna que los contiene) -,
-     * analogo vertical de {@link ButtonRow}. A diferencia de ButtonRow
-     * (que crece horizontalmente y wrappea a una linea nueva), esta
-     * nunca excede {@code maxW}: cada {@link #add} usa {@link #clampedBtn()}
-     * en vez de {@link #smartBtn()}, asi que un label largo se encoge en
-     * vez de invadir el panel de al lado. Reemplaza el patron de 4
-     * call sites con un `w` "decorativo" por uno donde ese ancho es real.
+     * Column of buttons stacked in Y, all with the SAME real {@code maxW} (the width of the panel or
+     * column that holds them): the vertical counterpart of {@link ButtonRow}. It never exceeds
+     * {@code maxW}: each {@link #add} uses {@link #clampedBtn()}, so a long label shrinks instead of
+     * invading the neighbor panel.
      */
     public static final class ButtonColumn {
         private final int x, maxW;
@@ -948,7 +982,7 @@ public final class KveGuiStyle {
             this.gapY = gapY;
         }
 
-        /** Agrega un boton al final de la columna (debajo del anterior) y avanza el cursor Y. Nunca mas ancho que {@code maxW}. */
+        /** Adds a button at the end of the column (below the previous one) and advances the Y cursor. Never wider than {@code maxW}. */
         public KvePlateButton add(String label, Button.OnPress action) {
             KvePlateButton b = clampedBtn(x, y, maxW, label, action);
             y += BTN_H + gapY;
@@ -962,37 +996,42 @@ public final class KveGuiStyle {
         private final KvePlateButton[] buttons;
 
         /**
-         * @param x0 borde izquierdo de la fila.
-         * @param x1 borde derecho disponible (ej. splitter o borde del panel) - nunca se cruza.
-         * @param labels textos ya traducidos, uno por columna.
-         * @param actions una accion por columna, mismo orden que labels.
-         * @param activeIndex indice de la tab actualmente seleccionada (ese boton queda con.active=false, mismo convenio "you're already here" que craftModeBtn/machineModeBtn).
+         * @param x0 left edge of the row.
+         * @param x1 right edge available (e.g. a splitter or the panel edge), never crossed.
+         * @param labels already translated texts, one per column.
+         * @param actions one action per column, same order as labels.
+         * @param activeIndex index of the selected tab (that button gets active=false: "you're already here").
          */
         public GridTabRow(int x0, int x1, int y, int gap, String[] labels, Runnable[] actions, int activeIndex) {
             int n = labels.length;
             if (n == 0 || labels.length != actions.length) throw new IllegalArgumentException("labels/actions length mismatch");
             int totalGap = gap * Math.max(0, n - 1);
-            int tabW = Math.max(BTN_MIN_W / 2, (x1 - x0 - totalGap) / n);
+            int avail = Math.max(n * (BTN_MIN_W / 2), x1 - x0 - totalGap);
             Font font = Minecraft.getInstance().font;
+            // widths follow the labels ("Comportamiento" gets more than "Stats") and fill the row exactly
+            int[] want = new int[n];
+            int sum = 0;
+            for (int i = 0; i < n; i++) { want[i] = textWidth(labels[i]) + 16; sum += want[i]; }
             buttons = new KvePlateButton[n];
+            int x = x0, used = 0;
             for (int i = 0; i < n; i++) {
-                int x = x0 + i * (tabW + gap);
-                String fit = truncate(font, labels[i], Math.max(0, tabW - 8));
+                int tabW = i == n - 1 ? avail - used : Math.max(BTN_MIN_W / 2, Math.round(want[i] * (avail / (float) sum)));
+                used += tabW;
+                String fit = truncate(font, labels[i], Math.max(0, Math.round((tabW - 8) / uiTextScale)));
                 Runnable action = actions[i];
                 KvePlateButton b = new KvePlateButton(x, y, tabW, BTN_H, Component.literal(fit), btn -> action.run());
                 b.active = i != activeIndex;
                 buttons[i] = b;
+                x += tabW + gap;
             }
         }
 
         public KvePlateButton get(int i) { return buttons[i]; }
 
         /**
-         * Registra las N tabs en la pantalla de una - reemplaza N llamadas sueltas a addRenderableWidget(tabs.get(i)).
-         * Recibe un {@code java.util.function.Consumer<KvePlateButton>} en vez de un {@code Screen} directo:
-         * {@code Screen#addRenderableWidget(T)} es protected, así que no se puede invocar desde acá (KveGuiStyle
-         * no extiende Screen). El call site (dentro de la propia Screen) sí tiene acceso, así que pasa una
-         * method reference {@code this::addRenderableWidget}.
+         * Registers the N tabs on the screen at once. Takes a {@code Consumer<KvePlateButton>} instead of a
+         * {@code Screen}: {@code Screen#addRenderableWidget(T)} is protected and KveGuiStyle doesn't extend
+         * Screen, so the call site passes {@code this::addRenderableWidget}.
          */
         public void addAllTo(java.util.function.Consumer<net.minecraft.client.gui.components.AbstractWidget> adder) {
             for (KvePlateButton b : buttons) adder.accept(b);
@@ -1004,8 +1043,8 @@ public final class KveGuiStyle {
     }
 
     /**
-     * Esquinas en "L" de 3px dentro de cada esquina del panel - decorativo,
-     * sin interaccion. Recibe el mismo rect que {@link #drawWindow()} / {@link #plate}.
+     * 3px "L" corners inside each corner of the panel, decorative with no interaction. Takes the same
+     * rect as {@link #drawWindow()} / {@link #plate}.
      */
     public static void cornerMarks(GuiGraphics g, int x1, int y1, int x2, int y2) {
         int in = 2, len = 3;
@@ -1023,7 +1062,7 @@ public final class KveGuiStyle {
 
     public static final int PAD           = 8;
     public static final int ROW_H         = 18;
-    public static final int ROW_H_COMPACT = 13;  // dense lists only (era 12) - crece menos que ROW_H a proposito, para que la lista "compacta" siga leyendose mas apretada que la normal
+    public static final int ROW_H_COMPACT = 13;  // dense lists only: grows less than ROW_H on purpose so the compact list still reads tighter than the normal one
     public static final int SECTION_GAP   = 10;
     public static final int TITLEBAR_H    = 16;
 
@@ -1052,7 +1091,7 @@ public final class KveGuiStyle {
 
     private static final int DEFAULT_TEXT_WIDTH = 150;
 
-    /** Recortes ya calculados (texto + ancho): las listas dibujan las mismas filas en cada fotograma. */
+    /** Already computed truncations (text + width): lists draw the same rows every frame. */
     private static final java.util.Map<String, String> TRUNCATED = new java.util.HashMap<>();
 
     public static String truncate(Font font, String text, int maxWidth) {
@@ -1068,7 +1107,7 @@ public final class KveGuiStyle {
         return out;
     }
 
-    /** Fecha formateada con cache: las listas con fechas (historiales, copias) la pedian en cada fotograma. */
+    /** Formatted date with a cache: lists with dates (histories, backups) ask for it every frame. */
     public static String formatDate(String pattern, long millis) {
         String key = pattern + "\u0000" + millis;
         String hit = DATES.get(key);
@@ -1106,11 +1145,9 @@ public final class KveGuiStyle {
     }
 
     /**
-     * Convenience overload with no explicit width, truncating to a generic
-     * default ({@value #DEFAULT_TEXT_WIDTH}px). Prefer the 5-argument
-     * overload wherever you actually know the available width (a column,
-     * a slot, a button) - this one is a safety net for one-off labels, not
-     * a substitute for knowing your own layout.
+     * Convenience overload with no explicit width, truncating to a generic default
+     * ({@value #DEFAULT_TEXT_WIDTH}px). Prefer the 5-argument overload wherever the available width is
+     * known (a column, a slot, a button).
      */
     public static void drawTextSafe(GuiGraphics g, String text, int x, int y, int color) {
         drawTextSafe(g, text, x, y, DEFAULT_TEXT_WIDTH, color);
@@ -1199,7 +1236,7 @@ public final class KveGuiStyle {
         hoveredTruncatedText = null;
     }
 
-    /** Overload con franja de acento propia (ej. {@link #TEXT_ERROR} para tooltips de diagnostico) - ver {@link #drawFramedTooltip(GuiGraphics, String, int, int, int, int)}. */
+    /** Overload with its own accent stripe (e.g. {@link #TEXT_ERROR} for diagnostic tooltips) - see {@link #drawFramedTooltip(GuiGraphics, String, int, int, int, int)}. */
     public static void drawFramedTooltip(GuiGraphics g, String text, int mx, int my, int screenW, int screenH, int accentColor) {
         if (text == null || text.isEmpty()) return;
         if (screenW <= 0 || screenH <= 0) {
@@ -1297,7 +1334,7 @@ public final class KveGuiStyle {
         return new int[]{btnX, btnY, btnW, btnH};
     }
 
-    /** Posicion del mouse en coordenadas de GUI - para widgets que no reciben mx/my en render. */
+    /** Mouse position in GUI coordinates, for widgets that don't receive mx/my in render. */
     public static double mouseX() {
         Minecraft mc = Minecraft.getInstance();
         return mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / Math.max(1, mc.getWindow().getScreenWidth());
@@ -1338,7 +1375,7 @@ public final class KveGuiStyle {
         drawSlotGlowRect(g, x, y, size, size, hovered, glowColorRGB);
     }
 
-    /** Rectangular generalization of {@link #drawSlotGlow()} for non-square slots (e.g. a tall fluid-tank slot) - identical glow/border treatment, independent width/height. */
+    /** Rectangular generalization of {@link #drawSlotGlow()} for non-square slots (e.g. a tall fluid-tank slot): same glow and border, independent width/height. */
     public static void drawSlotGlowRect(GuiGraphics g, int x, int y, int w, int h, boolean hovered, int glowColorRGB) {
         int base = glowColorRGB & 0xFFFFFF;
         if (hovered) {
@@ -1361,14 +1398,10 @@ public final class KveGuiStyle {
     private static final int HELP_ICON_SIZE = 12;
 
     /**
-     * Draws a {@value #HELP_ICON_SIZE}x{@value #HELP_ICON_SIZE} "?" icon at
-     * (x,y). If the cursor is over it, also renders {@code tip} as a
-     * tooltip at the cursor and returns true (so a caller juggling several
-     * hotspots in one render can early-return the same way
-     * {@code drawTooltips} methods elsewhere in this codebase already
-     * do). Returns false, and draws nothing but the icon, when not
-     * hovered. The "?" glyph is centered via font metrics (not a hardcoded
-     * offset) so it stays centered regardless of {@link #HELP_ICON_SIZE}.
+     * Draws a {@value #HELP_ICON_SIZE}x{@value #HELP_ICON_SIZE} "?" icon at (x,y). If the cursor is over
+     * it, also renders {@code tip} as a tooltip at the cursor and returns true, so a caller with several
+     * hotspots in one render can return early. Returns false and draws only the icon when not hovered.
+     * The "?" is centered via font metrics so it stays centered regardless of {@link #HELP_ICON_SIZE}.
      */
     public static boolean helpIcon(GuiGraphics g, int x, int y, int mx, int my, Component tip) {
         boolean hov = isHovered(mx, my, x, y, HELP_ICON_SIZE, HELP_ICON_SIZE);
@@ -1385,13 +1418,9 @@ public final class KveGuiStyle {
     private static final int ERROR_BADGE_SIZE = 8;
 
     /**
-     * Draws an 8x8 "!" badge at (x,y) - but only if {@code messages} is
-     * non-empty. Returns false and draws nothing when the list is empty,
-     * so callers can invoke this unconditionally every frame (e.g. once
-     * per section) without an extra isEmpty() guard at every call site.
-     * On hover, renders every message in {@code messages} as a stacked
-     * tooltip (one problem per line) via
-     * {@link GuiGraphics#renderComponentTooltip()}, and returns true.
+     * Draws an 8x8 "!" badge at (x,y), only if {@code messages} is non-empty, so callers can call this
+     * unconditionally every frame. On hover, renders every message as a stacked tooltip (one problem
+     * per line) via {@link GuiGraphics#renderComponentTooltip()} and returns true.
      */
     public static boolean errorBadge(GuiGraphics g, int x, int y, int mx, int my, List<Component> messages) {
         if (messages == null || messages.isEmpty()) return false;
@@ -1440,41 +1469,24 @@ public final class KveGuiStyle {
     }
 
     /**
-     * Draws a small colored dot right after a field/button, plus an
-     * optional "was &lt;reference&gt;" label when there's enough horizontal
-     * room - the at-a-glance "what will actually get written" signal
- * describes ("was X" + colored dot), without
-     * having to read the generated KubeJS/JSON panel to find out.
+     * Draws a small colored dot right after a field/button, plus an optional "was &lt;reference&gt;" label
+     * when there is room: an at-a-glance signal of what will actually get written, without reading the
+     * generated KubeJS/JSON panel.
      * <p>
-     * Green ({@link #TEXT_OK}) = {@code currentText} differs from
-     * {@code referenceText} (this field WILL write an override). Gray
-     * ({@link #TEXT_MUTED}) = matches the reference, or {@code currentText}
-     * is blank (field editor's own "no override" convention, see
-     * {@code ItemAttributeScreen#field}'s hint text) - nothing new gets
-     * written for this field either way.
+     * Green ({@link #TEXT_OK}) = {@code currentText} differs from {@code referenceText} (this field WILL
+     * write an override). Gray ({@link #TEXT_MUTED}) = matches the reference, or {@code currentText} is
+     * blank (the editor's "no override" convention): nothing new gets written either way.
      * <p>
-     * {@code referenceText} may be {@code null} to mean "no known vanilla/
-     * default value for this field" (e.g. a non-damageable item has no
-     * max-damage baseline) - the caller should simply not call this method
-     * for that row rather than passing null defensively; this method does
-     * NOT draw anything if referenceText is null, so either is safe.
+     * Draws nothing if {@code referenceText} is null (no known vanilla/default value for this field).
      * <p>
-     * Layout is caller-driven on purpose (x/y/maxWidth passed in, not
-     * computed here) - every screen's field column sits at a different x
-     * with a different amount of room left before the next panel divider
-     * (see ItemAttributeScreen's LIST_W/INFO_W comments for how tight that
-     * budget can get with panels resized), so this method has no business
-     * guessing it.
+     * Layout is caller-driven (x/y/maxWidth passed in): every screen's field column sits at a different
+     * x with a different amount of room before the next panel divider.
      *
-     * @param currentText   the field's current on-screen value, formatted
-     *                      the same way the caller would format it for
-     *                      saving (blank = no override entered)
-     * @param referenceText the known vanilla/default value, pre-formatted
-     *                      for display; null = skip (no known reference)
+     * @param currentText   the field's current on-screen value, formatted as for saving (blank = no override)
+     * @param referenceText the known vanilla/default value, formatted for display; null = skip
      * @param x             x just past the field/button's right edge
      * @param y             the field/button's own top y (row-aligned)
-     * @param maxWidth      remaining horizontal budget past x for the
-     *                      optional label; below ~24px only the dot draws
+     * @param maxWidth      remaining horizontal budget past x for the label; below ~24px only the dot draws
      */
     public static void drawFieldHint(GuiGraphics g, String currentText, String referenceText, int x, int y, int maxWidth) {
         if (referenceText == null || maxWidth < 4) return;
@@ -1517,7 +1529,7 @@ public final class KveGuiStyle {
         /** Adds extra vertical space without producing a row (section breaks, dividers). */
         public Layout gap(int px) { y += px; return this; }
 
-        /** Y the NEXT row call would return, without advancing - useful for peeking. */
+        /** Y the NEXT row call would return, without advancing. */
         public int nextY() { return y; }
 
         public Layout reset(int startY) { this.y = startY; return this; }
@@ -1557,12 +1569,8 @@ public final class KveGuiStyle {
             java.util.regex.Pattern.compile("\"([a-z0-9_.\\-]+:[a-z0-9_./\\-]+)\"");
 
     public static int renderInlineItemIcons(GuiGraphics g, Font font, String line, int x, int y, int color, boolean shadow) {
-        // Settings "Inline icons" toggle (Editor / Keybinds) - calca
-        // kve-studio-elementos-completos.html. Default true (misma
-        // conducta que este metodo siempre tuvo desde que RawNbtTextArea
-        // lo adopto, ver Javadoc de arriba). Off = texto plano sin resolver
-        // ids contra el registro, mismo resultado que si esta linea nunca
-        // hubiera pasado por este metodo.
+        // Settings "Inline icons" toggle (Editor / Keybinds). Default true. Off = plain text without
+        // resolving ids against the registry.
         if (!KveClientSettings.getOrDefault(KveClientSettings.INLINE_ICONS, true)) {
             g.drawString(font, line, x, y, color, shadow);
             return x + font.width(line);
@@ -1609,5 +1617,126 @@ public final class KveGuiStyle {
         } catch (Exception ex) {
             return null;
         }
+    }
+    // =========================================================
+    // Layout components (DESIGN.md, "Componentes"). Pure draw calls: the caller owns the layout and
+    // the click handling, like #button.
+    // =========================================================
+
+    /** Height a {@link #sectionHeader} takes, including the space below it. */
+    public static final int SECTION_H = 14;
+
+    /**
+     * Section title in the accent with a rule that runs to the right edge: groups the rows below it.
+     * Returns the Y where the section content starts.
+     */
+    public static int sectionHeader(GuiGraphics g, int x, int y, int w, String title) {
+        int tw = Math.min(textWidth(title), Math.max(0, w - 12));
+        drawTextSafe(g, title, x, y, Math.max(1, w - 8), ACCENT_GOLD);
+        int ruleX = x + tw + 6;
+        int ruleY = y + Math.round(4 * uiTextScale) + 1;
+        if (ruleX < x + w) g.fill(ruleX, ruleY, x + w, ruleY + 1, BORDER_SUBTLE);
+        return y + SECTION_H;
+    }
+
+    /** Width of a {@link #chip} with this text. */
+    public static int chipWidth(String text) { return textWidth(text) + 8; }
+
+    public static final int CHIP_H = 11;
+
+    /**
+     * Small label with a tinted background (recipe type, mod, "modified", "new"): information that
+     * is told apart by color without being a button. Returns the chip width.
+     */
+    public static int chip(GuiGraphics g, int x, int y, String text, int color) {
+        int w = chipWidth(text);
+        g.fill(x + 1, y, x + w - 1, y + CHIP_H, opaque(blend(BG_FIELD, color, 0.22f)));
+        g.fill(x, y + 1, x + 1, y + CHIP_H - 1, opaque(blend(BG_FIELD, color, 0.22f)));
+        g.fill(x + w - 1, y + 1, x + w, y + CHIP_H - 1, opaque(blend(BG_FIELD, color, 0.22f)));
+        int ty = y + (CHIP_H - Math.round(8 * uiTextScale)) / 2;
+        drawText(g, text, x + 4, ty, color);
+        return w;
+    }
+
+    /**
+     * Empty panel: a short title and, if given, what to do next, centered in the box. The action
+     * itself (a button) is added by the caller under {@code returned Y}.
+     */
+    public static int emptyState(GuiGraphics g, int x, int y, int w, int h, String title, String hint) {
+        Font font = Minecraft.getInstance().font;
+        List<String> hintLines = hint == null || hint.isEmpty() ? List.of() : wrapTextSafe(font, hint, Math.max(40, w - 24));
+        int lineH = rowHeight(11);
+        int blockH = lineH + hintLines.size() * lineH;
+        int top = y + Math.max(4, (h - blockH) / 2 - 8);
+        int cx = x + w / 2;
+        drawCenteredTextSafe(g, truncate(font, title, Math.max(1, Math.round((w - 12) / uiTextScale))), cx, top, TEXT_LABEL);
+        for (int i = 0; i < hintLines.size(); i++) {
+            drawCenteredTextSafe(g, hintLines.get(i), cx, top + lineH * (i + 1), TEXT_MUTED);
+        }
+        return top + blockH + 6;
+    }
+
+    /** Kind of an {@link #inlineMessage}. */
+    public enum Notice { OK, INFO, WARN, ERROR }
+
+    public static int noticeColor(Notice kind) {
+        return switch (kind) {
+            case OK -> TEXT_OK;
+            case INFO -> TEXT_INFO;
+            case WARN -> TEXT_WARN;
+            case ERROR -> TEXT_ERROR;
+        };
+    }
+
+    /**
+     * Message next to what it talks about (a field, a slot, a list): colored stripe, tinted
+     * background and the text wrapped to {@code w}. Returns its height, so the caller can stack it.
+     */
+    public static int inlineMessage(GuiGraphics g, int x, int y, int w, Notice kind, String text) {
+        if (text == null || text.isEmpty()) return 0;
+        Font font = Minecraft.getInstance().font;
+        int color = noticeColor(kind);
+        List<String> lines = wrapTextSafe(font, text, Math.max(20, w - 10));
+        int lineH = rowHeight(10);
+        int h = lines.size() * lineH + 4;
+        g.fill(x, y, x + w, y + h, opaque(blend(BG_FIELD, color, 0.12f)));
+        g.fill(x, y, x + 2, y + h, color);
+        for (int i = 0; i < lines.size(); i++) {
+            drawTextSafe(g, lines.get(i), x + 6, y + 3 + i * lineH, w - 8, kind == Notice.INFO ? TEXT_PRIMARY : color);
+        }
+        return h;
+    }
+
+    /**
+     * Width for a column of field labels: the longest one, between {@code min} and {@code max}. Labels
+     * longer than that wrap to two lines with {@link #fieldLabel} instead of being cut.
+     */
+    public static int labelColumnWidth(int min, int max, String... labels) {
+        int w = min;
+        for (String l : labels) if (l != null) w = Math.max(w, textWidth(l) + 6);
+        return Math.min(max, w);
+    }
+
+    /**
+     * Field label vertically centered on a row of {@code rowH}: one line if it fits, two if not
+     * (never "Armo…ughness"); a third line would still be cut, with the full text on hover.
+     */
+    public static void fieldLabel(GuiGraphics g, String label, int x, int y, int w, int rowH, int color) {
+        Font font = Minecraft.getInstance().font;
+        int lineH = Math.round(font.lineHeight * uiTextScale);
+        if (textWidth(label) <= w) {
+            drawTextSafe(g, label, x, y + (rowH - lineH) / 2 + 1, w, color);
+            return;
+        }
+        List<String> lines = wrapTextSafe(font, label, w);
+        if (lines.size() == 1) {
+            drawTextSafe(g, label, x, y + (rowH - lineH) / 2 + 1, w, color);
+            return;
+        }
+        int gap = 1;
+        int top = y + (rowH - (lineH * 2 + gap)) / 2 + 1;
+        drawTextSafe(g, lines.get(0), x, top, w, color);
+        String rest = label.substring(Math.min(label.length(), lines.get(0).length())).trim();
+        drawTextSafe(g, rest, x, top + lineH + gap, w, color);
     }
 }

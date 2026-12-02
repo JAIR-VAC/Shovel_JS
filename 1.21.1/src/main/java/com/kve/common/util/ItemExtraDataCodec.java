@@ -23,12 +23,12 @@ public final class ItemExtraDataCodec {
 
     private static volatile Supplier<RegistryAccess> clientAccess = () -> null;
 
-    /** Lo llama el lado cliente (CraftEditorMod#clientSetup) con el RegistryAccess de la conexion activa. */
+    /** Called from the client side (CraftEditorMod#clientSetup) with the active connection's RegistryAccess. */
     public static void setClientAccess(Supplier<RegistryAccess> supplier) {
         clientAccess = supplier == null ? () -> null : supplier;
     }
 
-    /** RegistryAccess del servidor, del cliente, o solo los registros estaticos. Nunca null. */
+    /** The server's RegistryAccess, the client's, or only the static registries. Never null. */
     public static RegistryAccess registryAccess() {
         try {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
@@ -43,7 +43,7 @@ public final class ItemExtraDataCodec {
         return RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
     }
 
-    /** True si el stack tiene algun componente distinto de los de su item (equivale al viejo hasTag()). */
+    /** True if the stack has any component different from its item's defaults (the 1.21 equivalent of hasTag()). */
     public static boolean hasMeaningfulExtraData(ItemStack stack) {
         return stack != null && !stack.isEmpty() && !stack.getComponentsPatch().isEmpty();
     }
@@ -59,7 +59,7 @@ public final class ItemExtraDataCodec {
         }
     }
 
-    /** Igual que {@link #encode} pero "" en vez de null (para los campos String de los json). */
+    /** Like {@link #encode} but "" instead of null (for the json String fields). */
     public static String encodeOrEmpty(ItemStack stack) {
         String s = encode(stack);
         return s == null ? "" : s;
@@ -119,12 +119,7 @@ public final class ItemExtraDataCodec {
         else stack.remove(type);
     }
 
-    /**
-     * Componentes en la sintaxis de string de item de KubeJS 7 / comandos:
-     * {@code [minecraft:damage=5,!minecraft:food]} ("" si no hay). Se pega
-     * detras del id: {@code Item.of('minecraft:diamond_sword[...]')}.
-     * Verificado contra KubeJS 2101 {@code DataComponentWrapper#readPatch}.
-     */
+    /** Components in KubeJS 7 / command item-string syntax: {@code [minecraft:damage=5,!minecraft:food]} ("" if none). Appended after the id: {@code Item.of('minecraft:diamond_sword[...]')}. Matches KubeJS 2101 {@code DataComponentWrapper#readPatch}. */
     public static String componentString(ItemStack stack) {
         if (!hasMeaningfulExtraData(stack)) return "";
         RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, registryAccess());
@@ -153,10 +148,7 @@ public final class ItemExtraDataCodec {
         return codec.encodeStart(ops, (T) value).result().map(Tag::toString).orElse(null);
     }
 
-    /**
-     * Objeto {@code "components"} de un resultado de receta en json 1.21
-     * ({@code {"id": ..., "count": ..., "components": {...}}}); null si no hay.
-     */
+    /** The {@code "components"} object of a 1.21 recipe result json ({@code {"id": ..., "count": ..., "components": {...}}}); null if none. */
     public static com.google.gson.JsonElement componentsJson(ItemStack stack) {
         if (!hasMeaningfulExtraData(stack)) return null;
         try {
@@ -173,7 +165,7 @@ public final class ItemExtraDataCodec {
         return cd == null ? new CompoundTag() : cd.copyTag();
     }
 
-    /** Reemplaza minecraft:custom_data (vacio = lo quita). */
+    /** Replaces minecraft:custom_data (empty = removes it). */
     public static void setCustomData(ItemStack stack, CompoundTag tag) {
         if (stack == null || stack.isEmpty()) return;
         if (tag == null || tag.isEmpty()) stack.remove(DataComponents.CUSTOM_DATA);

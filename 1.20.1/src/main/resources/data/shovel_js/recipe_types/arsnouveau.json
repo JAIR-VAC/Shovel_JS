@@ -76,6 +76,7 @@
   },
   {
     "recipeSerializer": "ars_nouveau:enchantment",
+    "noOutput": true,
     "displayName": "Ars Nouveau - Enchanting Apparatus (Apply Enchantment)",
     "modId": "ars_nouveau",
     "extraFields": [
@@ -301,6 +302,7 @@
   },
   {
     "recipeSerializer": "ars_nouveau:caster_tome",
+    "noOutput": true,
     "displayName": "Ars Nouveau - Caster Tome (registry-style, not an ingredient/output recipe)",
     "modId": "ars_nouveau",
     "extraFields": [

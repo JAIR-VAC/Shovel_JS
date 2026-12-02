@@ -123,7 +123,7 @@ public class RecipeTypePickerScreen extends Screen {
         Map<String, List<RecipeTypeDescriptor>> byMod = new LinkedHashMap<>();
         Set<String> coveredSerializers = new HashSet<>();
         for (RecipeTypeDescriptor d : RecipeTypeDescriptorRegistry.all()) {
-            if (d.isUnsupported()) continue; // igual que el exporter: no se ofrece un tipo que no se puede exportar
+            if (d.isUnsupported()) continue; // like the exporter: a type that can't be exported is not offered
             String mod = (d.modId != null && !d.modId.isBlank()) ? d.modId : namespaceOf(d.recipeSerializer);
             byMod.computeIfAbsent(mod, k -> new ArrayList<>()).add(d);
             coveredSerializers.add(d.recipeSerializer);
@@ -131,7 +131,7 @@ public class RecipeTypePickerScreen extends Screen {
 
         List<String> modIds = new ArrayList<>(byMod.keySet());
         modIds.remove("minecraft");
-        // Vanilla primero, despues los mods instalados y al final los que no estan (cada grupo por nombre)
+        // Vanilla first, then installed mods, and missing ones last (each group by name)
         modIds.sort(Comparator.comparing((String m) -> !RecipeTypeDescriptorRegistry.isModLoadedViaForgePublic(m))
                 .thenComparing(RecipeTypePickerScreen::modNameFor, String.CASE_INSENSITIVE_ORDER));
         modIds.add(0, "minecraft");
@@ -201,14 +201,11 @@ public class RecipeTypePickerScreen extends Screen {
     }
 
     /**
-     * Wrapper publico de {@link #stationIconFor()} por type id (recipeSerializer)
-     * en vez de un {@link RecipeTypeDescriptor} ya resuelto - para pantallas
-     * que solo tienen el id a mano (ej. {@code MachineRecipeEditScreen}
-     * mostrando el icono de la maquina inline, sin abrir este picker) y no
-     * quieren duplicar la heuristica stationItem -> id del serializer -> mesa
-     * de crafteo. {@link ItemStack#EMPTY} si el id esta vacio o no hay
-     * descriptor registrado para el (caller decide el fallback visual, p.ej.
-     * un slot vacio con "?").
+     * Public wrapper of {@link #stationIconFor()} by type id (recipeSerializer) instead of a resolved
+     * {@link RecipeTypeDescriptor}, for screens that only have the id (e.g. {@code MachineRecipeEditScreen}
+     * showing the machine icon inline) without duplicating the stationItem -> serializer id -> crafting
+     * table heuristic. {@link ItemStack#EMPTY} if the id is blank or has no descriptor (the caller picks
+     * the visual fallback).
      */
     public static ItemStack stationIconForTypeId(String typeId) {
         if (typeId == null || typeId.isBlank()) return ItemStack.EMPTY;
@@ -269,9 +266,8 @@ public class RecipeTypePickerScreen extends Screen {
         rebuildFilter();
     }
 
-    // Ver javadoc del picker viejo: volver a `parent` ANTES de invocar
-    // onPick importa porque algunos tipos (los que tienen slotLayout real)
-    // navegan solos a un MachineRecipeEditScreen dentro de onPick.
+    // Returning to `parent` BEFORE calling onPick matters: types with a real slotLayout navigate to a
+    // MachineRecipeEditScreen inside onPick.
     private void pick(String id) {
         minecraft.setScreen(parent);
         onPick.accept(id);

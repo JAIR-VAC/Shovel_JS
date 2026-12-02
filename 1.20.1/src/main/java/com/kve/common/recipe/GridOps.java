@@ -5,16 +5,14 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Arrays;
 
 /**
- * Transformaciones de la grilla del editor de recetas: espejar,
- * girar, desplazar, recortar y rellenar. Todas devuelven una grilla NUEVA
- * (la de entrada no se toca, asi el deshacer guarda la anterior tal cual) y
- * nunca pierden items en silencio: si una operacion tiraria algo fuera de la
- * grilla, devuelve null.
+ * Recipe editor grid transforms: mirror, rotate, shift, trim and fill. All return a NEW grid (the input
+ * is untouched, so undo keeps the previous one as is) and never drop items silently: if an operation
+ * would push something off the grid, it returns null.
  */
 public final class GridOps {
     private GridOps() {}
 
-    /** Grilla de {@code w} x {@code h}, fila por fila. */
+    /** {@code w} x {@code h} grid, row by row. */
     public record Grid(ItemStack[] slots, int w, int h) {
         public ItemStack at(int col, int row) { return slots[row * w + col]; }
 
@@ -48,7 +46,7 @@ public final class GridOps {
         return out;
     }
 
-    /** Gira 90° en sentido horario. Una grilla no cuadrada cambia de forma (w x h -> h x w). */
+    /** Rotates 90° clockwise. A non-square grid changes shape (w x h -> h x w). */
     public static Grid rotateClockwise(Grid g) {
         Grid out = Grid.empty(g.h, g.w);
         for (int r = 0; r < g.h; r++) for (int c = 0; c < g.w; c++) out.slots[c * g.h + (g.h - 1 - r)] = g.at(c, r);
@@ -67,7 +65,7 @@ public final class GridOps {
         return out;
     }
 
-    /** {minCol, minRow, maxCol, maxRow} de lo ocupado, o null si esta vacia. */
+    /** {minCol, minRow, maxCol, maxRow} of the occupied cells, or null if empty. */
     public static int[] bounds(Grid g) {
         int minC = Integer.MAX_VALUE, minR = Integer.MAX_VALUE, maxC = -1, maxR = -1;
         for (int r = 0; r < g.h; r++) for (int c = 0; c < g.w; c++) {
@@ -79,10 +77,9 @@ public final class GridOps {
     }
 
     /**
-     * Lleva el contenido a la esquina superior izquierda (quita filas/columnas
-     * vacias de arriba y de la izquierda) sin cambiar el tamaño de la grilla:
-     * el patron exportado queda justo, sin espacios que obliguen a poner los
-     * items en una posicion exacta de la mesa.
+     * Moves the content to the top-left corner (removes empty rows/columns at the top and left) without
+     * changing the grid size, so the exported pattern is tight and doesn't force the items into an exact
+     * position on the table.
      */
     public static Grid trimToCorner(Grid g) {
         int[] b = bounds(g);
@@ -90,14 +87,14 @@ public final class GridOps {
         return shift(g, -b[0], -b[1]);
     }
 
-    /** Pone {@code stack} en cada casillero vacio. */
+    /** Puts {@code stack} in every empty cell. */
     public static Grid fillEmpty(Grid g, ItemStack stack) {
         Grid out = Grid.of(g.slots, g.w, g.h);
         for (int i = 0; i < out.slots.length; i++) if (out.slots[i].isEmpty()) out.slots[i] = stack.copyWithCount(1);
         return out;
     }
 
-    /** Pone {@code stack} en el borde (anillo exterior) y deja el centro como estaba. */
+    /** Puts {@code stack} on the border (outer ring) and leaves the center as it was. */
     public static Grid fillBorder(Grid g, ItemStack stack) {
         Grid out = Grid.of(g.slots, g.w, g.h);
         for (int r = 0; r < g.h; r++) for (int c = 0; c < g.w; c++) {

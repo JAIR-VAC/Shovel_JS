@@ -32,7 +32,7 @@ public class StudioOnboardingScreen extends Screen {
 
     public StudioOnboardingScreen(Screen studio) {
         super(Lang.c("gui.kve.onboarding.title"));
-        this.studio = studio instanceof KveStudioShell s ? s : new KveStudioShell();
+        this.studio = studio instanceof KveStudioShell s ? s : KveStudioShell.session();
         this.selected = UserPersona.current();
     }
 
@@ -103,7 +103,7 @@ public class StudioOnboardingScreen extends Screen {
         KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.onboarding.header"), cx + W / 2, cy + 6, KveGuiStyle.TEXT_PRIMARY);
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.persona.question"), cx + 14, cy + 22, W - 28, KveGuiStyle.ACCENT_GOLD);
 
-        // 1) Tarjetas de perfil.
+        // 1) Profile cards.
         UserPersona[] all = UserPersona.values();
         for (int i = 0; i < cardRects.size(); i++) {
             int[] r = cardRects.get(i);
@@ -134,7 +134,7 @@ public class StudioOnboardingScreen extends Screen {
         }
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.persona.flow.note"), cx + 14, fy + 24, W - 28, KveGuiStyle.TEXT_MUTED);
 
-        // 3) Primeros pasos del perfil, con estado real.
+        // 3) First steps of the profile, with their real state.
         if (selected == null) {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.persona.pick_first"), cx + 14, stepsY, W - 28, KveGuiStyle.TEXT_MUTED);
         } else {

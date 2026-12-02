@@ -28,7 +28,7 @@ public class EventEntry {
 
         /** PLAYER_KILL only - entity registry id, e.g. "minecraft:zombie". */
         public String entityId = "";
-        /** PLAYER_KILL, BLOCK_BREAK, BLOCK_PLACE, ITEM_PICKUP, ITEM_CRAFT - cantidad requerida. */
+        /** PLAYER_KILL, BLOCK_BREAK, BLOCK_PLACE, ITEM_PICKUP, ITEM_CRAFT - required count. */
         public int count = 1;
 
         /** COMMAND only - name used as {@code /kve event <commandName>}. */
@@ -44,29 +44,28 @@ public class EventEntry {
         public String fromDimension = "";
         public String toDimension = "";
 
-        /** BLOCK_BREAK / BLOCK_PLACE only - block id o "#tag". */
+        /** BLOCK_BREAK / BLOCK_PLACE only - block id or "#tag". */
         public String blockId = "";
 
         public String itemId = "";
 
-        /** XP_LEVEL_REACH only - "level (int)". */
+        /** XP_LEVEL_REACH only - level (int). */
         public int xpLevel = 1;
-        /** XP_CHANGED only - "minDelta (int, opcional; default cualquier subida)". */
+        /** XP_CHANGED only - minDelta (int, optional; default any increase). */
         public int xpMinDelta = 1;
-        /** ADVANCEMENT_EARNED only - "advancementId (namespaced)". */
+        /** ADVANCEMENT_EARNED only - advancementId (namespaced). */
         public String advancementId = "";
-        /** EFFECT_GAINED only - "effectId (potion effect)". */
+        /** EFFECT_GAINED only - effectId (potion effect). */
         public String effectId = "";
 
         /**
-         * ENTITY_INTERACT / TAMING / BREEDING / MOUNT -
-         * "entityTypeId". Requerido en ENTITY_INTERACT, opcional (vacío = cualquier
-         * entidad) en TAMING/BREEDING/MOUNT, mismo patron que itemId opcional en
+         * ENTITY_INTERACT / TAMING / BREEDING / MOUNT - entityTypeId. Required for ENTITY_INTERACT, optional
+         * (empty = any entity) for TAMING/BREEDING/MOUNT, like the optional itemId of
          * FISHING_CATCH/VILLAGER_TRADE.
          */
         public String entityTypeId = "";
 
-        /** EMPTY_BUCKET / FILL_BUCKET only, opcional - "fluidId optional". */
+        /** EMPTY_BUCKET / FILL_BUCKET only, optional - fluidId. */
         public String fluidId = "";
 
         public Trigger copy() {
@@ -100,11 +99,9 @@ public class EventEntry {
         ADVANCEMENT_DONE, ADVANCEMENT_MISSING,
         WEATHER, MOON_PHASE, DAY_OF_WEEK, DATE_BETWEEN, HOUR_BETWEEN,
         HAS_TAG_STAGE, NOT_HAS_FLAG, PLAYTIME_MIN_SECONDS,
-        // paralela a HAS_ITEM_EQUIPPED, pero sobre la entidad que disparo el
-        // trigger (ENTITY_SPAWN/ENTITY_DEATH/ENTITY_ATTACKS) en vez del jugador.
-        // Sin campo "chance" propio a proposito - "reusa el mismo campo de
-        // RANDOM_CHANCE en vez de duplicar semantica" (agregar una condicion
-        // RANDOM_CHANCE aparte en la misma lista AND).
+        // Like HAS_ITEM_EQUIPPED, but on the entity that fired the trigger
+        // (ENTITY_SPAWN/ENTITY_DEATH/ENTITY_ATTACKS) instead of the player. No chance field of its own: add a
+        // separate RANDOM_CHANCE condition to the same AND list.
         ENTITY_HAS_ITEM_EQUIPPED
     }
 
@@ -115,10 +112,10 @@ public class EventEntry {
     /** HAS_ITEM_EQUIPPED only. */
     public enum EquipSlot { MAINHAND, OFFHAND, HEAD, CHEST, LEGS, FEET }
 
-    /** WEATHER condition y SET_WEATHER action comparten este enum - mismo "CLEAR/RAIN/THUNDER" en ambos. */
+    /** The WEATHER condition and SET_WEATHER action share this enum (CLEAR/RAIN/THUNDER). */
     public enum WeatherState { CLEAR, RAIN, THUNDER }
 
-    /** DAY_OF_WEEK only - "MON...SUN (reloj del servidor)". */
+    /** DAY_OF_WEEK only - MON...SUN (server clock). */
     public enum WeekDay { MON, TUE, WED, THU, FRI, SAT, SUN }
 
     public static class Condition {
@@ -127,7 +124,7 @@ public class EventEntry {
         /** DIMENSION only - e.g. "minecraft:the_nether". */
         public String dimensionId = "";
 
-        /** PERMISSION only - permission node string; "si no hay sistema, skip o op". */
+        /** PERMISSION only - permission node string; without a permission system it falls back to op. */
         public String permissionNode = "";
 
         /** GAMEMODE only. */
@@ -148,63 +145,55 @@ public class EventEntry {
 
         public double randomChance = 1.0;
 
-        /** HEALTH_MAX only - "vida actual <=". */
+        /** HEALTH_MAX only - current health <=. */
         public float healthMax = 20.0f;
         /** HEALTH_MIN only. */
         public float healthMin = 0.0f;
         /** FOOD_LEVEL_MIN only. */
         public int foodLevelMin = 0;
-        /** HAS_EFFECT only - "effectId". */
+        /** HAS_EFFECT only - effectId. */
         public String hasEffectId = "";
-        /** HAS_ITEM_EQUIPPED only - "itemId, slot". */
+        /** HAS_ITEM_EQUIPPED only - itemId, slot. */
         public String equippedItemId = "";
         public EquipSlot equippedSlot = EquipSlot.MAINHAND;
-        /** ADVANCEMENT_DONE / ADVANCEMENT_MISSING only - "advancementId". */
+        /** ADVANCEMENT_DONE / ADVANCEMENT_MISSING only - advancementId. */
         public String advancementId = "";
 
-        /** WEATHER only - "CLEAR/RAIN/THUNDER". */
+        /** WEATHER only - CLEAR/RAIN/THUNDER. */
         public WeatherState weatherState = WeatherState.CLEAR;
         public String moonPhase = "0";
-        /** DAY_OF_WEEK only - "reloj del servidor". */
+        /** DAY_OF_WEEK only - server clock. */
         public WeekDay dayOfWeek = WeekDay.MON;
-        /** DATE_BETWEEN only - "startMd, endMd (temporada)", formato "MM-DD". */
+        /** DATE_BETWEEN only - startMd, endMd (season), "MM-DD" format. */
         public String dateStartMd = "";
         public String dateEndMd = "";
-        /** HOUR_BETWEEN only - "startHour, endHour (0-23)". */
+        /** HOUR_BETWEEN only - startHour, endHour (0-23). */
         public int hourStart = 0;
         public int hourEnd = 23;
 
         /**
-         * HAS_TAG_STAGE only - "stageId". Mismo storage
-         * dual GameStages/persistentData que {@code kve_hasFlag} ya usa para
-         * oncePerPlayer (ver EventExporter#appendConditionGuard) - no requiere
-         * GameStages instalado.
+         * HAS_TAG_STAGE only - stageId. Same dual GameStages/persistentData storage as {@code kve_hasFlag} uses
+         * for oncePerPlayer (see EventExporter#appendConditionGuard); doesn't require GameStages.
          */
         public String stageId = "";
         /**
-         * NOT_HAS_FLAG only - "flagId" arbitrario, no
-         * necesariamente uno de los flags automaticos oncePerPlayer
-         * ("kve_flag_" + safe(id)) - el jugador puede apuntar a cualquier
-         * nombre de flag/stage propio (p.ej. seteado por otro evento via
-         * ADD_STAGE, o por otro script).
+         * NOT_HAS_FLAG only - an arbitrary flagId, not necessarily one of the automatic oncePerPlayer flags
+         * ("kve_flag_" + safe(id)): the player can point at any flag/stage name (e.g. set by another event via
+         * ADD_STAGE, or by another script).
          */
         public String flagId = "";
         /**
-         * PLAYTIME_MIN_SECONDS only - segundos minimos.
-         * Ver EventExporter#kve_playSeconds para la limitacion documentada del
-         * fallback sin stat de playtime confirmada.
+         * PLAYTIME_MIN_SECONDS only - minimum seconds. See EventExporter#kve_playSeconds for the documented
+         * limitation of the fallback without a confirmed playtime stat.
          */
         public int playtimeMinSeconds = 0;
 
         /**
-         * ENTITY_HAS_ITEM_EQUIPPED only - "itemRef (picker a
-         * ItemEntry o tag/id libre)". Campo propio en vez de reusar
-         * {@link #equippedItemId} (que HAS_ITEM_EQUIPPED de jugador ya usa) por el
-         * mismo motivo que {@code Action#removeEffectId} no reusa
-         * {@code Action#effectId}: cambiar de tipo en el editor no debe dejar un
-         * id "fantasma" compartido entre los dos. {@link #equippedSlot} SI se
-         * reusa (mismo enum EquipSlot, misma semantica de slot) - "slot
-         * (reusa EquipSlot)".
+         * ENTITY_HAS_ITEM_EQUIPPED only - item reference (ItemEntry picker or free tag/id). Its own field
+         * instead of reusing {@link #equippedItemId} (used by the player's HAS_ITEM_EQUIPPED), for the same
+         * reason {@code Action#removeEffectId} doesn't reuse {@code Action#effectId}: switching type in the editor
+         * must not leave a "phantom" id shared between both. {@link #equippedSlot} IS reused (same EquipSlot
+         * enum and slot meaning).
          */
         public String entityEquippedItemId = "";
 
@@ -269,13 +258,13 @@ public class EventEntry {
     /** BOSSBAR_SHOW only - vanilla {@code BossEvent.BossBarColor} options. */
     public enum BossbarColor { PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE }
 
-    /** SET_TIME only - "timeValue o DAY/NIGHT". */
+    /** SET_TIME only - timeValue or DAY/NIGHT. */
     public enum SetTimeMode { VALUE, DAY, NIGHT }
 
     public static class Action {
         public ActionType type = ActionType.MESSAGE;
 
-        /** MESSAGE and ACTIONBAR - mismo campo, misma semántica de "texto a mostrar". */
+        /** MESSAGE and ACTIONBAR - same field, the text to show. */
         public String text = "";
 
         /** TITLE only. */
@@ -324,52 +313,47 @@ public class EventEntry {
         public boolean setFoodSaturationEnabled = false;
         public float setHealthAmount = 20.0f;
 
-        /** BOSSBAR_SHOW only - "text, color, seconds". */
+        /** BOSSBAR_SHOW only - text, color, seconds. */
         public String bossbarText = "";
         public BossbarColor bossbarColor = BossbarColor.PURPLE;
         public int bossbarSeconds = 10;
-        /** PARTICLES only - "particleId, count, spread". */
+        /** PARTICLES only - particleId, count, spread. */
         public String particleId = "";
         public int particleCount = 10;
         public double particleSpread = 0.5;
-        /** SET_TIME only - "timeValue o DAY/NIGHT". */
+        /** SET_TIME only - timeValue or DAY/NIGHT. */
         public SetTimeMode setTimeMode = SetTimeMode.DAY;
         public long setTimeValue = 1000L;
-        /** SET_WEATHER only - "CLEAR/RAIN/THUNDER, duration?". 0 = duracion por defecto del juego. */
+        /** SET_WEATHER only - CLEAR/RAIN/THUNDER, duration. 0 = the game's default duration. */
         public WeatherState setWeatherMode = WeatherState.CLEAR;
         public int setWeatherDurationTicks = 0;
-        /** EXPLOSION_HARMLESS only - "power, breakBlocks=false (show only)". breakBlocks siempre false, no es configurable a proposito (nombre de la accion lo deja claro). */
+        /** EXPLOSION_HARMLESS only - power; breakBlocks is always false and not configurable (the action's name says so). */
         public float explosionPower = 2.0f;
-        /** RUN_COMMAND_AS_PLAYER only - "command (permisos del jugador)". */
+        /** RUN_COMMAND_AS_PLAYER only - command (with the player's permissions). */
         public String commandAsPlayer = "";
-        /** GIVE_MONEY / TAKE_MONEY only - "amount, currencyKey (opcional; no-op si no hay mod)". */
+        /** GIVE_MONEY / TAKE_MONEY only - amount, currencyKey (optional; no-op without an economy mod). */
         public double moneyAmount = 1.0;
         public String currencyKey = "";
-        /** FIRE_CUSTOM_EVENT only - "eventId string". */
+        /** FIRE_CUSTOM_EVENT only - eventId string. */
         public String customEventId = "";
 
-        /** GRANT_ADVANCEMENT only - "advancementId". */
+        /** GRANT_ADVANCEMENT only - advancementId. */
         public String grantAdvancementId = "";
         /**
-         * REMOVE_EFFECT only - "effectId". Campo propio
-         * en vez de reusar {@link #effectId} (que ADD_EFFECT ya usa) para que
-         * cambiar de ADD_EFFECT a REMOVE_EFFECT en el editor no deje un
-         * effectId "fantasma" compartido entre los dos tipos de acción.
+         * REMOVE_EFFECT only - effectId. Its own field instead of reusing {@link #effectId} (used by ADD_EFFECT),
+         * so switching ADD_EFFECT to REMOVE_EFFECT in the editor doesn't leave a "phantom" effectId shared by
+         * both action types.
          */
         public String removeEffectId = "";
-        /** SET_SPAWN only - "dim?, x, y, z". Vacío dim = misma dimensión del jugador. */
+        /** SET_SPAWN only - dim, x, y, z. Empty dim = the player's own dimension. */
         public String setSpawnDim = "";
         public double setSpawnX = 0;
         public double setSpawnY = 64;
         public double setSpawnZ = 0;
 
         /**
-         * APPLY_LOOT_TABLE only - "lootRef (picker a
-         * LootTableExporter en vez de id de texto)". El picker
-         * ({@code LootTablePickerScreen}, ya usado por el flujo de templates de
-         * Loot Table Editor) solo rellena este campo con el id elegido - lo que
-         * se exporta sigue siendo el string resuelto, no una referencia viva
-         * a KVE.
+         * APPLY_LOOT_TABLE only - loot table reference. The picker ({@code LootTablePickerScreen}) only fills
+         * this field with the chosen id; what is exported is the resolved string, not a live KVE reference.
          */
         public String lootTableId = "";
 
@@ -408,9 +392,9 @@ public class EventEntry {
 
     public static class Limits {
         public boolean oncePerPlayer = false;
-        /** 0 = sin cooldown. */
+        /** 0 = no cooldown. */
         public int cooldownSeconds = 0;
-        /** 0 = ilimitado (solo aplica a INTERVAL/COMMAND). */
+        /** 0 = unlimited (only applies to INTERVAL/COMMAND). */
         public int maxGlobalStarts = 0;
 
         public Limits copy() {
@@ -424,20 +408,20 @@ public class EventEntry {
 
     /** "namespace:path", e.g. "kve:welcome_kit". */
     public String id = "";
-    /** UI-only / comentario en script. */
+    /** UI only / comment in the script. */
     public String displayName = "";
     public boolean enabled = true;
-    /** Opcional: "starter", "seasonal", "staff"... */
+    /** Optional: "starter", "seasonal", "staff"... */
     public String category = "";
 
     public Trigger trigger = new Trigger();
-    /** AND; lista vacía = siempre. */
+    /** AND; empty list = always. */
     public List<Condition> conditions = new ArrayList<>();
-    /** En orden. */
+    /** In order. */
     public List<Action> actions = new ArrayList<>();
     public Limits limits = new Limits();
 
-    /** Casi siempre false (server_scripts); true solo si más adelante se usan hooks de startup. */
+    /** Almost always false (server_scripts); true only if startup hooks are used. */
     public boolean requiresRestart = false;
 
     /** Stable key for maps/history, same role as {@code TagEntry#key()}. */
@@ -458,14 +442,11 @@ public class EventEntry {
     }
 
     /**
-     * Commands blocked by the basic RUN_COMMAND blacklist. Matched on the
-     * command's first word, case-insensitive. RUN_COMMAND se exporta como
-     * {@code server.runCommandSilent(...)} (ver EventExporter#appendAction) - corre
-     * como consola, sin el chequeo de permisos que tendría un jugador normal
-     * ejecutando el comando el mismo - por eso esta lista importa mas que un
-     * blacklist cosmetico: cualquiera de estos, disparado por un evento (incluso
-     * uno con trigger de bajo permiso como FIRST_JOIN), se saltearia el nivel de
-     * permiso real del comando.
+     * Commands blocked by the basic RUN_COMMAND blacklist, matched on the command's first word,
+     * case-insensitive. RUN_COMMAND is exported as {@code server.runCommandSilent(...)} (see
+     * EventExporter#appendAction), which runs as the console without the permission check a player would
+     * get, so any of these fired by an event (even one with a low-permission trigger like FIRST_JOIN) would
+     * bypass the command's real permission level.
      */
     private static final List<String> RUN_COMMAND_BLACKLIST = List.of(
             "op", "deop", "stop",
@@ -488,12 +469,10 @@ public class EventEntry {
     }
 
     /**
-     * solo
-     * los problemas ESTRUCTURALES (campos vacios, formato, rangos numericos)
-     * - nunca los de {@link #referenceWarnings()}. {@code EventExporter} usa
-     * esto (no {@link #validate()}) para decidir si un evento entero se
-     * saltea al exportar, porque un itemRef/entityRef/lootRef que dejo de
-     * resolver no debe tumbar el resto del evento.
+     * Only the STRUCTURAL problems (empty fields, format, numeric ranges), never those of
+     * {@link #referenceWarnings()}. {@code EventExporter} uses this (not {@link #validate()}) to decide whether
+     * a whole event is skipped on export, because an item/entity/loot reference that no longer resolves
+     * must not take down the rest of the event.
      */
     public List<String> validateStructural() {
         List<String> errors = new ArrayList<>();
@@ -518,7 +497,7 @@ public class EventEntry {
         return new BrokenRefIndices(brokenActions, brokenConditions);
     }
 
-    /** See {@link #brokenRefIndices()}. Index sets are 0-based, matching {@link #actions}/{@link #conditions} list order. */
+    /** See {@link #brokenRefIndices()}. Index sets are 0-based, matching the {@link #actions}/{@link #conditions} list order. */
     public record BrokenRefIndices(Set<Integer> actionIndices, Set<Integer> conditionIndices) {}
 
     private void collectValidation(List<String> errors, List<String> refs) {
@@ -775,8 +754,8 @@ public class EventEntry {
                     errors.add(label + " (RUN_COMMAND): command no puede estar vacio.");
                 } else {
                     String first = a.command.trim().split("\\s+", 2)[0].toLowerCase(Locale.ROOT);
-                    // A veces se escribe con "/" adelante (copiado de chat) - se lo saca
-                    // para no dejar pasar "/op" solo porque no matchea "op" literal.
+                    // Sometimes written with a leading "/" (copied from chat): strip it so "/op" isn't let through for
+                    // not matching a literal "op".
                     if (first.startsWith("/")) first = first.substring(1);
                     if (RUN_COMMAND_BLACKLIST.contains(first) || extraBlacklist().contains(first)) {
                         errors.add(label + " (RUN_COMMAND): comando '" + first + "' esta en la lista negra.");

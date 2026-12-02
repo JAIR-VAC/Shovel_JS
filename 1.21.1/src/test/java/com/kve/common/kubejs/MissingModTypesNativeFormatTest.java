@@ -16,12 +16,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tipos de receta que usan los jars de extrasources/ y que el
- * catalogo no tenia (IE bottling/squeezer/mixer/refinery..., Botany Pots
- * block_derived_*, Ars rituales, Ad Astra estacion espacial) y las salidas
- * secundarias de IE que se perdian. Mismo criterio que
- * {@link PopularModsNativeFormatTest}: se arma la receta real del jar
- * (ruta en cada test) con items vanilla y se compara la FORMA.
+ * Recipe types used by the extrasources/ jars (IE bottling/squeezer/mixer/refinery..., Botany Pots
+ * block_derived_*, Ars rituals, Ad Astra space station) and IE secondary outputs. Same approach as
+ * {@link PopularModsNativeFormatTest}: the real recipe from the jar (path in each test) is rebuilt with
+ * vanilla items and its SHAPE is compared.
  */
 class MissingModTypesNativeFormatTest {
 

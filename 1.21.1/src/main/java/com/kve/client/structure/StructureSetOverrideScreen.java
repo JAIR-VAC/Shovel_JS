@@ -19,12 +19,11 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Edits a single {@link StructureSetOverride}: spacing/separation for the
- * whole structure_set, an "entire set banned" toggle, and a per-member
- * ban list (member ids come from {@link com.kve.common.structure.StructureFrequencyExporter#listMemberStructures},
- * i.e. whatever the LIVE registry object actually contains, not a guess).
- * Same self-contained dialog pattern as {@link com.kve.client.gui.mob.MobEquipmentBuildScreen}
- * (one id in, a Consumer callback out, "this" is the parent to return to on close).
+ * Edits one {@link StructureSetOverride}: spacing/separation for the whole structure_set, an "entire set
+ * banned" toggle and a per-member ban list (members from
+ * {@link com.kve.common.structure.StructureFrequencyExporter#listMemberStructures}, i.e. what the LIVE
+ * registry object contains). Same self-contained dialog pattern as
+ * {@link com.kve.client.gui.mob.MobEquipmentBuildScreen} (one id in, a Consumer out, "this" is the parent).
  */
 @OnlyIn(Dist.CLIENT)
 public class StructureSetOverrideScreen extends Screen {
@@ -68,7 +67,7 @@ public class StructureSetOverrideScreen extends Screen {
         this.draftBanned       = new LinkedHashSet<>(initialBanned);
     }
 
-    /** Abierta desde el Structure Editor, resalta las estructuras de la plantilla cargada. */
+    /** Opened from the Structure Editor, highlights the structures of the loaded template. */
     public StructureSetOverrideScreen withHighlight(Set<String> structureIds) {
         this.highlight = structureIds == null ? Set.of() : structureIds;
         List<String> sorted = new java.util.ArrayList<>(members);

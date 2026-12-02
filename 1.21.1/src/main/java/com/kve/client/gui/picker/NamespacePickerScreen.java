@@ -124,7 +124,7 @@ public class NamespacePickerScreen extends Screen {
             boolean hov = mx >= L + 4 && mx < L + GUI_W - 12 && my >= ry && my < ry + ROW_H - 1;
             g.fill(L + 4, ry, L + GUI_W - 12, ry + ROW_H - 1, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
 
-            int nsColor = e.namespace.equals("minecraft") ? 0xFF7DE0B0 : KveGuiStyle.TEXT_PRIMARY;
+            int nsColor = e.namespace.equals("minecraft") ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_PRIMARY;
             String label = e.namespace + " (" + e.count + ")";
             KveGuiStyle.drawTextSafe(g, label, L + 8, ry + 3, (L + GUI_W - 12) - (L + 8), nsColor);
         }

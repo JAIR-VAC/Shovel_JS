@@ -9,14 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Golden/snapshot test for a single mob "build" (health attribute + one
- * weighted equipment build): pins the EXACT generated JS handler body via
- * {@code KubeJSMobExporter#previewMobJS()} - same read-only path
- * {@code MobEquipmentBuildsExportTest} already exercises with substring
- * checks; this one pins the whole thing verbatim so any change to
- * indentation, number formatting, or call shape is caught immediately.
- */
+/** Pins the EXACT generated JS handler body of one mob "build" (health attribute + one weighted equipment build) via {@code KubeJSMobExporter#previewMobJS()}, verbatim, so any change to indentation, number formatting or call shape is caught. */
 class MobBuildGoldenSnapshotTest {
 
     @Test

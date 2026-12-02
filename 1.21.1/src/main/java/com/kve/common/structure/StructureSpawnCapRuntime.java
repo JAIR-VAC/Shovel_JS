@@ -40,9 +40,8 @@ public final class StructureSpawnCapRuntime {
             this.pos = pos;
             this.cap = cap;
             this.entityType = entityType;
-            // El primer intento sale enseguida (1-3 s) en vez de
-            // esperar el delay completo (10-40 s por defecto), que se leia
-            // como "no funciona" al probarlo.
+            // The first attempt happens right away (1-3 s) instead of waiting the full delay (10-40 s by default),
+            // which looked like "it doesn't work" when testing.
             this.ticksUntilNext = 20 + ThreadLocalRandom.current().nextInt(41);
         }
     }
@@ -52,18 +51,13 @@ public final class StructureSpawnCapRuntime {
     private static final Map<ResourceKey<Level>, Set<Long>> KNOWN_POS = new HashMap<>();
 
     /**
-     * Registra un marker en una posicion de MUNDO absoluta (ya offseteada
-     * por el origin de colocacion - el caller es responsable de esa
-     * conversion, ver {@link StructureWorldIO#place}). No-op silencioso si
-     * {@code cap.entityId} esta vacio o no corresponde a ningun
-     * {@link EntityType} registrado (mismo criterio permisivo que el resto
-     * de este mod usa para un id invalido en dato guardado por el
-     * usuario - loguea y sigue, no revienta la colocacion completa), o si
-     * esa posicion en esa dimension ya estaba registrada (evita duplicar
-     * spawn rate al re-colocar la misma estructura, o al re-hidratar algo
-     * que {@link #onLevelLoad()} ya cargo).
+     * Registers a marker at an absolute WORLD position (already offset by the placement origin; the caller
+     * converts, see {@link StructureWorldIO#place}). Silent no-op if {@code cap.entityId} is empty or isn't a
+     * registered {@link EntityType} (logged, the rest of the placement continues), or if that position in
+     * that dimension is already registered (so re-placing a structure or rehydrating what
+     * {@link #onLevelLoad()} loaded doesn't double the spawn rate).
      */
-    /** @return true si el marker quedo registrado ahora (false: invalido o ya estaba registrado en esa posicion). */
+    /** @return true if the marker was registered now (false: invalid or already registered at that position). */
     public static boolean register(ServerLevel level, BlockPos worldPos, StructureSpawnCap cap) {
         return register(level, worldPos, cap, true);
     }
@@ -100,12 +94,9 @@ public final class StructureSpawnCapRuntime {
     }
 
     /**
-     * Re-hidrata {@link #ACTIVE}/{@link #KNOWN_POS} desde
-     * {@link StructureSpawnCapSavedData} cuando una dimension carga - asi
-     * un restart de server no apaga los spawn caps ya colocados (ver
-     * "Persistencia" en el javadoc de la clase). {@code persist=false} en
-     * la llamada interna a {@link #register} evita re-escribir al
-     * SavedData lo que se acaba de LEER de ahi mismo.
+     * Rehydrates {@link #ACTIVE}/{@link #KNOWN_POS} from {@link StructureSpawnCapSavedData} when a dimension
+     * loads, so a server restart doesn't turn off placed spawn caps. {@code persist=false} on the internal
+     * {@link #register} call avoids writing back to SavedData what was just READ from it.
      */
     @SubscribeEvent
     public static void onLevelLoad(LevelEvent.Load event) {
@@ -158,7 +149,7 @@ public final class StructureSpawnCapRuntime {
             blocked(active, "ningun jugador a menos de " + cap.requiredPlayerRange + " bloques");
             return;
         }
-        // No tocar chunks sin cargar (el jugador cerca ya casi lo garantiza).
+        // Don't touch unloaded chunks (a nearby player almost guarantees it anyway).
         if (!level.isLoaded(pos)) return;
 
         int spawnRange = Math.max(0, cap.spawnRange);

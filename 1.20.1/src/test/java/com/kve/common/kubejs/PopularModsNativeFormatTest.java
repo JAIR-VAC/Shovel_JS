@@ -16,15 +16,12 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Mismo
- * criterio que {@link RawJsonTemplateNativeFormatTest} - cada caso arma con
- * los slots/campos del editor una receta REAL del jar del mod (carpeta
- * extrasources/unsoported mod/mods, ruta indicada en cada test) y compara el
- * JSON exportado. Los items del mod se reemplazan por items vanilla (sin el
- * mod cargado no existen); lo que se verifica es la FORMA (claves, anidado,
- * tipos). Donde el jar escribe el resultado como id suelto y el serializer
- * acepta tambien el objeto {"item": ...} (confirmado en su bytecode), el
- * esperado usa el objeto, que es lo que KVE emite.
+ * Same approach as {@link RawJsonTemplateNativeFormatTest}: each case builds, from the editor's
+ * slots/fields, a REAL recipe from the mod's jar (extrasources/unsoported mod/mods, path in each test) and
+ * compares the exported JSON. Mod items are replaced by vanilla items (they don't exist without the mod);
+ * what's checked is the SHAPE (keys, nesting, types). Where the jar writes the result as a bare id and the
+ * serializer also accepts {"item": ...} (confirmed in its bytecode), the expected value uses the object,
+ * which is what KVE emits.
  */
 class PopularModsNativeFormatTest {
 

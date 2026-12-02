@@ -27,12 +27,12 @@ public final class ExistingTradeProbe {
 
     private ExistingTradeProbe() {}
 
-    /** Ofertas leidas y cuantas no se pudieron leer sin un comerciante real. */
+    /** Offers read, and how many couldn't be read without a real merchant. */
     public record Result(List<TradeOffer> offers, int skipped) {
         static Result empty() { return new Result(List.of(), 0); }
     }
 
-    /** Lee los trades existentes del destino de {@code draft} usando {@code level} para crear el comerciante. */
+    /** Reads the existing trades of {@code draft}'s target, using {@code level} to create the merchant. */
     public static Result probe(TradeEntry draft, Level level) {
         if (draft == null) return Result.empty();
         if (draft.targetKind == TradeTargetKind.WANDERING_TRADER) return probeWandering(level);
@@ -125,7 +125,7 @@ public final class ExistingTradeProbe {
 
     private static TradeOffer sample(VillagerTrades.ItemListing l, Entity trader) {
         if (l instanceof KveNativeTradeBackend.KveManagedListing) return null;
-        // Busca una estructura en el mundo real: lento y sin sentido para editar.
+        // Searches for a structure in the real world: slow and pointless for editing.
         if (l.getClass().getName().contains("TreasureMap")) return null;
         MerchantOffer mo;
         try {

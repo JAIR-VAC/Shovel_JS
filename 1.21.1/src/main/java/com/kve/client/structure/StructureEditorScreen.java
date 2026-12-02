@@ -127,9 +127,9 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
     private net.minecraft.core.Direction.Axis brushAxis = null;
     private int brushPlane = 0;
     private int brushStrokePlaced = 0;
-    /** Region marcada con la herramienta Seleccionar (esquinas inclusive), o null. */
+    /** Region marked with the Select tool (corners inclusive), or null. */
     private BlockPos selA, selB;
-    /** Ultima region copiada o cortada; sobrevive entre estructuras durante la sesion. */
+    /** Last copied or cut region; survives between structures during the session. */
     private static StructureVoxelGrid.Clip clipboard;
     private BlockPos hoveredAdjacent = null;
     private Button replaceToolButton, selectToolButton, layerButton;
@@ -182,17 +182,15 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
         this(parent, null);
     }
 
-    /** KveStudioShell construye esta tab sin parent (ver constructor de
-     * KveStudioShell, mismo patron que MobEditorScreen/TagEditorScreen):
-     * el "volver" real mientras esta hosteada pasa por {@link #returnScreen}
-     * (seteado via {@link #withReturnScreen()}), no por este parent null. */
+    /** KveStudioShell builds this tab without a parent (see the KveStudioShell constructor): while
+     * hosted, the real "back" goes through {@link #returnScreen} (set via {@link #withReturnScreen()}),
+     * not this null parent. */
     public StructureEditorScreen() {
         this(null, null);
     }
 
-    /** Fluent setter, mismo patron que {@code MobEditorScreen#withReturnScreen()}/
-     * {@code LootTableEditorScreen#withReturnScreen()}: a donde vuelve
-     * Cerrar/ESC mientras esta tab esta hosteada dentro de un KveStudioShell. */
+    /** Fluent setter, same pattern as {@code MobEditorScreen#withReturnScreen()}: where Close/ESC
+     * return while this tab is hosted in a KveStudioShell. */
     public StructureEditorScreen withReturnScreen(Screen s) {
         this.returnScreen = s;
         return this;
@@ -210,15 +208,11 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     protected void init() {
-        // "retorno al shell" (mismo patron que MobEditorScreen/
-        // LootTableEditorScreen - ver Javadoc de
-        // KveStudioShell#reclaimIfHosted()): si esto se esta reabriendo
-        // porque un picker/dialogo hijo (StructurePickerScreen,
-        // StructureHistoryScreen, StructureChangeHistoryScreen,
-        // StructureFrequencyScreen, StructureBlockEntityNbtScreen, etc.)
-        // hizo minecraft.setScreen(this) para "volver" y esta tab sigue
-        // siendo la tab activa de un KveStudioShell vivo, reabrir el shell
-        // en vez de reconstruirse standalone/centrada.
+        // If this reopens because a child picker/dialog (StructurePickerScreen, StructureHistoryScreen,
+        // StructureChangeHistoryScreen, StructureFrequencyScreen, StructureBlockEntityNbtScreen, etc.)
+        // called minecraft.setScreen(this) to return and this tab is still the active tab of a live
+        // KveStudioShell, reopen the shell instead of rebuilding standalone (see
+        // KveStudioShell#reclaimIfHosted()).
         if (KveStudioShell.reclaimIfHosted(this, returnScreen)) return;
         hosted = false;
 
@@ -234,34 +228,24 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
         buildWidgets();
     }
 
-    // (Structures): mismo
-    // overload piloto que Tags/Loot/Mobs ya tienen - reemplaza SOLO el
-    // origen de coordenadas (L/T/GUI_W/GUI_H) por el rectangulo que
-    // KveStudioShell le asigna a esta tab, en vez del centrado+windowResize
-    // propio de arriba. buildWidgets() no se toca (ya es relativo a
-    // L/T/GUI_W/GUI_H, nunca a width/height de Screen).
+    // Hosted overload: only replaces the coordinate origin (L/T/GUI_W/GUI_H) with the rectangle
+    // KveStudioShell assigns to this tab, instead of the standalone centering and windowResize above.
+    // buildWidgets() is already relative to L/T/GUI_W/GUI_H, never to the Screen width/height.
     @Override
     public void init(int x0, int y0, int w, int h) {
-        // Mismo bootstrap que MobEditorScreen#init(x,y,w,h): el shell nunca
-        // pasa esta tab por Minecraft#setScreen() (ver
-        // KveStudioShell#reclaimIfHosted()), asi que Screen#init(Minecraft,
-        // int,int) nunca corre para esta instancia mientras esta hosteada.
-        // Sin este guard, buildWidgets() explota con NPE en el primer
-        // widget que use font. Null-check: si en algun momento SI vino de
-        // un init(Minecraft,...) real (standalone reusando la misma
-        // instancia), no lo pisamos.
+        // Same bootstrap as MobEditorScreen#init(x,y,w,h): the shell never passes this tab through
+        // Minecraft#setScreen() (see KveStudioShell#reclaimIfHosted()), so Screen#init(Minecraft,int,int)
+        // never runs while hosted and font would be null in buildWidgets(). Null-checked so a real
+        // init(Minecraft,...) from standalone use isn't overwritten.
         if (this.minecraft == null) {
             this.minecraft = Minecraft.getInstance();
             this.font = this.minecraft.font;
         }
         hosted = true;
-        // El shell puede ofrecer mas ancho/alto que el minimo historico de
-        // esta pantalla; nunca menos (evita solapar los campos fijos de
-        // buildWidgets(), que siguen asumiendo el minimo actual). A
-        // diferencia del modo standalone, GUI_W/GUI_H hosted NO pasan por
-        // windowResize - el shell es dueno del rectangulo, esta tab no
-        // tiene su propio drag-to-resize mientras vive adentro (ver el
-        // guard `!hosted` en mouseClicked()/mouseDragged() mas abajo).
+        // The shell may offer more width/height than this screen's minimum, never less, so
+        // buildWidgets()'s fixed fields don't overlap. Hosted GUI_W/GUI_H don't go through windowResize: the
+        // shell owns the rectangle and this tab has no drag-to-resize while inside it (see the `!hosted`
+        // guard in mouseClicked()/mouseDragged()).
         GUI_W = Math.max(w, GUI_W_MIN);
         GUI_H = Math.max(h, GUI_H_MIN);
         L = x0;
@@ -362,7 +346,7 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
                 tip(new KvePlateButton(0, 0, half, PANEL_BTN_H, Lang.c("gui.kve.structure.btn.restore"), b -> doRestore()), "gui.kve.structure.tip.restore"));
 
         panelHeader(cursor, "gui.kve.structure.section.edit");
-        // una fila de simbolos en vez de tres pares de texto; el nombre y la explicacion van en el tooltip
+        // one row of symbols instead of three text pairs; the name and explanation go in the tooltip
         undoButton = tip(new KvePlateButton(0, 0, half, PANEL_BTN_H, Lang.c("gui.kve.btn.undo"), b -> doUndo()), "gui.kve.structure.tip.undo");
         redoButton = tip(new KvePlateButton(0, 0, half, PANEL_BTN_H, Lang.c("gui.kve.btn.redo"), b -> doRedo()), "gui.kve.structure.tip.redo");
         panelPair(cursor, rx, half2X, half, undoButton, redoButton);
@@ -631,12 +615,8 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
     }
 
     private void applyLoadResult(StructureNbtIO.LoadResult result) {
-        // Loading a DIFFERENT structure into this editor must not leave a
-        // world-build session (and its rendered box) anchored at the
-        // PREVIOUS structure's position - see StructureWorldBuildSession's
-        // class doc, which already documented this as required but never
-        // actually had a call site anywhere in the codebase, so the box
-        // just stayed armed forever.
+        // Loading a DIFFERENT structure must not leave a world-build session (and its rendered box)
+        // anchored at the PREVIOUS structure's position - see StructureWorldBuildSession's class doc.
         StructureWorldBuildSession.clear();
         grid.copyFrom(result.grid);
         grid.clearUndoHistory();
@@ -742,7 +722,7 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
             int cleared = grid.cellCount();
             grid.pushUndo();
             grid.clear();
-            // los mobs escaneados tambien son parte de la estructura (deshacer los devuelve)
+            // scanned mobs are part of the structure too (undo brings them back)
             grid.setScannedEntities(java.util.List.of());
             grid.recordHistory(Lang.get("gui.kve.structure.history.clear", cleared));
         }
@@ -1032,7 +1012,7 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
             flash(Lang.get("gui.kve.structure.replace.same"), false);
             return;
         }
-        // con una region seleccionada, el reemplazo queda limitado a ella
+        // with a region selected, the replacement is limited to it
         List<BlockPos> targets = selA != null
                 ? grid.cellsOfBlock(target.getBlock(), selA, selB)
                 : grid.cellsOfBlock(target.getBlock(), null, null);
@@ -1148,7 +1128,7 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
         minecraft.setScreen(new StructureMaterialsScreen(this, grid::materialCounts, this::replaceAllOf));
     }
 
-    /** "Reemplazar" de la lista de materiales: cambia todas las celdas de {@code from} por {@code to}, con deshacer. */
+    /** "Replace" from the materials list: changes every cell of {@code from} to {@code to}, with undo. */
     private int replaceAllOf(net.minecraft.world.level.block.Block from, net.minecraft.world.level.block.Block to) {
         List<BlockPos> targets = grid.cellsOfBlock(from, null, null);
         if (targets.isEmpty() || from == to) return 0;
@@ -1175,7 +1155,7 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
         cursor[0] += PANEL_ROW;
     }
 
-    /** Varios botones repartidos en el ancho del panel, en una sola fila. */
+    /** Several buttons spread across the panel width, in a single row. */
     private void panelRow(int[] cursor, int x, net.minecraft.client.gui.components.AbstractWidget... ws) {
         int gap = 2, w = (SIDE_W - gap * (ws.length - 1)) / ws.length;
         for (int i = 0; i < ws.length; i++) {
@@ -1376,7 +1356,7 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
 
         updateHoveredCell(mx, my);
         if (layerButton != null) layerButton.setMessage(Component.literal(layerLabel()));
-        // caja de vista previa: la del ancla en curso, la del pegado bajo el mouse, o la region seleccionada
+        // preview box: the one of the anchor in progress, the paste under the mouse, or the selected region
         BlockPos previewA = toolAnchor;
         BlockPos previewB = (toolAnchor != null && hoveredCell != null) ? hoveredCell : null;
         if (toolMode == ToolMode.PASTE && clipboard != null && hoveredAdjacent != null) {
@@ -1395,10 +1375,9 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
                     GUI_W - KveGuiStyle.PAD * 2, flashColor);
         }
 
-        // El drag-to-resize propio de esta ventana no aplica mientras esta
-        // hosteada - el shell es dueno del rectangulo (ver el guard !hosted
-        // en mouseClicked()/mouseDragged() mas abajo), y su posicion nunca se
-        // repositiona a L/T hosted (solo el init() standalone lo hace).
+        // This window's own drag-to-resize doesn't apply while hosted: the shell owns the rectangle (see
+        // the !hosted guard in mouseClicked()/mouseDragged()), and its position is only set to L/T by the
+        // standalone init().
         if (!hosted && windowResize != null) windowResize.render(g, mx, my);
 
         drawPaletteTooltip(g, mx, my);
@@ -1604,12 +1583,9 @@ public class StructureEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        // Mismo guard `!hosted` que mouseClicked() (linea 1485) y mouseDragged()
-        // (lineas 1515-1516): sin esto, soltar el mouse mientras esta tab
-        // esta hosteada en KveStudioShell persistia a disco un L/T/W/H que
-        // en realidad es el rectangulo que el shell le asigna (ver init(x,y,w,h),
-        // linea 276), no una ventana standalone real - corrompia
-        // structure_editor.window.json con las coordenadas del shell.
+        // Same `!hosted` guard as mouseClicked() and mouseDragged(): while hosted in KveStudioShell, L/T/W/H
+        // are the shell's rectangle (see init(x,y,w,h)), not a standalone window, and must not be saved to
+        // structure_editor.window.json.
         if (!hosted && windowResize != null) windowResize.mouseReleased();
         if (paletteScroll != null) paletteScroll.mouseReleased(mx, my, button);
         if (button == 1 && brushPainting) {

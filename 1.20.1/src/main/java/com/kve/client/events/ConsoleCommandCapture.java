@@ -9,11 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Linea de comandos de la consola del editor de codigo. Los comandos como {@code /kubejs errors} o {@code /reload}
- * responden por chat, no en los logs que ya muestra la consola - asi que
- * durante unos segundos despues de mandar un comando desde la consola, los
- * mensajes de sistema que llegan se copian aca para mostrarlos ahi mismo.
- * El chat normal no se toca (el mensaje tambien sale en el chat).
+ * Command line of the code editor console. Commands like {@code /kubejs errors} or {@code /reload}
+ * answer in chat, not in the logs the console already shows, so for a few seconds after a
+ * command is sent from the console the incoming system messages are copied here too.
+ * Normal chat is untouched (the message also shows in chat).
  */
 @OnlyIn(Dist.CLIENT)
 public final class ConsoleCommandCapture {
@@ -26,12 +25,12 @@ public final class ConsoleCommandCapture {
     private static long captureUntil = 0L;
     private static final List<String> PENDING = new ArrayList<>();
 
-    /** Llamado justo antes de mandar un comando desde la consola. */
+    /** Called right before a command is sent from the console. */
     public static synchronized void startCapture() {
         captureUntil = System.currentTimeMillis() + CAPTURE_MS;
     }
 
-    /** Devuelve (y vacia) las lineas capturadas desde la ultima llamada. */
+    /** Returns (and clears) the lines captured since the last call. */
     public static synchronized List<String> drain() {
         if (PENDING.isEmpty()) return List.of();
         List<String> out = new ArrayList<>(PENDING);

@@ -20,7 +20,7 @@ public final class BrokenTagLog {
     private static long checkedAt = 0;
     private static long lastSize = -1;
 
-    /** Referencias faltantes (y el jar que las agrega) si el tag no cargo; null si el log no dice nada. */
+    /** Missing references (and the jar that adds them) if the tag didn't load; null if the log says nothing. */
     public static synchronized String reason(String tagId) {
         if (tagId == null || tagId.isBlank()) return null;
         String id = tagId.startsWith("#") ? tagId.substring(1) : tagId;
@@ -52,7 +52,7 @@ public final class BrokenTagLog {
             }
             broken = found;
         } catch (Exception ignored) {
-            // log ilegible (codificacion rara, bloqueado): sin diagnostico, nunca un error
+            // unreadable log (odd encoding, locked): no diagnosis, never an error
         }
     }
 }

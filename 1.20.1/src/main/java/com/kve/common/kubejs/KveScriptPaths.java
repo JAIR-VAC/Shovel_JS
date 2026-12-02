@@ -10,7 +10,7 @@ public final class KveScriptPaths {
     public static final Path STARTUP_ROOT = Paths.get("kubejs", "startup_scripts", "shovel_js");
     public static final Path SERVER_ROOT  = Paths.get("kubejs", "server_scripts", "shovel_js");
     public static final Path CLIENT_ROOT  = Paths.get("kubejs", "client_scripts", "shovel_js");
-    /** Estado de los editores y configuracion propia de KVE (no scripts). */
+    /** Editor state and KVE's own configuration (not scripts). */
     public static final Path CONFIG_ROOT  = Paths.get("kubejs", "config");
 
     public static Path recipesDir()                  { return SERVER_ROOT.resolve("recipes"); }
@@ -42,12 +42,12 @@ public final class KveScriptPaths {
 
     public static Path eventsDir()  { return SERVER_ROOT.resolve("events"); }
     public static Path eventsFile() { return eventsDir().resolve("events.js"); }
-    /** Startup script puente para eventos Forge sin equivalente KubeJS (ver EventExporter#FORGE_BRIDGE_SCRIPT). */
+    /** Startup bridge script for Forge events with no KubeJS equivalent (see EventExporter#FORGE_BRIDGE_SCRIPT). */
     public static Path eventsForgeBridgeFile() { return STARTUP_ROOT.resolve("events").resolve("forge_bridge.js"); }
 
     public static Path packRulesServerFile()     { return SERVER_ROOT.resolve("pack").resolve("rules.js"); }
     public static Path packRulesInfoFileClient() { return CLIENT_ROOT.resolve("pack").resolve("recipe_viewer_info.js"); }
-    /** kubejs/assets - KubeJS lo carga como resource pack por encima de los mods (nombres visibles). */
+    /** kubejs/assets - KubeJS loads it as a resource pack above the mods (display names). */
     public static final Path ASSETS_ROOT = Paths.get("kubejs", "assets");
     public static Path langFile(String namespace, String locale) {
         return ASSETS_ROOT.resolve(namespace).resolve("lang").resolve(locale + ".json");
@@ -87,7 +87,7 @@ public final class KveScriptPaths {
         return false;
     }
 
-    /** Nombre de carpeta seguro para un modid: minusculas, solo [a-z0-9_-]; sin mod / "minecraft" -> "vanilla". */
+    /** Safe folder name for a modid: lowercase, only [a-z0-9_-]; no mod / "minecraft" -> "vanilla". */
     public static String sanitize(String modId) {
         if (modId == null || modId.isBlank() || modId.equals("minecraft")) return "vanilla";
         String s = modId.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_");

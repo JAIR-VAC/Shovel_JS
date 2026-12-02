@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Reglas de reemplazo global / unificacion. */
+/** Global replacement / unification rules. */
 class RecipeReplacementExporterTest {
 
     private static Rule rule(Kind k, String match, String repl, String mod) {

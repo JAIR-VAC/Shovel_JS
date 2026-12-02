@@ -3,15 +3,12 @@ package com.kve.common.code;
 import java.util.List;
 
 /**
- * Operaciones de texto puras (sin Minecraft) para el editor de codigo de
- * Files - seleccion, pares automaticos, corchete pareja, indentacion en
- * bloque. Separadas de {@code CodeEditorScreen} para poder testearlas, mismo
- * criterio que {@link JsFormatter}/{@link TextSearch}. Idea tomada de KubeJS
- * Studio y de cualquier editor moderno: el editor de KVE no
- * tenia modelo de seleccion ni deshacer.
+ * Pure text operations (no Minecraft) for the Files code editor: selection, auto pairs, matching
+ * bracket, block indentation. Kept apart from {@code CodeEditorScreen} to be testable, like
+ * {@link JsFormatter}/{@link TextSearch}.
  * <p>
- * Posiciones = (linea, columna) sobre una {@code List<String>} de lineas sin
- * '\n', igual que {@code EditorTab#lines}.
+ * Positions = (line, column) over a {@code List<String>} of lines without '\n', like
+ * {@code EditorTab#lines}.
  */
 public final class CodeEditOps {
 
@@ -25,14 +22,14 @@ public final class CodeEditOps {
         public static Pos max(Pos a, Pos b) { return a.compareTo(b) >= 0 ? a : b; }
     }
 
-    /** Recorta una posicion al texto actual (las lineas pueden haber cambiado). */
+    /** Clamps a position to the current text (the lines may have changed). */
     public static Pos clamp(List<String> lines, Pos p) {
         int line = Math.max(0, Math.min(lines.size() - 1, p.line()));
         int col = Math.max(0, Math.min(lines.get(line).length(), p.col()));
         return new Pos(line, col);
     }
 
-    /** Texto entre a y b (en cualquier orden), con '\n' entre lineas. */
+    /** Text between a and b (in any order), with '\n' between lines. */
     public static String textBetween(List<String> lines, Pos a, Pos b) {
         Pos s = clamp(lines, Pos.min(a, b)), e = clamp(lines, Pos.max(a, b));
         if (s.line() == e.line()) return lines.get(s.line()).substring(s.col(), e.col());
@@ -42,7 +39,7 @@ public final class CodeEditOps {
         return sb.toString();
     }
 
-    /** Borra el rango [a,b) y devuelve la posicion donde queda el cursor (el inicio). */
+    /** Deletes the range [a,b) and returns where the cursor ends up (the start). */
     public static Pos deleteRange(List<String> lines, Pos a, Pos b) {
         Pos s = clamp(lines, Pos.min(a, b)), e = clamp(lines, Pos.max(a, b));
         String head = lines.get(s.line()).substring(0, s.col());
@@ -52,7 +49,7 @@ public final class CodeEditOps {
         return s;
     }
 
-    /** Inserta texto (puede tener '\n') en p y devuelve la posicion final del cursor. */
+    /** Inserts text (may contain '\n') at p and returns the final cursor position. */
     public static Pos insert(List<String> lines, Pos p, String text) {
         p = clamp(lines, p);
         String cur = lines.get(p.line());
@@ -69,7 +66,7 @@ public final class CodeEditOps {
         return new Pos(lastIdx, parts[parts.length - 1].length());
     }
 
-    /** Cierre que corresponde a un caracter de apertura, o 0 si no es uno. */
+    /** Closing character for an opening one, or 0 if it isn't one. */
     public static char closerFor(char open) {
         return switch (open) {
             case '(' -> ')';
@@ -85,10 +82,9 @@ public final class CodeEditOps {
     public static boolean isCloser(char c) { return c == ')' || c == ']' || c == '}' || c == '\'' || c == '"' || c == '`'; }
 
     /**
-     * Decide si al tipear {@code open} en {@code col} conviene insertar el par.
-     * Para comillas solo si no se esta en medio de una palabra (evita
-     * "don't" -> "don''t") y si el caracter siguiente no es alfanumerico; para
-     * brackets, si lo que sigue es fin de linea, espacio o un cierre.
+     * Whether typing {@code open} at {@code col} should insert the pair. For quotes only outside a word
+     * (avoids "don't" -> "don''t") and when the next character isn't alphanumeric; for brackets, if what
+     * follows is end of line, a space or a closer.
      */
     public static boolean shouldAutoPair(String line, int col, char open) {
         if (closerFor(open) == 0) return false;
@@ -102,19 +98,19 @@ public final class CodeEditOps {
         return nextOk;
     }
 
-    /** True si tipear {@code ch} en col deberia solo "saltar" el cierre que ya esta ahi. */
+    /** True if typing {@code ch} at col should just step over the closer already there. */
     public static boolean shouldOvertype(String line, int col, char ch) {
         return isCloser(ch) && col < line.length() && line.charAt(col) == ch;
     }
 
-    /** True si el cursor esta entre un par vacio, p.ej. "(|)" - Backspace borra ambos. */
+    /** True if the cursor is inside an empty pair, e.g. "(|)": Backspace deletes both. */
     public static boolean betweenEmptyPair(String line, int col) {
         if (col <= 0 || col >= line.length()) return false;
         char o = line.charAt(col - 1), c = line.charAt(col);
         return closerFor(o) != 0 && closerFor(o) == c;
     }
 
-    /** Aproximacion por linea: hay un string abierto antes de col? (ignora comillas escapadas). */
+    /** Per-line approximation: is there an open string before col? (ignores escaped quotes) */
     public static boolean insideString(String line, int col) {
         char q = 0;
         for (int i = 0; i < Math.min(col, line.length()); i++) {
@@ -129,10 +125,9 @@ public final class CodeEditOps {
     }
 
     /**
-     * Posicion del corchete que empareja con el que esta justo en {@code at}
-     * (o justo antes del cursor), o null. Ignora corchetes dentro de strings
-     * y comentarios de linea (aproximacion por linea, suficiente para
-     * resaltar - mismo criterio que el chequeo de balance del editor).
+     * Position of the bracket matching the one right at {@code at} (or right before the cursor), or null.
+     * Ignores brackets inside strings and line comments (a per-line approximation, enough for highlighting,
+     * like the editor's balance check).
      */
     public static Pos matchingBracket(List<String> lines, Pos cursor) {
         Pos at = null;
@@ -191,14 +186,14 @@ public final class CodeEditOps {
         return -1;
     }
 
-    /** Agrega {@code unit} al inicio de cada linea del rango [from,to] (lineas vacias incluidas no, para no dejar basura). */
+    /** Adds {@code unit} at the start of each line of [from,to] (empty lines excluded, to avoid trailing junk). */
     public static void indentLines(List<String> lines, int from, int to, String unit) {
         for (int i = Math.max(0, from); i <= Math.min(lines.size() - 1, to); i++) {
             if (!lines.get(i).isEmpty()) lines.set(i, unit + lines.get(i));
         }
     }
 
-    /** Quita hasta {@code width} espacios del inicio de cada linea del rango; devuelve cuantos quito de cada una. */
+    /** Removes up to {@code width} leading spaces from each line of the range; returns how many it removed from each. */
     public static int[] dedentLines(List<String> lines, int from, int to, int width) {
         int lo = Math.max(0, from), hi = Math.min(lines.size() - 1, to);
         int[] removed = new int[Math.max(0, hi - lo + 1)];

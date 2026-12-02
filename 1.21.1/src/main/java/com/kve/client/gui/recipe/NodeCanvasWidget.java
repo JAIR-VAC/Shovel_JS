@@ -45,7 +45,7 @@ public final class NodeCanvasWidget {
         fittedBoxSize = boxSize;
     }
 
-    /** Invalidates the current fit (both {@link #fitIfNeeded()} and {@link #fitFreeform()} modes) so the next call re-centers unconditionally - used for the double-click-to-reset gesture. */
+    /** Invalidates the current fit (both {@link #fitIfNeeded()} and {@link #fitFreeform()} modes) so the next call re-centers unconditionally; used for the double-click reset gesture. */
     public void forceRefit() {
         fittedCols = -1;
         fittedRows = -1;
@@ -70,7 +70,7 @@ public final class NodeCanvasWidget {
         fittedBoxH = boxH;
     }
 
-    /** Deja el punto {@code (rawX, rawY)} del contenido en el centro de la caja, con el zoom actual. */
+    /** Puts the content point {@code (rawX, rawY)} at the center of the box, at the current zoom. */
     public void centerOn(int boxW, int boxH, double rawX, double rawY) {
         panX = boxW / 2.0 - rawX * zoom;
         panY = boxH / 2.0 - rawY * zoom;
@@ -88,7 +88,7 @@ public final class NodeCanvasWidget {
     public float zoom() { return zoom; }
     public boolean isDragging() { return dragging; }
 
-    /** Grid index (row*cols+col) under (mx,my), or null if the cursor isn't over any cell - "over the box but in the gap between cells" is null too, left for the caller to treat as pan/reset via {@link #handleEmptyClick()}. */
+    /** Grid index (row*cols+col) under (mx,my), or null if the cursor isn't over any cell (including the gaps between cells, which the caller treats as pan/reset via {@link #handleEmptyClick()}). */
     public Integer indexAt(int boxX, int boxY, int cols, int rows, double mx, double my) {
         int sz = cellSize();
         for (int row = 0; row < rows; row++) {
@@ -101,12 +101,9 @@ public final class NodeCanvasWidget {
     }
 
     /**
-     * Call when a click inside the box missed every cell (caller already
-     * checked {@link #indexAt()} returned null but mx/my is still within the
-     * box bounds). Left-click starts a pan drag; a quick left-click double
-     * (under 350ms) instead resets pan/zoom via {@link #forceRefit()}.
-     * Always returns true (the click was consumed either way) so callers
-     * can {@code return true;} straight from this.
+     * Call when a click inside the box missed every cell ({@link #indexAt()} returned null but mx/my is
+     * inside the box). Left-click starts a pan drag; a quick double left-click (under 350ms) resets
+     * pan/zoom via {@link #forceRefit()}. Always returns true (the click was consumed).
      */
     public boolean handleEmptyClick(int btn, double mx, double my) {
         long now = System.currentTimeMillis();
@@ -118,7 +115,7 @@ public final class NodeCanvasWidget {
         return true;
     }
 
-    /** Call from the screen's mouseDragged while this canvas owns the drag; returns false (no-op) once {@link #isDragging()} is false, so the caller can fall through to its own drag handling in one line. */
+    /** Call from the screen's mouseDragged while this canvas owns the drag; returns false (no-op) once {@link #isDragging()} is false, so the caller falls through to its own drag handling. */
     public boolean handleDrag(double mx, double my) {
         if (!dragging) return false;
         panX += mx - dragLastMx;
@@ -131,7 +128,7 @@ public final class NodeCanvasWidget {
     /** Call from the screen's mouseReleased unconditionally. */
     public void endDrag() { dragging = false; }
 
-    /** Scroll-to-zoom centered on the cursor (the world point under the mouse stays put) - call only when mx/my is already known to be inside the box. Returns false if the zoom didn't actually change (already at min/max). */
+    /** Scroll-to-zoom centered on the cursor (the world point under the mouse stays put); call only when mx/my is inside the box. Returns false if the zoom didn't change (already at min/max). */
     public boolean handleScrollZoom(int boxX, int boxY, double mx, double my, double delta) {
         float oldZoom = zoom;
         float newZoom = (float) Math.max(minZoom, Math.min(maxZoom, zoom + (delta > 0 ? 0.1 : -0.1)));
@@ -184,13 +181,9 @@ public final class NodeCanvasWidget {
     }
 
     /**
-     * Draws a connecting bracket line between any two orthogonally-adjacent
-     * "filled" cells
-     * - {@code filled} is supplied by the caller (col,row) -> boolean so
-     * this works for an ItemStack grid, a machine-slot grid, or anything
-     * else with a col/row shape. Draw this BEFORE the caller's own cell
-     * content loop so hover glow/item icons paint over the brackets, never
-     * the other way around.
+     * Draws a bracket line between any two orthogonally adjacent "filled" cells. {@code filled} is
+     * supplied by the caller ((col,row) -> boolean), so this works for any grid shape. Draw it BEFORE the
+     * caller's cell content so hover glow and item icons paint over the brackets.
      */
     public void drawConnectingBrackets(GuiGraphics g, int boxX, int boxY, int cols, int rows, BiPredicate<Integer, Integer> filled) {
         int sz = cellSize();
@@ -200,17 +193,17 @@ public final class NodeCanvasWidget {
                 int cx = cellX(boxX, col), cy = cellY(boxY, row);
                 if (col + 1 < cols && filled.test(col + 1, row)) {
                     int nx = cellX(boxX, col + 1);
-                    if (nx > cx + sz) g.hLine(cx + sz, nx - 1, cy + sz / 2, 0xFF3A4E66);
+                    if (nx > cx + sz) g.hLine(cx + sz, nx - 1, cy + sz / 2, KveGuiStyle.BORDER_SUBTLE);
                 }
                 if (row + 1 < rows && filled.test(col, row + 1)) {
                     int ny = cellY(boxY, row + 1);
-                    if (ny > cy + sz) g.vLine(cx + sz / 2, cy + sz, ny - 1, 0xFF3A4E66);
+                    if (ny > cy + sz) g.vLine(cx + sz / 2, cy + sz, ny - 1, KveGuiStyle.BORDER_SUBTLE);
                 }
             }
         }
     }
 
     public void drawZoomReadout(GuiGraphics g, int boxX, int boxY) {
-        KveGuiStyle.drawTextSafe(g, "\u00a77" + Math.round(zoom * 100) + "%", boxX + 2, boxY + 2, 40, 0xFF6C7A94);
+        KveGuiStyle.drawTextSafe(g, "\u00a77" + Math.round(zoom * 100) + "%", boxX + 2, boxY + 2, 40, KveGuiStyle.TEXT_MUTED);
     }
 }

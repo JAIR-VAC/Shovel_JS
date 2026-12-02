@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Elegir varias recetas tuyas para abrirlas a la vez en {@link RecipeMultiEditScreen}. */
+/** Pick several of your recipes to open at once in {@link RecipeMultiEditScreen}. */
 @OnlyIn(Dist.CLIENT)
 public class RecipeSelectScreen extends Screen {
 
@@ -101,8 +101,8 @@ public class RecipeSelectScreen extends Screen {
             RecipeData r = shown.get(i + scroll);
             int ry = top + i * ROW_H;
             boolean on = selected.contains(r.recipeId);
-            if (r == hov || r.recipeId.equals(previewId)) g.fill(x - 2, ry, x + w, ry + ROW_H, r == hov ? KveGuiStyle.BORDER_FIELD : 0xFF1E3550);
-            g.fill(x, ry + 2, x + CHECK, ry + 2 + CHECK, 0xFF0A1220);
+            if (r == hov || r.recipeId.equals(previewId)) g.fill(x - 2, ry, x + w, ry + ROW_H, r == hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.selectionBg());
+            g.fill(x, ry + 2, x + CHECK, ry + 2 + CHECK, KveGuiStyle.BG_FIELD);
             g.renderOutline(x, ry + 2, CHECK, CHECK, r == hov ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.BORDER_FIELD);
             if (on) g.fill(x + 2, ry + 4, x + CHECK - 2, ry + CHECK, KveGuiStyle.TEXT_OK);
             if (r.output != null && !r.output.isEmpty()) {

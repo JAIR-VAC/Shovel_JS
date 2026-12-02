@@ -42,21 +42,38 @@ import java.util.function.Function;
 public class PackHubScreen extends Screen {
 
     enum Category {
-        HEALTH("gui.kve.hub.cat.health", 0xFFE07A6A),
-        CONTENT("gui.kve.hub.cat.content", 0xFF7DB8E0),
-        RECIPES("gui.kve.hub.cat.recipes", 0xFFE8C96A),
-        PROJECT("gui.kve.hub.cat.project", 0xFF7DE0B0),
-        FUN("gui.kve.hub.cat.fun", 0xFFD98AE8);
+        HEALTH("gui.kve.hub.cat.health", () -> KveGuiStyle.CAT_RED),
+        CONTENT("gui.kve.hub.cat.content", () -> KveGuiStyle.CAT_BLUE),
+        RECIPES("gui.kve.hub.cat.recipes", () -> KveGuiStyle.CAT_GOLD),
+        PROJECT("gui.kve.hub.cat.project", () -> KveGuiStyle.CAT_GREEN),
+        FUN("gui.kve.hub.cat.fun", () -> KveGuiStyle.CAT_PURPLE),
+        GO("gui.kve.hub.cat.go", () -> KveGuiStyle.CAT_CYAN),
+        ITEM("gui.kve.hub.cat.item", () -> KveGuiStyle.CAT_ORANGE);
         final String key;
-        final int color;
-        Category(String key, int color) { this.key = key; this.color = color; }
+        private final java.util.function.IntSupplier color;
+        Category(String key, java.util.function.IntSupplier color) { this.key = key; this.color = color; }
+        int color() { return color.getAsInt(); }
     }
 
-    /** {@code subTool}: solo aparece al buscar (vive dentro de otra herramienta). */
-    record Tool(String nameKey, String descKey, Category cat, String keywords, boolean subTool, Function<Screen, Screen> open) {
+    /**
+     * {@code subTool}: only appears when searching (it lives inside another tool). Results built while
+     * searching (tabs, items) carry their own {@code literalName}/{@code literalDesc} and an icon.
+     */
+    record Tool(String nameKey, String descKey, Category cat, String keywords, boolean subTool, Function<Screen, Screen> open,
+                String literalName, String literalDesc, net.minecraft.world.item.ItemStack icon) {
+        Tool(String nameKey, String descKey, Category cat, String keywords, boolean subTool, Function<Screen, Screen> open) {
+            this(nameKey, descKey, cat, keywords, subTool, open, null, null, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+
+        String name() { return literalName != null ? literalName : Lang.get(nameKey); }
+
+        String desc() { return literalDesc != null ? literalDesc : Lang.get(descKey); }
+
+        boolean dynamic() { return literalName != null; }
+
         boolean matches(String q) {
             if (q.isEmpty()) return !subTool;
-            String hay = (Lang.get(nameKey) + " " + Lang.get(descKey) + " " + Lang.get(cat.key) + " " + keywords).toLowerCase(Locale.ROOT);
+            String hay = (name() + " " + desc() + " " + Lang.get(cat.key) + " " + keywords).toLowerCase(Locale.ROOT);
             for (String w : q.split("\\s+")) if (!hay.contains(w)) return false;
             return true;
         }
@@ -112,6 +129,74 @@ public class PackHubScreen extends Screen {
                         false, p -> shellTab(p, "gui.kve.studio.tab.io")));
     }
 
+    /** Studio tabs, so "loot" or "mobs" jumps there. Only while searching. */
+    private static final String[] TAB_KEYS = {
+            "gui.kve.studio.tab.recipes", "gui.kve.studio.tab.tags", "gui.kve.studio.tab.loot",
+            "gui.kve.studio.tab.properties", "gui.kve.studio.tab.mobs", "gui.kve.studio.tab.trades",
+            "gui.kve.studio.tab.structures", "gui.kve.studio.tab.worldgen", "gui.kve.studio.tab.events",
+            "gui.kve.studio.tab.files", "gui.kve.studio.tab.settings"};
+
+    private static List<Tool> tabTools() {
+        List<Tool> out = new ArrayList<>();
+        for (String key : TAB_KEYS) {
+            out.add(new Tool(key, "gui.kve.hub.go.desc", Category.GO, key.substring(key.lastIndexOf('.') + 1), true,
+                    p -> shellTab(p, key), Lang.get("gui.kve.hub.go.name", Lang.get(key)), Lang.get("gui.kve.hub.go.desc"),
+                    net.minecraft.world.item.ItemStack.EMPTY));
+        }
+        return out;
+    }
+
+    private static final int MAX_ITEM_HITS = 6;
+    private static List<Object[]> itemIndex = null;
+
+    /** {name lowercase, id, ItemStack} of every item, built the first time someone searches. */
+    private static List<Object[]> itemIndex() {
+        if (itemIndex != null) return itemIndex;
+        List<Object[]> out = new ArrayList<>();
+        for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            if (item == net.minecraft.world.item.Items.AIR) continue;
+            try {
+                net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
+                out.add(new Object[]{stack.getHoverName().getString().toLowerCase(Locale.ROOT), id, stack});
+            } catch (Throwable ignored) { }
+        }
+        itemIndex = out;
+        return out;
+    }
+
+    /** Items whose name or id contains every word: one row for its recipes and one for its properties. */
+    private static List<Tool> itemTools(String q) {
+        String[] words = q.split("\\s+");
+        List<Tool> out = new ArrayList<>();
+        int hits = 0;
+        for (Object[] e : itemIndex()) {
+            String name = (String) e[0], id = (String) e[1];
+            boolean all = true;
+            for (String w : words) if (!name.contains(w) && !id.contains(w)) { all = false; break; }
+            if (!all) continue;
+            net.minecraft.world.item.ItemStack stack = (net.minecraft.world.item.ItemStack) e[2];
+            String shown = stack.getHoverName().getString();
+            out.add(new Tool("item.recipes:" + id, "gui.kve.hub.item.recipes.desc", Category.ITEM, "", true,
+                    p -> new com.kve.client.gui.recipe.RecipeGraphScreen(p, stack, false),
+                    Lang.get("gui.kve.hub.item.recipes", shown), Lang.get("gui.kve.hub.item.recipes.desc") + "  \u00b7  " + id, stack));
+            out.add(new Tool("item.props:" + id, "gui.kve.hub.item.props.desc", Category.ITEM, "", true,
+                    p -> shellItem(p, id),
+                    Lang.get("gui.kve.hub.item.props", shown), Lang.get("gui.kve.hub.item.props.desc"), stack));
+            if (++hits >= MAX_ITEM_HITS) break;
+        }
+        return out;
+    }
+
+    private static Screen shellItem(Screen hub, String itemId) {
+        Screen parent = hub instanceof PackHubScreen h ? h.parent : null;
+        if (parent instanceof com.kve.client.gui.studio.KveStudioShell shell) {
+            shell.jumpToTab("gui.kve.studio.tab.properties", itemId);
+            return shell;
+        }
+        return parent;
+    }
+
     private static Tool recipeSub(String key, String keywords, Function<Screen, Screen> open) {
         return new Tool("gui.kve.recipe.tools." + key, "gui.kve.recipe.tools." + key + ".desc", Category.RECIPES, keywords, true, open);
     }
@@ -119,7 +204,7 @@ public class PackHubScreen extends Screen {
     private static Screen shellTab(Screen hub, String tabKey) {
         Screen parent = hub instanceof PackHubScreen h ? h.parent : null;
         com.kve.client.gui.studio.KveStudioShell shell = parent instanceof com.kve.client.gui.studio.KveStudioShell s
-                ? s : new com.kve.client.gui.studio.KveStudioShell();
+                ? s : com.kve.client.gui.studio.KveStudioShell.session();
         return shell.showTab(tabKey);
     }
 
@@ -217,6 +302,12 @@ public class PackHubScreen extends Screen {
         String q = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
         List<Tool> base = new ArrayList<>();
         for (Tool t : tools()) if (t.matches(q)) base.add(t);
+        if (parent instanceof com.kve.client.gui.studio.KveStudioShell && !q.isEmpty()) {
+            List<Tool> tabsHit = new ArrayList<>();
+            for (Tool t : tabTools()) if (t.matches(q)) tabsHit.add(t);
+            base.addAll(0, tabsHit);
+            if (q.length() >= 2) base.addAll(itemTools(q));
+        }
         shown.addAll(q.isEmpty() ? RECENT.recentFirst(base, Tool::nameKey) : base);
         selected = Math.max(0, Math.min(selected, shown.size() - 1));
         if (scrollBar != null) scrollBar.setTotals(shown.size(), visibleRows());
@@ -258,11 +349,11 @@ public class PackHubScreen extends Screen {
             Tool t = shown.get(i);
             int bg = i == selected ? KveGuiStyle.selectionBg() : (i == hover ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
             g.fill(x - 2, ry, x + w, ry + ROW_H - 2, bg);
-            g.fill(x - 2, ry, x, ry + ROW_H - 2, KveGuiStyle.th(t.cat().color));
+            g.fill(x - 2, ry, x, ry + ROW_H - 2, t.cat().color());
 
             String cat = Lang.get(t.cat().key);
             int catW = Math.round(font.width(cat) * KveGuiStyle.uiTextScale());
-            KveGuiStyle.drawTextSafe(g, cat, x + w - catW - 3, ry + 13, catW + 2, KveGuiStyle.th(t.cat().color));
+            KveGuiStyle.drawTextSafe(g, cat, x + w - catW - 3, ry + 13, catW + 2, t.cat().color());
             String badge = badgeText.get(t.nameKey());
             int badgeCol = badgeColor.getOrDefault(t.nameKey(), KveGuiStyle.TEXT_MUTED);
             if (badge == null && noQuery && RECENT.rank(t.nameKey()) >= 0) {
@@ -274,8 +365,13 @@ public class PackHubScreen extends Screen {
                 badgeW = Math.round(font.width(badge) * KveGuiStyle.uiTextScale());
                 KveGuiStyle.drawTextSafe(g, badge, x + w - badgeW - 3, ry + 3, badgeW + 2, badgeCol);
             }
-            KveGuiStyle.drawTextSafe(g, Lang.get(t.nameKey()), x + 3, ry + 3, w - badgeW - 12, KveGuiStyle.ACCENT_GOLD);
-            KveGuiStyle.drawTextSafe(g, Lang.get(t.descKey()), x + 3, ry + 13, w - catW - 12, KveGuiStyle.TEXT_MUTED);
+            int tx = x + 3;
+            if (!t.icon().isEmpty()) {
+                com.kve.client.gui.SafeItemRender.render(g, t.icon(), x + 3, ry + 4);
+                tx = x + 23;
+            }
+            KveGuiStyle.drawTextSafe(g, t.name(), tx, ry + 3, w - badgeW - 12 - (tx - x - 3), KveGuiStyle.ACCENT_GOLD);
+            KveGuiStyle.drawTextSafe(g, t.desc(), tx, ry + 13, w - catW - 12 - (tx - x - 3), KveGuiStyle.TEXT_MUTED);
         }
         if (shown.size() > visibleRows()) scrollBar.render(g, mx, my);
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);
@@ -324,8 +420,10 @@ public class PackHubScreen extends Screen {
     }
 
     private void open(Tool t) {
-        RECENT.touch(t.nameKey());
-        saveRecent();
+        if (!t.dynamic()) {
+            RECENT.touch(t.nameKey());
+            saveRecent();
+        }
         minecraft.setScreen(t.open().apply(this));
     }
 

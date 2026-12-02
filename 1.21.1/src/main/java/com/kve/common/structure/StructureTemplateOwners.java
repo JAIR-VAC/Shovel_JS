@@ -23,7 +23,7 @@ public final class StructureTemplateOwners {
 
     private StructureTemplateOwners() {}
 
-    /** Un structure_set que contiene una estructura que usa la plantilla. */
+    /** A structure_set containing a structure that uses the template. */
     public record Match(String structureSetId, String structureId) {}
 
     private static final Map<String, List<Match>> CACHE = new ConcurrentHashMap<>();

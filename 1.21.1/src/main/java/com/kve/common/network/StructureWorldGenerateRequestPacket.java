@@ -39,12 +39,10 @@ public class StructureWorldGenerateRequestPacket implements CustomPacketPayload 
     public final BlockPos origin;
     public final CompoundTag structureTag;
     /**
-     * True cuando el cliente ya tiene una sesion armada (re-editar in-place
-     * una estructura existente, ver {@code StructureWorldBuildSession#isEnabled}
-     * en {@code StructureEditorScreen#doWorldGenerate}) - ver
-     * {@link StructureWorldIO#place(ServerLevel, BlockPos, CompoundTag, boolean)}
-     * para el porque. False = colocar copia nueva anclada al crosshair, sin
-     * sesion (shell/ray-cast normal).
+     * True when the client already has an armed session (re-editing an existing structure in place, see
+     * {@code StructureWorldBuildSession#isEnabled} in {@code StructureEditorScreen#doWorldGenerate}); see
+     * {@link StructureWorldIO#place(ServerLevel, BlockPos, CompoundTag, boolean)} for why. False = place a
+     * new copy anchored at the crosshair, without a session.
      */
     public final boolean inPlace;
 

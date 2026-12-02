@@ -16,7 +16,8 @@ public final class KveShellKeybinds {
         DISCARD("gui.kve.studio.keybind.discard", GLFW.GLFW_KEY_BACKSPACE, true, false),
         DIFF("gui.kve.studio.keybind.diff", GLFW.GLFW_KEY_D, true, false),
         NEXT_TAB("gui.kve.studio.keybind.next_tab", GLFW.GLFW_KEY_TAB, true, false),
-        PREV_TAB("gui.kve.studio.keybind.prev_tab", GLFW.GLFW_KEY_TAB, true, true);
+        PREV_TAB("gui.kve.studio.keybind.prev_tab", GLFW.GLFW_KEY_TAB, true, true),
+        SEARCH("gui.kve.studio.keybind.search", GLFW.GLFW_KEY_K, true, false);
 
         public final String labelKey;
         public final int defaultKey;
@@ -35,7 +36,7 @@ public final class KveShellKeybinds {
             this.shift = defaultShift;
         }
 
-        /** Called from {@code KveStudioShell#keyPressed} for every action, in order, after the active tab already had first refusal at the event. */
+        /** Called from {@code KveStudioShell#keyPressed} for every action, in order, after the active tab had first refusal at the event. */
         public boolean matches(int keyCode, int mods) {
             if (keyCode != key) return false;
             boolean c = (mods & GLFW.GLFW_MOD_CONTROL) != 0;
@@ -43,7 +44,7 @@ public final class KveShellKeybinds {
             return c == ctrl && s == shift;
         }
 
-        /** Called from the "press a key..." capture row in KveSettingsScreen. Alt is deliberately ignored (not tracked) - same 2-modifier scope as every other keyboard shortcut already in this codebase (Ctrl(+Shift)). */
+        /** Called from the "press a key..." capture row in KveSettingsScreen. Alt is ignored on purpose: the shortcuts use only Ctrl(+Shift). */
         public void rebind(int keyCode, int mods) {
             key = keyCode;
             ctrl = (mods & GLFW.GLFW_MOD_CONTROL) != 0;
@@ -56,7 +57,7 @@ public final class KveShellKeybinds {
             shift = defaultShift;
         }
 
-        /** Human-readable label, e.g. "Ctrl+Enter" - reuses the same key-name lookup vanilla's own KeyMapping/Controls screen relies on (InputConstants), so it matches the player's actual keyboard layout instead of a hardcoded US-layout name. */
+        /** Human-readable label, e.g. "Ctrl+Enter". Reuses the key-name lookup vanilla's KeyMapping/Controls screen uses (InputConstants), so it matches the player's keyboard layout. */
         public String displayString() {
             StringBuilder sb = new StringBuilder();
             if (ctrl) sb.append("Ctrl+");
@@ -85,10 +86,9 @@ public final class KveShellKeybinds {
     }
 
     /**
-     * Called once from {@code KVEConfig}'s client-only theme/scale bootstrap
-     * (same {@code DistExecutor} guard as {@code applyThemeIfClient()} -
-     * {@link InputConstants} is a client-only/LWJGL type, can't load on a
-     * dedicated server).
+     * Called once from {@code KVEConfig}'s client-only theme/scale bootstrap (same client guard as
+     * {@code applyThemeIfClient()}): {@link InputConstants} is a client-only LWJGL type that can't load
+     * on a dedicated server.
      */
     public static void loadFromConfig() {
         Action.APPLY.decode(KVEConfig.keybindApply);
@@ -96,6 +96,7 @@ public final class KveShellKeybinds {
         Action.DIFF.decode(KVEConfig.keybindDiff);
         Action.NEXT_TAB.decode(KVEConfig.keybindNextTab);
         Action.PREV_TAB.decode(KVEConfig.keybindPrevTab);
+        Action.SEARCH.decode(KVEConfig.keybindSearch);
     }
 
     /** Called right before {@code KVEConfig.save()} any time a binding changes from the Keybinds section of Settings. */
@@ -105,5 +106,6 @@ public final class KveShellKeybinds {
         KVEConfig.keybindDiff = Action.DIFF.encode();
         KVEConfig.keybindNextTab = Action.NEXT_TAB.encode();
         KVEConfig.keybindPrevTab = Action.PREV_TAB.encode();
+        KVEConfig.keybindSearch = Action.SEARCH.encode();
     }
 }

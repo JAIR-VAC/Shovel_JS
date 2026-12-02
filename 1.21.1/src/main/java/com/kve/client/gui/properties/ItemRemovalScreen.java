@@ -153,7 +153,7 @@ public class ItemRemovalScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    /** ESC vuelve al caller sin tocar nada, mismo comportamiento que TagMembersScreen. */
+    /** ESC returns to the caller without touching anything, same as TagMembersScreen. */
     @Override
     public void onClose() { minecraft.setScreen(parent); }
 
@@ -178,9 +178,9 @@ public class ItemRemovalScreen extends Screen {
             g.fill(L + 4, ry, L + GUI_W - 12, ry + ROW_H - 1, sel ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
             String text = u.detail() == null || u.detail().isEmpty() ? u.label() : u.label() + " (" + u.detail() + ")";
             KveGuiStyle.drawCheck(g, L + 6, ry + 2, sel, KveGuiStyle.isHovered(mx, my, L + 4, ry, GUI_W - 16, ROW_H - 1));
-            KveGuiStyle.drawTextSafe(g, text, L + 19, ry + 2, GUI_W - 45, sel ? 0xFFAADDAA : KveGuiStyle.TEXT_LABEL);
+            KveGuiStyle.drawTextSafe(g, text, L + 19, ry + 2, GUI_W - 45, sel ? KveGuiStyle.okSoft() : KveGuiStyle.TEXT_LABEL);
             int xRx = L + GUI_W - 12 - X_W;
-            KveGuiStyle.drawTextSafe(g, "x", xRx + 3, ry + 2, X_W, sel ? 0xFFFF9955 : KveGuiStyle.th(0xFF667788));
+            KveGuiStyle.drawTextSafe(g, "x", xRx + 3, ry + 2, X_W, sel ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.th(0xFF667788));
         }
         if (filtered.isEmpty()) {
             List<String> emptyLines =

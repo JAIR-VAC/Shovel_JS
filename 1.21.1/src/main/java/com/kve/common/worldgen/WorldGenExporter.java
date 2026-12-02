@@ -90,17 +90,13 @@ public final class WorldGenExporter {
         return errors;
     }
 
-    /** True si la regla cambia el terreno del Overworld de verdad (no en una dimension de prueba). */
+    /** True if the rule changes the real Overworld terrain (not a test dimension). */
     public static boolean affectsMainWorld(WorldGenEntry e) {
         return e.terrainPreset != null && e.terrainPreset.supportsMainWorld()
                 && e.presetTarget == WorldGenEntry.PresetTarget.MAIN_WORLD;
     }
 
-    /**
-     * Id de otra regla habilitada (distinta de {@code exceptKey}) que
-     * ya cambia el terreno del mundo principal, o null. Es un solo archivo
-     * (el noise_settings del Overworld): dos reglas se pisarian.
-     */
+    /** Id of another enabled rule (other than {@code exceptKey}) that already changes the main world's terrain, or null. It's a single file (the Overworld noise_settings): two rules would overwrite each other. */
     public static String mainWorldPresetOwner(String exceptKey) {
         for (WorldGenEntry o : ENTRIES.values()) {
             if (o.enabled && affectsMainWorld(o) && !o.key().equals(exceptKey)) return o.id;
@@ -239,7 +235,7 @@ public final class WorldGenExporter {
         }
     }
 
-    /** Algo de una regla que la prueba en vivo puede colocar: su nombre para mostrar y el placed feature completo. */
+    /** Something in a rule the live test can place: its display name and the full placed feature. */
     public record TestFeature(String label, JsonObject placed) {}
 
     public static List<TestFeature> testFeatures(WorldGenEntry e) {
@@ -525,14 +521,7 @@ public final class WorldGenExporter {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString() : def;
     }
 
-    /**
-     * Read-only preview of exactly what committing this entry would write -
-     * same role as {@code EventExporter#previewEventJS}, but since this
-     * domain has no single "one script" to preview,
-     * this returns the file paths + contents per vein instead (configured_feature,
-     * placed_feature, biome_modifier, and the generated biome tag when the
-     * biome selector mixes tags - see {@link OreFeatureExporter#previewOreFeatureJson()}).
-     */
+    /** Read-only preview of exactly what committing this entry would write, like {@code EventExporter#previewEventJS}, but as file paths + contents per vein (configured_feature, placed_feature, biome_modifier, and the generated biome tag when the selector mixes tags - see {@link OreFeatureExporter#previewOreFeatureJson()}). */
     public static String previewWorldGenJson(WorldGenEntry e) {
         if (e == null) return "// (sin datos de world gen)";
         StringBuilder sb = new StringBuilder();

@@ -18,12 +18,9 @@ public final class TextDiff {
     }
 
     /**
-     * Diffs two texts line by line and returns the ordered list of
-     * {@link DiffLine}s (context + additions + removals) a caller can
-     * render directly, top to bottom, same order as {@code diff -u} without
-     * the hunk headers - this project's scripts are short enough (single
-     * recipe/tag/event/etc. blocks, not whole-repo diffs) that hunk
-     * collapsing isn't worth the complexity.
+     * Diffs two texts line by line and returns the ordered {@link DiffLine}s (context + additions +
+     * removals) a caller can render top to bottom, like {@code diff -u} without hunk headers. The scripts
+     * are short (single recipe/tag/event blocks), so hunk collapsing isn't worth it.
      */
     public static List<DiffLine> diffLines(String oldText, String newText) {
         String[] a = splitLines(oldText);
@@ -69,7 +66,7 @@ public final class TextDiff {
         return sb.toString();
     }
 
-    /** How many ADDED/REMOVED lines are in the diff - a screen can use this for a quick "+3 -1" summary badge without walking the list itself. */
+    /** How many ADDED/REMOVED lines the diff has, for a quick "+3 -1" summary badge. */
     public static int[] countChanges(List<DiffLine> lines) {
         int added = 0, removed = 0;
         for (DiffLine l : lines) {

@@ -22,13 +22,10 @@ public final class RecipeEditorBridge {
     private RecipeEditorBridge() {}
 
     /**
-     * @param recipeId id real de la receta tal como el visor la muestra
-     *                 (no el id de KVE - si es de otro namespace,
-     *                 {@code CraftEditorScreen} la trata como "importar
-     *                 receta externa", igual que {@code
-     *                 RecipeBrowserScreen#pick} ya hace para recetas que
-     *                 no son {@code kve:}).
-     * @param returnTo sin uso desde la receta se abre dentro de KveStudioShell, que tiene su propia salida (ESC/Menu). Se mantiene la firma para los callers existentes.
+     * @param recipeId the recipe's real id as the viewer shows it (not the KVE id; from another namespace
+     *                 {@code CraftEditorScreen} treats it as "import external recipe", like
+     *                 {@code RecipeBrowserScreen#pick} does for non-{@code kve:} recipes).
+     * @param returnTo unused: the recipe opens inside KveStudioShell, which has its own exit (ESC/Menu). Kept for existing callers.
      */
     public static void openRecipeInEditor(ResourceLocation recipeId, Screen returnTo) {
         Minecraft mc = Minecraft.getInstance();
@@ -53,7 +50,7 @@ public final class RecipeEditorBridge {
         boolean isOurs = recipeId.getNamespace().equals("shovel_js");
         String originalIdToRemove = isOurs ? null : recipeId.toString();
 
-        KveAccessGate.open(() -> new com.kve.client.gui.studio.KveStudioShell().withRecipe(data, originalIdToRemove));
+        KveAccessGate.open(() -> com.kve.client.gui.studio.KveStudioShell.session().withRecipe(data, originalIdToRemove));
     }
 
     private static RecipeData toRecipeData(ResourceLocation id, Recipe<?> recipe, ItemStack output) {

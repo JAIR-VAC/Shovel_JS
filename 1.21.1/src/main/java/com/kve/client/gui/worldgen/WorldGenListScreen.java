@@ -81,13 +81,10 @@ public class WorldGenListScreen extends Screen implements KveStudioTab {
         }
         hosted = true;
         hostedX = x0; hostedY = y0; hostedW = w; hostedH = h;
-        // Si hay un editor embebido activo, este init (llamado por el
-        // shell al reabrirse via reclaimIfHosted(), o al cambiar de tab y
-        // volver) debe reconstruir ESE editor en el rectangulo actualizado,
-        // no la lista de atras - de lo contrario, cualquier picker interno
-        // del editor (BiomePickerScreen/OreVeinEditScreen/confirmación de
-        // borrado) que vuelve via minecraft.setScreen(editor) reaparecería
-        // mostrando la lista en vez del editor que se estaba usando.
+        // With an active embedded editor, this init (called by the shell when it reopens via
+        // reclaimIfHosted(), or on a tab switch) must rebuild THAT editor in the updated rectangle, not the
+        // list behind it; otherwise an inner picker of the editor (BiomePickerScreen/OreVeinEditScreen/delete
+        // confirmation) returning via minecraft.setScreen(editor) would show the list instead of the editor.
         if (embeddedEditor != null) { embeddedEditor.init(x0, y0, w, h); return; }
         GUI_W = Math.max(w, GUI_W_MIN);
         ROWS_VISIBLE = Math.max(ROWS_VISIBLE_MIN, (h - 34 - 46) / ROW_H);
@@ -273,7 +270,7 @@ public class WorldGenListScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     @Override

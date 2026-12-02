@@ -40,7 +40,7 @@ public final class MobAttributeEnforcer {
 
     private static final int REINFORCE_INTERVAL_TICKS = 20;
 
-    /** One-shot warning sets, same reasoning as {@code AttackEffectEnforcer#WARNED_BAD_EFFECT_IDS} - a bad id logs once per server run, not once per spawn. */
+    /** One-shot warning sets, like {@code AttackEffectEnforcer#WARNED_BAD_EFFECT_IDS}: a bad id logs once per server run, not once per spawn. */
     private static final Set<String> WARNED_DUPLICATE_ATTRS = new HashSet<>();
     private static final Set<String> WARNED_BAD_ITEM_IDS    = new HashSet<>();
     private static final Set<String> WARNED_BAD_EFFECT_IDS  = new HashSet<>();
@@ -92,9 +92,8 @@ public final class MobAttributeEnforcer {
         KubeJSMobExporter.MobEntry e = MobTypeIds.entryFor(living);
         if (e == null) return;
 
-        // Solo entidades por las que onJoin() ya pasó alguna vez - evita
-        // recalcular typeId/buscar el entry para cualquier entidad viva del
-        // mundo cuando la inmensa mayoria nunca va a tener un MobEntry.
+        // Only entities onJoin() has already seen: avoids computing typeId/looking up the entry for every living
+        // entity in the world when almost none will ever have a MobEntry.
         if (!living.getPersistentData().getBoolean(NBT_APPLIED)) return;
         String typeId = e.entityId;
 
@@ -253,7 +252,7 @@ public final class MobAttributeEnforcer {
             cumulative += probs[i];
             if (roll < cumulative) return builds.get(i).equipment;
         }
-        // Redondeo de punto flotante cuando la suma es ~1.0.
+        // Floating-point rounding when the sum is ~1.0.
         if (lastUsable >= 0 && cumulative >= 0.99999) return builds.get(lastUsable).equipment;
         return null;
     }

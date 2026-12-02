@@ -31,7 +31,7 @@ public final class ScriptIdChecker {
     private static final Map<String, Result> CACHE = new HashMap<>();
     private static java.util.Set<String> datapackNamespaces;
 
-    /** Resultado para {@code id}. Ante cualquier duda (registros sin cargar, error) devuelve OK: un falso error es peor que ninguno. */
+    /** Result for {@code id}. When in doubt (registries not loaded, error) returns OK: a false error is worse than none. */
     public static Result check(String id) {
         Result cached = CACHE.get(id);
         if (cached != null) return cached;
@@ -54,7 +54,7 @@ public final class ScriptIdChecker {
         }
     }
 
-    /** Olvida lo resuelto (al abrir un archivo o pulsar Validar: puede haber cambiado el mundo, recetas, etc.). */
+    /** Forgets cached results (on opening a file or pressing Validate: the world, recipes, etc. may have changed). */
     public static void clearCache() {
         CACHE.clear();
         datapackNamespaces = null;

@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/** Borradores de fluidos: mismo formato y recarga por mtime que {@link CustomBlockState}, en su propio archivo. */
+/** Fluid drafts: same format and mtime reload as {@link CustomBlockState}, in their own file. */
 public final class CustomFluidState {
 
     private CustomFluidState() {}

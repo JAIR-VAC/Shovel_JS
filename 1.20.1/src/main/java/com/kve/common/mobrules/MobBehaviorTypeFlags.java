@@ -34,7 +34,7 @@ public final class MobBehaviorTypeFlags {
         return f != null && f.contains(flag);
     }
 
-    /** Whether ANY entity has extended behavior flags registered - lets the enforcer's tick scan short-circuit instantly when the feature is unused. */
+    /** Whether any entity has extended behavior flags registered, so the enforcer's tick scan can return immediately when the feature is unused. */
     public static boolean anyRegistered() {
         return !FLAGS.isEmpty();
     }

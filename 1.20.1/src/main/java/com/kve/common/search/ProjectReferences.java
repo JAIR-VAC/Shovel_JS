@@ -23,18 +23,18 @@ public final class ProjectReferences {
 
     public enum Domain { RECIPE, ITEM, BLOCK, MOB, TAG, LOOT, EVENT, TRADE, PACK_RULE, STRUCTURE }
 
-    /** Registro contra el que se puede comprobar si el id existe. NAME = id propio de KVE (receta, tag, evento...), no se comprueba. */
+    /** Registry the id can be checked against. NAME = KVE's own id (recipe, tag, event...), not checked. */
     public enum Kind { ITEM, BLOCK, ENTITY, FLUID, EFFECT, ATTRIBUTE, SOUND, RECIPE_TYPE, PROFESSION, TAG, NAME, OTHER }
 
     /**
-     * @param domain  editor duenio de la entrada
-     * @param entryId id para volver a encontrar la entrada (recipeId, itemId, tag key...)
-     * @param field   donde aparece dentro de la entrada ("ingredient", "equipment (mainhand)"...)
-     * @param kind    tipo de id, para validarlo contra el registro correcto
-     * @param id      el id referenciado, tal cual
+     * @param domain  editor that owns the entry
+     * @param entryId id to find the entry again (recipeId, itemId, tag key...)
+     * @param field   where it appears inside the entry ("ingredient", "equipment (mainhand)"...)
+     * @param kind    id type, to validate it against the right registry
+     * @param id      the referenced id, as is
      */
     public record Ref(Domain domain, String entryId, String field, Kind kind, String id) {
-        /** Namespace del id ("create" en "create:cogwheel"); "" si no tiene. Ignora un '#' de tag. */
+        /** The id's namespace ("create" in "create:cogwheel"); "" if it has none. Ignores a tag '#'. */
         public String namespace() {
             String s = id.startsWith("#") ? id.substring(1) : id;
             int i = s.indexOf(':');
@@ -42,7 +42,7 @@ public final class ProjectReferences {
         }
     }
 
-    /** Todas las referencias de todos los dominios en memoria (estructuras aparte, ver {@link IdUsageIndex}). */
+    /** Every reference from every in-memory domain (structures separately, see {@link IdUsageIndex}). */
     public static List<Ref> collect() {
         List<Ref> out = new ArrayList<>();
         recipes(out);

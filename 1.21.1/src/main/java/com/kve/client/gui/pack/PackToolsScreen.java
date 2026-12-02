@@ -247,7 +247,7 @@ public class PackToolsScreen extends Screen {
             int ry = ly + i * rowH;
             boolean hov = mx >= x && mx < x + innerW && my >= ry && my < ry + rowH;
             if (idx == selected) g.fill(x - 2, ry, x + innerW, ry + rowH, KveGuiStyle.BORDER_FIELD);
-            else if (hov) g.fill(x - 2, ry, x + innerW, ry + rowH, 0x22FFFFFF);
+            else if (hov) g.fill(x - 2, ry, x + innerW, ry + rowH, KveGuiStyle.hoverOverlay());
             String size = s.sizeBytes() >= 1024 * 1024 ? String.format(Locale.ROOT, "%.1f MB", s.sizeBytes() / 1048576.0)
                     : String.format(Locale.ROOT, "%d KB", Math.max(1, s.sizeBytes() / 1024));
             KveGuiStyle.drawTextSafe(g, s.fileName(), x + 2, ry + 2, innerW - 130, KveGuiStyle.TEXT_PRIMARY);

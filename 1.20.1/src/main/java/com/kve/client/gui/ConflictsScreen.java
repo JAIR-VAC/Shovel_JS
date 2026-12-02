@@ -18,14 +18,13 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import com.kve.client.gui.recipe.RecipeCardRenderer;
 
 /**
- * Lista lo que encontro
- * {@link ConflictDetector} - un renglon por conflicto y, debajo, una fila por
- * cada entrada involucrada. Click en una entrada la abre en su editor (lo
- * decide quien abre esta pantalla, via {@code onOpen}). Con
- * {@link #withRecipes} ademas muestra la receta a la derecha y deja marcar
- * varias para editarlas a la vez.
+ * Lists what {@link ConflictDetector} found: one row per conflict and, below it, one row per entry
+ * involved. Clicking an entry opens it in its editor (decided by whoever opens this screen, via
+ * {@code onOpen}). With {@link #withRecipes} it also shows the recipe on the right and allows
+ * checking several to edit them at once.
  */
 @OnlyIn(Dist.CLIENT)
 public class ConflictsScreen extends Screen {
@@ -34,7 +33,7 @@ public class ConflictsScreen extends Screen {
 
     private final Screen parent;
     private final Supplier<List<ConflictDetector.Conflict>> source;
-    /** Segunda pestania opcional (recetas: "Mismo resultado"); null = sin pestanias. */
+    /** Optional second tab (recipes: "Same result"); null = no tabs. */
     private Supplier<List<ConflictDetector.Conflict>> altSource;
     private boolean showAlt;
     private final Consumer<String> onOpen;
@@ -48,13 +47,13 @@ public class ConflictsScreen extends Screen {
     private String previewKey;
     private int L, T, W, H, scroll;
     private KvePlateButton editManyBtn;
-    /** Calculados en init: el render no vuelve a recorrer conflictos ni recetas en cada fotograma. */
+    /** Computed in init: render doesn't walk conflicts or recipes again every frame. */
     private long warnCount, infoCount;
     private final java.util.Map<String, RecipeData> recipeCache = new java.util.HashMap<>();
 
     /**
-     * @param source lista de conflictos (se vuelve a pedir al abrir, siempre al dia)
-     * @param onOpen abre la entrada con esa clave en su editor; recibe la clave (recipeId / id de la regla)
+     * @param source list of conflicts (asked again on open, always up to date)
+     * @param onOpen opens the entry with that key in its editor; receives the key (recipeId / rule id)
      */
     public ConflictsScreen(Screen parent, Component title, Supplier<List<ConflictDetector.Conflict>> source, Consumer<String> onOpen) {
         super(title);
@@ -63,7 +62,7 @@ public class ConflictsScreen extends Screen {
         this.onOpen = onOpen;
     }
 
-    /** Conflictos de recetas: vista previa enmarcada y edicion de varias a la vez. */
+    /** Recipe conflicts: framed preview and editing several at once. */
     public ConflictsScreen withRecipes(Function<String, RecipeData> lookup, Consumer<List<String>> editMany) {
         this.recipeLookup = lookup;
         this.onEditMany = editMany;
@@ -73,15 +72,15 @@ public class ConflictsScreen extends Screen {
     private boolean recipes() { return recipeLookup != null; }
 
     /**
-     * Agrega pestanias arriba: la primera son los conflictos de {@code source} (mismos
-     * ingredientes, el error real) y la segunda {@code outputs} (mismo resultado, informativo).
+     * Adds tabs on top: the first holds the conflicts from {@code source} (same ingredients, the real
+     * error) and the second {@code outputs} (same result, informational).
      */
     public ConflictsScreen withOutputTab(Supplier<List<ConflictDetector.Conflict>> outputs) {
         this.altSource = outputs;
         return this;
     }
 
-    /** Abre en la pestania "Mismo resultado" (cuando no hay conflictos de ingredientes que ver). */
+    /** Opens on the "Same result" tab (when there are no ingredient conflicts to see). */
     public ConflictsScreen startOnOutputs() {
         this.showAlt = true;
         return this;
@@ -161,7 +160,6 @@ public class ConflictsScreen extends Screen {
     private int listTop() { return T + KveGuiStyle.TITLEBAR_H + 18 + tabsH(); }
     private int visibleRows() { return (H - KveGuiStyle.TITLEBAR_H - 18 - tabsH() - KveGuiStyle.BTN_H - KveGuiStyle.PAD - 6) / ROW_H; }
 
-    /** Texto del renglon de un conflicto. */
     public static String describe(ConflictDetector.Conflict c) {
         return switch (c.kind()) {
             case RECIPE_DUPLICATE -> Lang.get("gui.kve.conflict.recipe_duplicate", c.subject(), c.keys().size());
@@ -208,7 +206,7 @@ public class ConflictsScreen extends Screen {
             } else {
                 boolean hov = r == hoveredRow;
                 boolean previewing = recipes() && r.key().equals(previewKey);
-                if (hov || previewing) g.fill(x - 2, ry, x + w, ry + ROW_H, previewing ? 0xFF1E3550 : KveGuiStyle.BORDER_FIELD);
+                if (hov || previewing) g.fill(x - 2, ry, x + w, ry + ROW_H, previewing ? KveGuiStyle.selectionBg() : KveGuiStyle.BORDER_FIELD);
                 int tx = x + 12;
                 if (recipes()) {
                     drawCheck(g, x + 10, ry + 1, selected.contains(r.key()), hov);
@@ -236,7 +234,7 @@ public class ConflictsScreen extends Screen {
     }
 
     private static void drawCheck(GuiGraphics g, int x, int y, boolean on, boolean hov) {
-        g.fill(x, y, x + CHECK, y + CHECK, 0xFF0A1220);
+        g.fill(x, y, x + CHECK, y + CHECK, KveGuiStyle.BG_FIELD);
         g.renderOutline(x, y, CHECK, CHECK, hov ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.BORDER_FIELD);
         if (on) g.fill(x + 2, y + 2, x + CHECK - 2, y + CHECK - 2, KveGuiStyle.TEXT_OK);
     }
@@ -249,7 +247,7 @@ public class ConflictsScreen extends Screen {
         int x = listX(), w = listW();
         if (r.key() == null) {
             if (!recipes()) return true;
-            // la fila del conflicto marca o desmarca todas sus recetas
+            // the conflict row checks or unchecks all of its recipes
             if (selected.containsAll(r.conflict().keys())) r.conflict().keys().forEach(selected::remove);
             else selected.addAll(r.conflict().keys());
             init();

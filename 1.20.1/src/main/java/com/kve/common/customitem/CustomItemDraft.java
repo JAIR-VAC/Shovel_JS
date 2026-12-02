@@ -11,16 +11,16 @@ import java.util.Map;
 
 public final class CustomItemDraft {
 
-    /** COMMON/UNCOMMON/RARE/EPIC, or blank for "no override" - same values/casing {@code ItemAttributeScreen.RARITIES} already uses. */
+    /** COMMON/UNCOMMON/RARE/EPIC, or blank for "no override" - same values/casing as {@code ItemAttributeScreen.RARITIES}. */
     public static final String[] RARITIES = {"", "COMMON", "UNCOMMON", "RARE", "EPIC"};
 
-    /** Tipos de KubeJS que ofrece el creador: "basic" es un item normal; el resto son herramientas con material. */
+    /** KubeJS types the creator offers: "basic" is a normal item; the rest are tools and armor. */
     public static final String[] TYPES = {"basic", "sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"};
     private static final java.util.Set<String> TOOL_TYPES = java.util.Set.of("sword", "pickaxe", "axe", "shovel", "hoe");
     private static final java.util.Set<String> ARMOR_TYPES = java.util.Set.of("helmet", "chestplate", "leggings", "boots");
-    /** Materiales de armadura de vanilla; la armadura puesta usa la textura de ese material. */
+    /** Vanilla armor materials; worn armor uses that material's texture. */
     public static final String[] ARMOR_MATERIALS = {"leather", "chainmail", "iron", "gold", "diamond", "turtle", "netherite"};
-    /** Materiales de herramienta de vanilla (el nombre que entiende {@code .tier('...')}). */
+    /** Vanilla tool materials (the name {@code .tier('...')} understands). */
     public static final String[] TIERS = {"wood", "stone", "iron", "gold", "diamond", "netherite"};
 
     public String id = "";
@@ -30,34 +30,34 @@ public final class CustomItemDraft {
     public int    maxStackSize = 64;
     public int    maxDamage = 0;
     public boolean fireResistant = false;
-    /** Index into {@link #RARITIES}; 0 = sin override (item.rarity no se toca). */
+    /** Index into {@link #RARITIES}; 0 = no override (item.rarity is left alone). */
     public int    rarityIdx = 0;
     public final Map<String, KubeJSItemAttrExporter.AttrMod> attributeModifiers = new LinkedHashMap<>();
     public String itemType = "basic";
     public String toolTier = "iron";
     public String armorMaterial = "iron";
-    /** Daño y velocidad de ataque base de la herramienta; 0 = los del tipo de herramienta. */
+    /** Base attack damage and speed of the tool; 0 = the tool type's own. */
     public float  attackDamage = 0f;
     public float  attackSpeed = 0f;
-    /** Item que queda en la mesa al usarlo en un crafteo (como el balde vacío); vacío = ninguno. */
+    /** Item left in the grid when this one is used in a recipe (like an empty bucket); empty = none. */
     public String containerItem = "";
-    /** Brillo de encantado sin encantamientos. */
+    /** Enchantment glint without enchantments. */
     public boolean glow = false;
-    /** Ticks que dura como combustible en un horno; 0 = no es combustible. 200 = un objeto. */
+    /** Ticks it lasts as furnace fuel; 0 = not a fuel. 200 = one item. */
     public int    burnTime = 0;
-    /** Una linea de texto bajo el nombre; vacio = sin tooltip. */
+    /** One line of text under the name; empty = no tooltip. */
     public String tooltip = "";
-    /** Tags de item separados por coma, ej. "forge:ingots, minecraft:planks". */
+    /** Item tags separated by commas, e.g. "forge:ingots, minecraft:planks". */
     public String tags = "";
     public boolean food = false;
     public int    foodHunger = 4;
     public float  foodSaturation = 0.3f;
     public boolean foodAlwaysEdible = false;
     public boolean foodFast = false;
-    /** Efecto al comer; vacío = ninguno. */
+    /** Effect when eaten; empty = none. */
     public String foodEffect = "";
     public int    foodEffectSeconds = 10;
-    /** Nivel visible (1 = nivel I); el amplificador del juego es nivel - 1. */
+    /** Visible level (1 = level I); the game's amplifier is level - 1. */
     public int    foodEffectLevel = 1;
     public boolean exported = false;
     public long   createdAt = System.currentTimeMillis();
@@ -108,10 +108,10 @@ public final class CustomItemDraft {
 
     public boolean isArmor() { return itemType != null && ARMOR_TYPES.contains(itemType); }
 
-    /** Herramientas y armaduras no se apilan. */
+    /** Tools and armor don't stack. */
     public boolean isEquipment() { return isTool() || isArmor(); }
 
-    /** Tags ya separados y sin espacios; descarta los vacios y el '#' inicial. */
+    /** Tags already split and trimmed; drops empty ones and the leading '#'. */
     public List<String> tagList() { return splitTags(tags); }
 
     public static List<String> splitTags(String raw) {

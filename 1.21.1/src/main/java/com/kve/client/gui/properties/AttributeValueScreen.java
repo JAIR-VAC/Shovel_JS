@@ -65,7 +65,7 @@ public class AttributeValueScreen extends Screen {
             errorMsg = null;
             boolean ok;
             try { Double.parseDouble(s.trim().replace(',', '.')); ok = true; } catch (Exception e) { ok = false; }
-            valueBox.setTextColor(ok ? 0xFFE0E0E0 : 0xFFFF6B6B);
+            valueBox.setTextColor(ok ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_ERROR);
         });
         addRenderableWidget(valueBox);
         setInitialFocus(valueBox);
@@ -128,7 +128,7 @@ public class AttributeValueScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
- /** Enter confirma (Esc ya cancelaba). */
+ /** Enter confirms; Esc cancels. */
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) { confirm(); return true; }

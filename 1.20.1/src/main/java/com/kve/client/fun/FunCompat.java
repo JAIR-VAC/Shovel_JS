@@ -26,7 +26,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lo que cambia entre Forge 1.20.1 y NeoForge 1.21.1 para el aleatorizador. */
+/** What differs between Forge 1.20.1 and NeoForge 1.21.1 for the randomizer. */
 @OnlyIn(Dist.CLIENT)
 final class FunCompat {
 
@@ -52,7 +52,7 @@ final class FunCompat {
         return out;
     }
 
-    /** Valor por defecto (suma) de un atributo del item en su ranura natural; NaN si no lo tiene. */
+    /** Default (additive) value of an item attribute in its natural slot; NaN if it has none. */
     static double itemAttribute(Item item, String attrKey) {
         ItemStack stack = new ItemStack(item);
         EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(stack);
@@ -79,7 +79,7 @@ final class FunCompat {
         return LivingEntity.getEquipmentSlotForItem(new ItemStack(item)).getName();
     }
 
-    /** Bonus de progresion por material de herramienta (madera 0 ... netherite 4). */
+    /** Progression bonus by tool material (wood 0 ... netherite 4). */
     static int tierBonus(Item item) {
         if (item instanceof TieredItem t) {
             try { return Math.max(0, t.getTier().getLevel()); } catch (Throwable ignored) { }
@@ -87,7 +87,7 @@ final class FunCompat {
         return 0;
     }
 
-    /** Valor base de un atributo del mob; NaN si el tipo no tiene ese atributo o no es un ser vivo. */
+    /** Base value of a mob attribute; NaN if the type lacks that attribute or is not a living entity. */
     @SuppressWarnings("unchecked")
     static double mobBase(EntityType<?> type, String which) {
         try {
@@ -108,8 +108,8 @@ final class FunCompat {
     }
 
     /**
-     * Que equipo le sirve al mob: 0 ninguno, 1 solo armadura (ya trae su arma: esqueletos,
-     * illagers, piglins), 2 armadura y espada (zombies). Crea una entidad suelta para mirar su clase.
+     * What gear suits the mob: 0 none, 1 armor only (it brings its own weapon: skeletons,
+     * illagers, piglins), 2 armor and sword (zombies). Creates a loose entity to check its class.
      */
     static int gearKind(EntityType<?> type) {
         Minecraft mc = Minecraft.getInstance();

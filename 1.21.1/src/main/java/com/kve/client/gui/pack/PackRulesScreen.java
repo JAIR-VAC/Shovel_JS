@@ -41,10 +41,10 @@ public class PackRulesScreen extends Screen {
     private final PackRules draft;
     private Section section = Section.RENAME;
     private int scroll = 0;
-    /** Fila cargada en el formulario para editarla (-1 = agregando una nueva). */
+    /** Row loaded into the form for editing (-1 = adding a new one). */
     private int editingRow = -1;
 
-    // formulario (sobrevive a los round-trips por los pickers)
+    // form (survives the round trips through the pickers)
     private String pickedId = "";
     private String pickedLangKey = "";
     private boolean pickedIsBlock = false;
@@ -247,7 +247,7 @@ public class PackRulesScreen extends Screen {
         };
     }
 
-    /** Carga la regla {@code i} en el formulario para cambiarla. */
+    /** Loads rule {@code i} into the form to change it. */
     private void loadRow(int i) {
         resetForm();
         switch (section) {

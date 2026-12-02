@@ -11,17 +11,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Boton "Mas ▾" que abre una lista de acciones con su nombre. Guarda las acciones
- * poco usadas de un editor sin esconderlas detras de simbolos.
+ * "More ▾" button that opens a list of named actions. Holds an editor's less used actions without
+ * hiding them behind symbols.
  * <p>
- * La lista se dibuja encima de todo (z alto). Los clics los toma primero
- * {@link #consumeClick}, que el Studio y cada editor llaman al principio de su
- * mouseClicked: un clic en la lista ejecuta la accion; un clic afuera solo cierra el menu.
+ * The list is drawn on top of everything (high z). Clicks go first to {@link #consumeClick}, which
+ * the Studio and every editor call at the start of mouseClicked: a click on the list runs the
+ * action; a click outside only closes the menu.
  */
 @OnlyIn(Dist.CLIENT)
 public class KveMenuButton extends KvePlateButton {
 
-    /** Una opcion del menu; {@code label} null es una linea que separa grupos. */
+    /** A menu option; a null {@code label} is a line separating groups. */
     public record Item(String label, Runnable action, boolean danger, boolean active) {
         public static Item separator() { return new Item(null, null, false, false); }
         boolean isSeparator() { return label == null; }
@@ -29,7 +29,7 @@ public class KveMenuButton extends KvePlateButton {
 
     private static final int SEP_H = 5, PAD = 3;
 
-    /** Alto de una opcion: crece con la escala de letra de Ajustes. */
+    /** Height of an option: grows with the Settings text scale. */
     private static int itemH() { return KveGuiStyle.rowHeight(14); }
     private static KveMenuButton open;
     private static long openRenderedAt;
@@ -60,7 +60,7 @@ public class KveMenuButton extends KvePlateButton {
         return h;
     }
 
-    /** Opcion bajo la coordenada y de la lista, o -1 (los separadores no cuentan). */
+    /** Option under the list's y coordinate, or -1 (separators don't count). */
     private int itemAt(int listTop, double my) {
         int iy = listTop + PAD;
         for (int i = 0; i < items.size(); i++) {
@@ -71,7 +71,7 @@ public class KveMenuButton extends KvePlateButton {
         return -1;
     }
 
-    /** Esquina de la lista: debajo del boton si entra, si no encima; nunca fuera de la pantalla. */
+    /** Corner of the list: below the button if it fits, otherwise above; never off screen. */
     private int[] listPos() {
         var win = Minecraft.getInstance().getWindow();
         int sw = win.getGuiScaledWidth(), sh = win.getGuiScaledHeight();
@@ -91,7 +91,7 @@ public class KveMenuButton extends KvePlateButton {
         Font font = Minecraft.getInstance().font;
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);
-        g.fill(p[0], p[1], p[0] + p[2], p[1] + p[3], 0xF0101826);
+        g.fill(p[0], p[1], p[0] + p[2], p[1] + p[3], KveGuiStyle.withAlpha(KveGuiStyle.BG_TITLEBAR, 0xF0));
         g.renderOutline(p[0], p[1], p[2], p[3], KveGuiStyle.BORDER_OUTER);
         int iy = p[1] + PAD;
         for (int i = 0; i < items.size(); i++) {
@@ -113,13 +113,13 @@ public class KveMenuButton extends KvePlateButton {
     }
 
     /**
-     * Si hay un menu abierto, el clic es suyo: en la lista corre la accion, en su boton lo
-     * cierra, y en cualquier otro lado solo lo cierra (no activa lo que haya debajo).
+     * If a menu is open, the click is its own: on the list it runs the action, on its button it closes
+     * it, and anywhere else it only closes it (without activating what is underneath).
      */
     public static boolean consumeClick(double mx, double my, int btn) {
         KveMenuButton m = open;
         if (m == null) return false;
-        // un menu de una pantalla que ya se reconstruyo no se dibuja: se descarta sin tragarse el clic
+        // a menu from a screen that was rebuilt is not drawn: it is dropped without swallowing the click
         if (System.currentTimeMillis() - openRenderedAt > 500) { open = null; return false; }
         open = null;
         if (m.isMouseOver(mx, my)) return true;

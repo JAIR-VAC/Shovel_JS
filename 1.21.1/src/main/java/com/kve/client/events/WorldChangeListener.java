@@ -18,16 +18,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 public class WorldChangeListener {
 
     /**
-     * Every
-     * real block placed while a {@link StructureWorldBuildSession} is
-     * armed grows that session's tracked boundary box to include it (see
-     * {@link StructureWorldBuildSession#onBlockPlaced()}). {@code EntityPlaceEvent}
-     * fires for ordinary player building (the normal case this feature is
-     * for); it does NOT fire for blocks merely syncing down from the
-     * server as chunk data, so this never mistakes "the world loaded
-     * around me" for "the player placed a block". Cheap no-op when no
-     * session is armed - the overwhelming common case - so this costs
-     * nothing for a player who never uses the world-build feature at all.
+     * Every real block placed while a {@link StructureWorldBuildSession} is armed grows that
+     * session's bounding box to include it (see {@link StructureWorldBuildSession#onBlockPlaced()}).
+     * {@code EntityPlaceEvent} fires for player building but not for blocks synced down as chunk
+     * data, so a world loading around the player is never mistaken for placed blocks. It is a
+     * no-op when no session is armed.
      */
     @SubscribeEvent
     public static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
@@ -52,6 +47,7 @@ public class WorldChangeListener {
     @SubscribeEvent
     public static void onLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
         CraftEditorState.forceReload();
+        com.kve.client.gui.studio.KveStudioShell.resetSession();
         ExternalScriptScanner.scan();
 
         com.kve.client.permission.ClientPermissionState.reset();

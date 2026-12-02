@@ -7,12 +7,7 @@ import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * entregable: pins the
- * exact JSON {@link TerrainPresetExporter} produces per preset, via the
- * pure {@link TerrainPresetExporter#previewPresetJson()} (no disk I/O), same
- * style as {@code WorldGenExporterGoldenTest}.
- */
+/** Pins the exact JSON {@link TerrainPresetExporter} produces per preset, via the pure {@link TerrainPresetExporter#previewPresetJson()} (no disk I/O), like {@code WorldGenExporterGoldenTest}. */
 class TerrainPresetExporterGoldenTest {
 
     private static WorldGenEntry entryWith(WorldGenEntry.TerrainPreset preset) {
@@ -101,7 +96,7 @@ class TerrainPresetExporterGoldenTest {
         assertNotNull(TerrainPresetExporter.readVanillaNoiseSettings("large_biomes"));
     }
 
-    /** Un noise_settings "de mod" (como el de Terralith): su propia superficie y aquiferos. */
+    /** A "mod" noise_settings (like Terralith's): its own surface and aquifers. */
     private static com.google.gson.JsonObject fakeModdedOverworld() {
         com.google.gson.JsonObject o = new com.google.gson.JsonObject();
         o.addProperty("sea_level", 63);

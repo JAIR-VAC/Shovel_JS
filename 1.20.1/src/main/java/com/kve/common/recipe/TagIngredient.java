@@ -13,20 +13,17 @@ import net.minecraft.world.item.Items;
 import java.util.List;
 
 /**
- * Ingrediente "cualquier item del tag" en la grilla del editor de recetas
- * La grilla guarda {@link ItemStack}s, asi que un tag se
- * representa como un stack de un item del tag (para dibujarlo) con la marca
- * NBT {@value #NBT_KEY} = id del tag. El exporter la reconoce y emite
- * {@code '#forge:ingots/copper'} (KubeJS) o {@code {tag: '...'}} (JSON) en
- * vez del item; guardar, deshacer, copiar y pegar la conservan sin tocar el
- * modelo de datos.
+ * "Any item of the tag" ingredient in the recipe editor grid. The grid stores {@link ItemStack}s, so a
+ * tag is a stack of one of its items (for drawing) with the NBT mark {@value #NBT_KEY} = tag id. The
+ * exporter recognizes it and emits {@code '#forge:ingots/copper'} (KubeJS) or {@code {tag: '...'}}
+ * (JSON) instead of the item; save, undo, copy and paste keep it without changing the data model.
  */
 public final class TagIngredient {
     private TagIngredient() {}
 
     public static final String NBT_KEY = "shovel_js_tag";
 
-    /** Stack marcado como tag. {@code representative} es solo para dibujar (se usa el primer miembro si es null). */
+    /** Stack marked as a tag. {@code representative} is only for drawing (the first member is used if null). */
     public static ItemStack of(String tagId, Item representative) {
         String id = tagId.startsWith("#") ? tagId.substring(1) : tagId;
         Item shown = representative;
@@ -51,12 +48,12 @@ public final class TagIngredient {
         return tagOf(s) != null;
     }
 
-    /** true si el unico NBT del stack es la marca de tag (no hay NBT "real" que exportar). */
+    /** true if the stack's only NBT is the tag mark (no "real" NBT to export). */
     public static boolean onlyMarker(CompoundTag t) {
         return t != null && t.size() == 1 && t.contains(NBT_KEY);
     }
 
-    /** Items del tag segun el registro cargado (vacio sin mundo / tag inexistente). */
+    /** Tag items according to the loaded registry (empty without a world / for a missing tag). */
     public static List<Item> members(String tagId) {
         if (tagId == null) return List.of();
         long now = System.currentTimeMillis();
@@ -72,21 +69,21 @@ public final class TagIngredient {
     }
 
     /**
-     * Las pantallas piden los miembros de un tag en cada fotograma (rotar el icono, marcar el
-     * tag vacio, el tooltip). Se guardan unos segundos: un /reload que cambia tags se ve enseguida
-     * y no se rearma la lista cientos de veces por segundo.
+     * Screens ask for a tag's members every frame (rotating the icon, flagging an empty tag, the tooltip).
+     * They are cached for a few seconds: a /reload that changes tags shows up quickly without rebuilding the
+     * list hundreds of times per second.
      */
     private record CachedMembers(List<Item> items, long at) {}
 
     private static final long MEMBERS_TTL_MS = 3000L;
     private static final java.util.Map<String, CachedMembers> MEMBERS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Todos los tags de items cargados ahora mismo, ordenados (modo "Tag" del selector de items). */
+    /** Every item tag loaded right now, sorted (the item picker's "Tag" mode). */
     public static List<String> allTags() {
         return BuiltInRegistries.ITEM.getTagNames().map(k -> k.location().toString()).sorted().toList();
     }
 
-    /** Tags de items a los que pertenece {@code item}, ordenados (para elegir uno al convertir un slot). */
+    /** Item tags {@code item} belongs to, sorted (to pick one when converting a slot). */
     public static List<String> tagsOf(Item item) {
         return item.builtInRegistryHolder().tags().map(k -> k.location().toString()).sorted().toList();
     }

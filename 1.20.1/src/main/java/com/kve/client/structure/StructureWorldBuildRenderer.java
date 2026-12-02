@@ -14,20 +14,12 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * Draws {@link StructureWorldBuildSession}'s tracked box as a
- * wireframe in the real world, same
- * {@code LevelRenderer.renderLineBox()}/{@code RenderLevelStageEvent} setup
- * {@link StructureGhostPreviewRenderer} already uses for its own bounding
- * box (see that class's doc for why this hooks the render pass this way).
- * Unlike the ghost preview, there are no translucent "hologram" blocks to
- * draw here - once a world-build session is armed, the blocks inside the
- * box are REAL, already rendering themselves normally; this only ever
- * draws the box outline around them.
+ * Draws {@link StructureWorldBuildSession}'s tracked box as a wireframe in the real world, with the same
+ * {@code LevelRenderer.renderLineBox()}/{@code RenderLevelStageEvent} setup as
+ * {@link StructureGhostPreviewRenderer}. There are no translucent blocks here: inside an armed
+ * world-build box the blocks are REAL and render themselves; this only draws the outline.
  * <p>
- * A different color from the ghost preview's cyan (amber/orange here) so
- * a player who has both a ghost preview AND an active world-build session
- * armed at once - unusual, but not prevented - can tell them apart at a
- * glance.
+ * Amber/orange instead of the ghost preview's cyan, so both can be told apart if armed at once.
  */
 @OnlyIn(Dist.CLIENT)
 public final class StructureWorldBuildRenderer {

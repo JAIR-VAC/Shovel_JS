@@ -2,6 +2,52 @@
 
 ## Sin publicar
 
+### Studio más ordenado
+- **Ctrl+K busca todo**: herramientas, pestañas e items. Escribe "loot" para ir a Loot, o el nombre de un item para abrir sus recetas o sus propiedades. El botón Herramientas abre el mismo buscador. El atajo se cambia en Ajustes → Atajos.
+- **Cada pestaña dice cuántos cambios tiene pendientes**, con un número en vez del punto. Aplicar muestra el total y la barra de abajo lo reparte por área ("Recetas 2 · Items 1"); un clic ahí abre el diff. Desaparece el botón repetido "Cambios pendientes (N)".
+- Las pestañas van en cuatro grupos con un separador visible: Recetas, Tags y Loot; Propiedades, Mobs y Comercios; Estructuras y Generación; Eventos y Archivos.
+- **El Studio vuelve donde lo dejaste**: al cerrarlo y abrirlo otra vez en el mismo mundo, cada editor conserva el elemento elegido, la posición de la lista y lo que estabas editando sin guardar. Al entrar a otro mundo empieza de cero.
+
+### Editor de recetas más claro
+- El modo (Crafteo / Máquina) y el tipo (Con forma / Sin forma / Otros mods) se eligen en una barra donde se ve cuál está activo. El tipo se muestra con su nombre ("Mesa de crafteo · Con forma") y no como `VANILLA_SHAPED`.
+- **La grilla se ve más grande**: los slots crecen con el espacio de la ventana.
+- **Código en vivo**: a la derecha se ve el script de KubeJS que va a escribir Guardar, al día mientras editas. Se oculta con su interruptor.
+- Con el id vacío, el campo dice qué id se va a usar ("automático: shovel_js:…"). Desaparece el aviso "Recipe ID is empty", que contradecía al campo.
+- La lista de tus recetas muestra el nombre del resultado y el id en gris, en vez del id cortado.
+- Al pasar el mouse por el aviso de problemas se ven todos, no solo el primero.
+- Deshacer y Rehacer llevan su nombre en vez de flechas.
+- Plantillas, Receta inversa y Copiar como KubeJS están directamente en "Más ▾".
+- En español, "Shaped" y "Shapeless" pasan a "Con forma" y "Sin forma". El pincel se llama ahora "Recientes".
+
+### Propiedades de items y bloques
+- Las etiquetas largas ("Dureza de armadura") se parten en dos líneas en vez de cortarse, y el "=" / "+" de cada atributo queda alineado junto al campo.
+- Rareza e Ignífugo ya no repiten su nombre en el botón. La rareza se muestra traducida ("Épico").
+- Todo lo que era "Nombre: SÍ/NO" en Bloques y en los creadores de item, bloque y fluido pasa a interruptor.
+- Nuevo filtro "Modificados" junto al buscador de items: muestra solo los que ya cambiaste.
+
+### Editor de archivos
+- Nuevos atajos de línea: **Ctrl+D** duplica la línea (o las seleccionadas), **Alt+↑/↓** las mueve y **Ctrl+Shift+K** las borra. Todos se deshacen con Ctrl+Z.
+- **F8 / Shift+F8** saltan al problema siguiente o anterior.
+- El menú Editar muestra los atajos nuevos junto a su nombre.
+- Las copias `.bak` que se crean al guardar ya no llenan la lista. Se muestran con "Archivo ▾ → Mostrar copias .bak".
+
+### Ajustes más claros
+- **El tema se elige viendo los colores**: una muestra por tema y por cada color propio guardado. Un clic lo aplica y todo se repinta al momento.
+- El tamaño de letra y el de la interfaz muestran todas las opciones a la vista, en vez de recorrerlas con clics.
+- Las opciones de sí/no son interruptores con su nombre.
+- En Comercios ("Oferta activa") y Eventos ("Una vez por jugador", "Fijar saturación", "Curar al máximo / una cantidad") pasa lo mismo.
+
+### Mobs, loot y tags
+- **Presets de mobs** en "Más ▾": Élite, Jefe, Rápido y Débil. Se calculan sobre los valores vanilla del mob, así que aplicar uno dos veces da lo mismo.
+- Filtro "Modificados" en la lista de mobs. Las etiquetas de stats y la ayuda de colores ya no se cortan.
+- **Loot: "Qué suelta"**: sin una entrada elegida, el panel de la derecha muestra cada item de la tabla con la probabilidad de que caiga y cuántos. Los que dependen de una condición (matado por un jugador…) llevan un *.
+- Tags: el tipo y el modo se eligen en una barra donde se ve cuál está activo. Activo es un interruptor. Nuevo "¿Dónde se usa?" en "Más ▾".
+
+### Los temas se respetan en todas las pantallas
+- Unos 300 colores que estaban fijos en las pantallas ahora siguen el tema elegido. En el tema **White** ya no hay textos blancos sobre fondo blanco ni hovers invisibles, y los verdes, rojos y naranjas de estado son versiones oscuras que se leen sobre fondo claro.
+- El mismo estado se ve igual en todo el mod: antes había más de diez verdes distintos para "bien" y otros tantos rojos para "error".
+- El botón de aviso (por ejemplo Conflictos) toma el color de aviso del tema en vez de un ámbar fijo.
+
 ### Cambio incompatible: todo pasa a llamarse `shovel_js`
 - El nombre interno viejo `kve` desaparece de todo lo que se ve. Los items y bloques creados son `shovel_js:<id>`, las recetas `shovel_js:<id>`, los scripts van a `kubejs/{startup,server,client}_scripts/shovel_js/`, el estado del editor a `kubejs/config/shovel_js_*.json` y los datos a `kubejs/data/shovel_js/`.
 - **No se migra nada.** Los scripts, recetas e items hechos con una versión anterior hay que volver a crearlos (o cambiar sus ids a mano).

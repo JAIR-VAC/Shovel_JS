@@ -14,17 +14,16 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Encola una {@link BulkItemEdit} sobre muchos items como UN solo cambio
- * pendiente (no 200 filas en la cola), con su deshacer completo: Descartar
- * devuelve cada item a como estaba. Lo usan la edicion en masa y
- * "Ocultar en JEI" de la lista de items sin receta.
+ * Queues a {@link BulkItemEdit} over many items as ONE pending change (not 200 queue rows), with
+ * full undo: Discard puts every item back as it was. Used by bulk editing and by "Hide in JEI"
+ * in the list of items without a recipe.
  */
 public final class BulkItemQueue {
     private BulkItemQueue() {}
 
     private static final AtomicInteger BATCH = new AtomicInteger();
 
-    /** @return los problemas de validacion (nada encolado) o lista vacia si se encolo. */
+    /** @return the validation problems (nothing queued), or an empty list if it was queued. */
     public static List<String> queue(List<String> itemIds, BulkItemEdit edit, Runnable afterDiscard) {
         List<String> problems = edit.validate();
         if (itemIds.isEmpty()) problems = List.of("No hay items seleccionados");

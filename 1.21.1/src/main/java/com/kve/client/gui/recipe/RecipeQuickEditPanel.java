@@ -35,10 +35,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Panel lateral del grafo de recetas: la receta seleccionada dibujada con su forma
- * (mesa 3x3, sin forma, estacion de otro mod con todas sus ranuras) para cambiar
- * resultado, cantidad, ingredientes y campos de la estacion sin salir del grafo.
- * Plegado es una barra vertical; Guardar encola el cambio igual que el editor completo.
+ * Side panel of the recipe graph: the selected recipe drawn with its shape (3x3 table, shapeless, a
+ * modded station with all its slots) to change result, amount, ingredients and station fields
+ * without leaving the graph. Collapsed it is a vertical bar; Save queues the change like the full
+ * editor.
  */
 @OnlyIn(Dist.CLIENT)
 final class RecipeQuickEditPanel {
@@ -52,18 +52,18 @@ final class RecipeQuickEditPanel {
     private static final int ARROW_W = 22;
     private static final int FIELD_ROW = 15;
 
-    /** Como se dibujan y editan los ingredientes de la receta cargada. */
+    /** How the ingredients of the loaded recipe are drawn and edited. */
     private enum Shape { GRID, SHAPELESS, LIST, MACHINE, RITUAL, NONE }
 
     private enum Kind { OUTPUT, INPUT, MACHINE_IN, MACHINE_OUT, CENTER }
 
-    /** Donde vive el item del centro de un ritual, con la misma regla que el editor completo. */
+    /** Where a ritual's center item lives, with the same rule as the full editor. */
     private enum CenterMode { NONE, INPUT_SLOT, EXTRA_FIELD }
 
     private static final int RING_R = 36;
     private static final int CENTER_SLOT = 22;
 
-    /** Un slot en pantalla; {@code def} es la ranura del descriptor de la estacion (null en mesas). */
+    /** A slot on screen; {@code def} is the station descriptor's slot (null on tables). */
     private record Box(int x, int y, int size, Kind kind, int index, RecipeTypeDescriptor.SlotDef def, boolean add) {
         boolean hit(double mx, double my) { return mx >= x && mx < x + size && my >= y && my < y + size; }
     }
@@ -99,7 +99,7 @@ final class RecipeQuickEditPanel {
 
     String draftId() { return data == null ? null : data.recipeId; }
 
-    /** Carga la receta seleccionada; null la deja vacia. No pisa cambios sin guardar de la misma receta. */
+    /** Loads the selected recipe; null leaves it empty. Doesn't overwrite unsaved changes of the same recipe. */
     void load(RecipeIndex.Entry e) {
         if (e == entry) return;
         entry = e;
@@ -118,7 +118,7 @@ final class RecipeQuickEditPanel {
             return;
         }
         data = ed.data();
-        // las estaciones con slots propios se guardan como receta de maquina, igual que en el editor completo
+        // stations with their own slots are saved as machine recipes, like in the full editor
         if (RecipeGridRules.shouldRouteToMachineEditor(data)) {
             RecipeGridRules.migrateForMachineEditor(data);
             data.type = RecipeData.RecipeType.CUSTOM_MACHINE;
@@ -136,7 +136,7 @@ final class RecipeQuickEditPanel {
         }
     }
 
-    /** Mismo orden de reglas que MachineRecipeEditScreen#resolveRitualView. */
+    /** Same rule order as MachineRecipeEditScreen#resolveRitualView. */
     private void resolveCenter() {
         RecipeTypeDescriptor.RitualViewSettings rv = descriptor.ritualView;
         List<RecipeTypeDescriptor.SlotDef> ins = defs(false);
@@ -160,7 +160,7 @@ final class RecipeQuickEditPanel {
         if (!ins.isEmpty()) centerMode = CenterMode.INPUT_SLOT;
     }
 
-    /** Indice en machineInputs donde empiezan las ofrendas (la 0 es el centro si el centro es una entrada). */
+    /** Index in machineInputs where offerings start (0 is the center if the center is an input). */
     private int firstOffering() { return centerMode == CenterMode.INPUT_SLOT ? 1 : 0; }
 
     private int maxOfferings() {
@@ -189,9 +189,8 @@ final class RecipeQuickEditPanel {
     }
 
     /**
-     * Una receta con forma mas chica que 3x3 se muestra en la mesa completa para poder poner
-     * items en cualquier celda. Es la misma receta: al cargarla el juego recorta filas y
-     * columnas vacias del borde.
+     * A shaped recipe smaller than 3x3 shows on the full table so items can go in any cell. It is the
+     * same recipe: on load the game trims empty edge rows and columns.
      */
     private static void padToCraftingGrid(RecipeData d) {
         int w = d.gridWidth, gh = d.gridHeight;
@@ -220,7 +219,7 @@ final class RecipeQuickEditPanel {
 
     private int tw() { return PANEL_W - PAD * 2; }
 
-    // ---- ranuras de la estacion ----
+    // ---- station slots ----
 
     private List<RecipeTypeDescriptor.SlotDef> defs(boolean outputs) {
         List<RecipeTypeDescriptor.SlotDef> out = new ArrayList<>();
@@ -237,15 +236,15 @@ final class RecipeQuickEditPanel {
     private record Cell(int index, RecipeTypeDescriptor.SlotDef def, boolean add) {}
 
     /**
-     * Celdas de una seccion de la maquina, igual que el editor completo: la ranura fija k es el
-     * slot k (vacio si no hay); lo que sobra va a la ranura repetible, que ademas ofrece "+".
+     * Cells of a machine section, like the full editor: fixed slot k is slot k (empty if absent);
+     * anything extra goes to the repeatable slot, which also offers "+".
      */
     private List<Cell> machineCells(List<RecipeData.MachineSlot> slots, boolean outputs) {
         List<RecipeTypeDescriptor.SlotDef> defs = defs(outputs);
         List<Cell> cells = new ArrayList<>();
         if (defs.isEmpty()) {
             for (int i = 0; i < slots.size(); i++) cells.add(new Cell(i, null, false));
-            // sin ranuras declaradas: al menos una fila de huecos para agregar
+            // no declared slots: at least one row of gaps to add into
             for (int i = slots.size(); i < Math.max(slots.size() + 1, outputs ? 1 : 3) && i < MAX_LIST; i++) cells.add(new Cell(slots.size(), null, true));
             return cells;
         }
@@ -273,14 +272,14 @@ final class RecipeQuickEditPanel {
         return i < slots.size() ? slots.get(i) : null;
     }
 
-    // ---- layout de la tarjeta ----
+    // ---- card layout ----
 
     private int[] gridOf(int n, int maxCols) {
         int cols = Math.min(maxCols, Math.max(1, n));
         return new int[]{cols, Math.max(1, (n + cols - 1) / cols)};
     }
 
-    /** Calcula las cajas de slots; lo usan addWidgets, render y los clicks para que coincidan. */
+    /** Computes the slot boxes; used by addWidgets, render and clicks so they agree. */
     private void computeLayout() {
         boxes.clear();
         cardY = y + 46;
@@ -325,14 +324,14 @@ final class RecipeQuickEditPanel {
                 for (int i = 0; i < data.ingredients.size(); i++)
                     boxes.add(new Box(inX + (i % g[0]) * SLOT, inY + (i / g[0]) * SLOT, SLOT, Kind.INPUT, i, null, false));
             }
-            // sin forma la posicion no importa: cualquier celda vacia agrega
+            // shapeless, position doesn't matter: any empty cell adds
             case SHAPELESS -> {
                 int n = data.shapelessIngredients.size();
                 for (int i = 0; i < 9; i++)
                     boxes.add(new Box(inX + (i % 3) * SLOT, inY + (i / 3) * SLOT, SLOT, Kind.INPUT, i, null, i >= n));
             }
             case LIST -> {
-                // como la mesa sin forma: siempre las 9 celdas, las libres agregan
+                // like the shapeless table: always the 9 cells, the free ones add
                 int n = data.shapelessIngredients.size();
                 int total = Math.max(MAX_LIST, n);
                 for (int i = 0; i < total; i++)
@@ -419,7 +418,7 @@ final class RecipeQuickEditPanel {
         return -1;
     }
 
-    // ---- campos de la estacion (tiempo, energia, opciones...) ----
+    // ---- station fields (time, energy, options...) ----
 
     private List<RecipeTypeDescriptor.ExtraField> extraFields() {
         if (descriptor == null || descriptor.extraFields == null) return List.of();
@@ -578,7 +577,7 @@ final class RecipeQuickEditPanel {
         reinit(host);
     }
 
-    /** El resultado "visible" (grafo, avisos) sigue a la primera salida de item de la maquina. */
+    /** The "visible" result (graph, notices) follows the machine's first item output. */
     private void syncMachineOutput() {
         ItemStack out = mainOutput();
         data.output = out.isEmpty() ? ItemStack.EMPTY : out.copy();
@@ -612,7 +611,7 @@ final class RecipeQuickEditPanel {
         };
     }
 
-    /** Despues de reconstruir el grafo la receta guardada es otro Entry: se adopta sin perder el estado. */
+    /** After the graph is rebuilt the saved recipe is another Entry: it is adopted without losing state. */
     void adopt(RecipeIndex.Entry e) { entry = e; }
 
     private void openFullEditor(Screen host) {
@@ -621,7 +620,7 @@ final class RecipeQuickEditPanel {
         com.kve.client.gui.studio.KveStudioShell.openRecipe(from, d, removal);
     }
 
-    // ---- dibujo ----
+    // ---- drawing ----
 
     void render(GuiGraphics g, Font font, int mx, int my) {
         if (!open) {
@@ -660,7 +659,7 @@ final class RecipeQuickEditPanel {
         drawStatus(g, font);
     }
 
-    /** Etiquetas de los campos de la estacion; devuelve el y que sigue. */
+    /** Labels of the station fields; returns the next y. */
     private int drawFields(GuiGraphics g, Font font, int ty) {
         List<RecipeTypeDescriptor.ExtraField> fields = extraFields();
         if (fields.isEmpty()) return ty;
@@ -688,7 +687,7 @@ final class RecipeQuickEditPanel {
 
     private void drawStationHeader(GuiGraphics g, Font font) {
         int hy = y + 19;
-        g.fill(x + PAD, hy, x + PAD + tw(), hy + 22, 0xFF0E1828);
+        g.fill(x + PAD, hy, x + PAD + tw(), hy + 22, KveGuiStyle.cardBg());
         g.renderOutline(x + PAD, hy, tw(), 22, KveGuiStyle.BORDER_SUBTLE);
         ItemStack station = entry != null ? entry.station : ItemStack.EMPTY;
         if (station == null || station.isEmpty()) station = new ItemStack(Items.CRAFTING_TABLE);
@@ -700,7 +699,7 @@ final class RecipeQuickEditPanel {
 
     private void drawCard(GuiGraphics g, Font font, int mx, int my) {
         int cx = x + PAD;
-        g.fill(cx, cardY, cx + tw(), cardY + cardH, 0xFF101A2A);
+        g.fill(cx, cardY, cx + tw(), cardY + cardH, KveGuiStyle.cardBg());
         g.renderOutline(cx, cardY, tw(), cardH, KveGuiStyle.BORDER_FIELD);
         if (shape == Shape.RITUAL) drawRing(g);
         for (Box b : boxes) drawBox(g, font, b, mx, my);
@@ -712,7 +711,7 @@ final class RecipeQuickEditPanel {
         }
     }
 
-    /** Circulo tenue que une las ofrendas, para que el anillo se lea como tal. */
+    /** Faint circle joining the offerings, so the ring reads as one. */
     private void drawRing(GuiGraphics g) {
         Box c = null;
         for (Box b : boxes) if (b.kind == Kind.CENTER) c = b;
@@ -722,13 +721,13 @@ final class RecipeQuickEditPanel {
         for (int a = 0; a < 72; a++) {
             double t = 2 * Math.PI * a / 72;
             int px = cx + (int) Math.round(Math.cos(t) * RING_R), py = cy + (int) Math.round(Math.sin(t) * RING_R);
-            g.fill(px, py, px + 1, py + 1, 0x704A3A6A);
+            g.fill(px, py, px + 1, py + 1, KveGuiStyle.withAlpha(KveGuiStyle.ACCENT_PURPLE, 0x70));
         }
     }
 
     private void drawBox(GuiGraphics g, Font font, Box b, int mx, int my) {
         boolean output = b.kind == Kind.OUTPUT || b.kind == Kind.MACHINE_OUT;
-        if (output) g.fill(b.x - 1, b.y - 1, b.x + b.size + 1, b.y + b.size + 1, 0xFF2A4A6A);
+        if (output) g.fill(b.x - 1, b.y - 1, b.x + b.size + 1, b.y + b.size + 1, KveGuiStyle.BORDER_SUBTLE);
         if (b.add) {
             RecipeSlotRenderer.drawSlot(g, font, b.x, b.y, b.size, ItemStack.EMPTY, mx, my);
             KveGuiStyle.drawCenteredTextSafe(g, "+", b.x + b.size / 2, b.y + (b.size - 8) / 2, KveGuiStyle.TEXT_MUTED);
@@ -736,7 +735,7 @@ final class RecipeQuickEditPanel {
         }
         switch (b.kind) {
             case CENTER -> {
-                g.fill(b.x - 2, b.y - 2, b.x + b.size + 2, b.y + b.size + 2, 0xFF6A4A8A);
+                g.fill(b.x - 2, b.y - 2, b.x + b.size + 2, b.y + b.size + 2, KveGuiStyle.ACCENT_PURPLE);
                 RecipeSlotRenderer.drawSlot(g, font, b.x, b.y, b.size, centerStack(), mx, my);
             }
             case OUTPUT -> RecipeSlotRenderer.drawSlot(g, font, b.x, b.y, b.size, data.output, mx, my);
@@ -753,10 +752,10 @@ final class RecipeQuickEditPanel {
         if (fluid) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 300);
-            g.fill(b.x + 1, b.y + b.size - 4, b.x + b.size - 1, b.y + b.size - 1, empty ? 0x803A7FD0 : 0xC03A7FD0);
+            g.fill(b.x + 1, b.y + b.size - 4, b.x + b.size - 1, b.y + b.size - 1, empty ? KveGuiStyle.withAlpha(KveGuiStyle.TEXT_INFO, 0x80) : KveGuiStyle.withAlpha(KveGuiStyle.TEXT_INFO, 0xC0));
             g.pose().popPose();
         }
-        if (empty && b.def != null && b.def.required) g.renderOutline(b.x, b.y, b.size, b.size, 0xFFB08040);
+        if (empty && b.def != null && b.def.required) g.renderOutline(b.x, b.y, b.size, b.size, KveGuiStyle.ACCENT_GOLD);
     }
 
     private static ItemStack displayOf(RecipeData.MachineSlot s) { return RecipeCardRenderer.machineIcon(s); }
@@ -787,7 +786,7 @@ final class RecipeQuickEditPanel {
         return null;
     }
 
-    /** Item bajo el mouse para el tooltip, o EMPTY. */
+    /** Item under the mouse for the tooltip, or EMPTY. */
     ItemStack hovered(double mx, double my) {
         if (!open || data == null) return ItemStack.EMPTY;
         Box b = boxAt(mx, my);
@@ -805,7 +804,7 @@ final class RecipeQuickEditPanel {
         return s == null || isEmptySlot(s) ? ItemStack.EMPTY : displayOf(s);
     }
 
-    /** Texto del tooltip para ranuras de estacion (nombre de la ranura, fluido, tag) o null. */
+    /** Tooltip text for station slots (slot name, fluid, tag) or null. */
     String hoveredDetail(double mx, double my) {
         if (!open || data == null) return null;
         Box b = boxAt(mx, my);
@@ -827,7 +826,7 @@ final class RecipeQuickEditPanel {
         return detail == null ? slotName : slotName + ": " + detail;
     }
 
-    /** Clic dentro del panel (true = consumido). Plegado: abre el panel. */
+    /** Click inside the panel (true = consumed). Collapsed: opens the panel. */
     boolean mouseClicked(Screen host, double mx, double my, int btn) {
         if (!contains(mx, my)) return false;
         if (!open) { open = true; reinit(host); return true; }
@@ -875,7 +874,7 @@ final class RecipeQuickEditPanel {
             }
             case MACHINE_IN -> {
                 RecipeData.MachineSlot slot = machineSlotOf(picked);
-                // una ofrenda nueva del ritual ocupa el siguiente puesto del anillo
+                // a new ritual offering takes the next place on the ring
                 if (shape == Shape.RITUAL && b.add) slot.ringSlot = b.index - firstOffering();
                 if (shape == Shape.RITUAL && centerMode == CenterMode.INPUT_SLOT) ensureSlot(data.machineInputs, 0);
                 RecipeData.MachineSlot old = ensureSlot(data.machineInputs, b.index);
@@ -895,7 +894,7 @@ final class RecipeQuickEditPanel {
         setStatus("", 0);
     }
 
-    /** Pone un fluido en la ranura, conservando la cantidad y la probabilidad que tenia. */
+    /** Puts a fluid in the slot, keeping its amount and chance. */
     private void setFluid(Box b, String fluidId) {
         if (fluidId == null || fluidId.isBlank()) return;
         List<RecipeData.MachineSlot> slots = b.kind == Kind.MACHINE_IN ? data.machineInputs : data.machineOutputs;
@@ -912,7 +911,7 @@ final class RecipeQuickEditPanel {
         setStatus("", 0);
     }
 
-    /** Rueda sobre un fluido: cambia su cantidad de a 100 mB (Shift: de a 1000). */
+    /** Wheel over a fluid: changes its amount by 100 mB (Shift: by 1000). */
     boolean mouseScrolled(Screen host, double mx, double my, double delta) {
         if (!open || data == null || !contains(mx, my)) return false;
         Box b = boxAt(mx, my);
@@ -927,7 +926,7 @@ final class RecipeQuickEditPanel {
         return true;
     }
 
-    /** Rellena con ranuras vacias hasta {@code index}, como hace el editor de maquinas. */
+    /** Pads with empty slots up to {@code index}, like the machine editor. */
     private static RecipeData.MachineSlot ensureSlot(List<RecipeData.MachineSlot> slots, int index) {
         while (slots.size() <= index) slots.add(new RecipeData.MachineSlot());
         return slots.get(index);
@@ -977,10 +976,10 @@ final class RecipeQuickEditPanel {
             case MACHINE_IN, MACHINE_OUT -> {
                 List<RecipeData.MachineSlot> slots = b.kind == Kind.MACHINE_IN ? data.machineInputs : data.machineOutputs;
                 if (b.index >= slots.size()) return;
-                // las ranuras fijas quedan vacias (no se corren las demas); las repetibles se quitan
+                // fixed slots are left empty (the others don't shift); repeatable ones are removed
                 if (b.def != null && !b.def.repeatable) slots.set(b.index, new RecipeData.MachineSlot());
                 else slots.remove(b.index);
-                // en el ritual el centro (entrada 0) no se recorta aunque este vacio
+                // in a ritual the center (input 0) is not trimmed even when empty
                 if (!(shape == Shape.RITUAL && centerMode == CenterMode.INPUT_SLOT && slots == data.machineInputs && slots.size() <= 1)) trimTrailingEmpty(slots);
                 if (b.kind == Kind.MACHINE_OUT) syncMachineOutput();
             }

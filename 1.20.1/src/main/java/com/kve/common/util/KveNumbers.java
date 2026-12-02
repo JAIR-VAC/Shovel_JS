@@ -10,7 +10,7 @@ public final class KveNumbers {
         return isWhole(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.4f", v);
     }
 
-    /** {@code 3.0 -> "3"}, {@code 0.4 -> "0.4"}, redondeado a {@code maxDecimals}. */
+    /** {@code 3.0 -> "3"}, {@code 0.4 -> "0.4"}, rounded to {@code maxDecimals}. */
     public static String trimmed(double v, int maxDecimals) {
         if (isWhole(v)) return String.valueOf((long) v);
         String s = String.format(Locale.ROOT, "%." + maxDecimals + "f", v);

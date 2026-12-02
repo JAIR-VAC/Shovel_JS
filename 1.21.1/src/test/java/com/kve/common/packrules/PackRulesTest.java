@@ -15,7 +15,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Reglas del pack: nombres, info JEI/REI, compostables, spawns y gamerules. */
+/** Pack rules: names, JEI/REI info, compostables, spawns and gamerules. */
 class PackRulesTest {
 
     @AfterEach

@@ -17,11 +17,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Crumble Horn y Transformation Powder de Twilight Forest. En 1.21.1 no son recetas sino
- * data maps de NeoForge: {@code data/twilightforest/data_maps/block/crumble_horn.json}
- * ({@code crumble_to}, {@code crumble_chance}) y
- * {@code data/twilightforest/data_maps/entity_type/transformation_powder.json} ({@code transform_to}).
- * Los data maps de varios datapacks se combinan, así que estas entradas se suman a las del mod.
+ * Twilight Forest's Crumble Horn and Transformation Powder. In 1.21.1 they aren't recipes but NeoForge data
+ * maps: {@code data/twilightforest/data_maps/block/crumble_horn.json} ({@code crumble_to},
+ * {@code crumble_chance}) and {@code data/twilightforest/data_maps/entity_type/transformation_powder.json}
+ * ({@code transform_to}). Data maps from several datapacks are merged, so these entries add to the mod's.
  */
 public final class TwilightDataMapExporter {
     private TwilightDataMapExporter() {}

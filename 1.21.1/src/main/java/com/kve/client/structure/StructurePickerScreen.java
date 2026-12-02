@@ -23,24 +23,15 @@ import java.util.function.Consumer;
 /**
  * Popup for picking a structure id, used by {@link StructureEditorScreen#doBrowse()}.
  * <p>
- * Unlike the generic {@code TagPresetPickerScreen} it replaces for this one
- * use (that screen is still used as-is for tag presets, which have no
- * meaningful visual), this picker renders a live 3D "tooltip render" of
- * whichever id is currently hovered/selected in the list, next to it - so
- * the player can see what a structure actually looks like before
- * committing to load it. The window is widened (vs the plain list popup)
- * specifically to make room for that render panel.
+ * Renders a live 3D preview of the id hovered/selected in the list, next to it, so the player can see
+ * what a structure looks like before loading it; the window is wider than a plain list popup to make
+ * room for that panel.
  * <p>
- * Loading is lazy and cached per id via {@link StructurePreviewCache}: only
- * the row currently under the mouse (or last clicked) is ever resolved off
- * disk, once, not the whole list up front.
+ * Loading is lazy and cached per id via {@link StructurePreviewCache}: only the row under the mouse
+ * (or last clicked) is read from disk, once.
  * <p>
- * {@link VirtualListWidget} (orden:
- * Recipe -&gt; Item -&gt; Mob -&gt; Enchantment -&gt; Effect -&gt; Fluid -&gt;
- * Biome -&gt; Tag preset -&gt; Structure). {@code ids} son plain ids
- * (namespace:path de estructura), sin displayName() separado - mismo shape que
- * Fluid/Biome/TagPreset, sin TagMatcher (las estructuras no tienen sistema de
- * tags navegable aca).
+ * Uses {@link VirtualListWidget} with plain ids (structure namespace:path), no separate display name
+ * and no tag matching (structures have no browsable tags here).
  */
 @OnlyIn(Dist.CLIENT)
 public class StructurePickerScreen extends Screen {
@@ -50,10 +41,8 @@ public class StructurePickerScreen extends Screen {
     private static final int ROWS_VISIBLE = 11;
     private static final int ROW_H = 14;
 
-    // 1.4: mismo patron "columna vecina se
-    // achica" que StructureChangeHistoryScreen - GUI_W queda fijo, pvW ya se calculaba como
-    // "GUI_W - LIST_W - 16" asi que el preview 3D se banca perfecto un
-    // ancho variable sin tocar nada mas.
+    // Same "neighbor column shrinks" layout as StructureChangeHistoryScreen: GUI_W stays fixed and pvW
+    // is "GUI_W - LIST_W - 16", so the 3D preview handles a variable width as is.
     private static final int LIST_W_DEFAULT = 150;
     private static final int LIST_W_MIN     = 110;
     private static final int LIST_W_MAX     = 220;

@@ -12,10 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * El editor de voxeles debe crecer/achicarse como el modo
- * mundo al colocar/romper, y el deshacer debe aguantar mucho mas que 20 pasos.
- */
+/** The voxel editor must grow/shrink like world mode when placing/breaking, and undo must hold far more than 20 steps. */
 @ExtendWith(MinecraftBootstrapExtension.class)
 class StructureVoxelGridEditTest {
 

@@ -25,14 +25,12 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Editor de los atributos que un item da puesto en un slot de
- * Curios/Accessories. Mismo patron de dialogo que {@link ItemCombatScreen}:
- * trabaja sobre una copia y devuelve el mapa (clave {@link SlotAttrMod#key()})
- * por un Consumer al confirmar. La aplicacion real la hace
- * {@code com.kve.common.itemrules.CurioAttributeEnforcer}.
+ * Editor for the attributes an item gives while worn in a Curios/Accessories slot. Same dialog pattern as
+ * {@link ItemCombatScreen}: works on a copy and returns the map (key {@link SlotAttrMod#key()}) through a
+ * Consumer on confirm. Applied by {@code com.kve.common.itemrules.CurioAttributeEnforcer}.
  * <p>
- * El campo "Slot" edita el slot de la fila seleccionada; sin seleccion, es el
- * slot que reciben las filas nuevas. Vacio = cualquier slot.
+ * The "Slot" field edits the selected row's slot; with no selection, it's the slot new rows get. Empty =
+ * any slot.
  */
 @OnlyIn(Dist.CLIENT)
 public class ItemCurioAttrScreen extends Screen {
@@ -243,7 +241,7 @@ public class ItemCurioAttrScreen extends Screen {
             SlotAttrMod m = rows.get(idx);
             int ry = listTop + i * ROW_H;
             boolean selected = m.key().equals(selectedKey);
-            if (selected) g.fill(x0 - 2, ry - 1, x0 + textW + 2, ry + 12, 0x40FFFFFF);
+            if (selected) g.fill(x0 - 2, ry - 1, x0 + textW + 2, ry + 12, KveGuiStyle.overlay(0x40));
             SlotAttrMod def = defaults.get(m.key());
             boolean isDefault = def != null && def.value == m.value && def.op == m.op;
             int color = selected ? KveGuiStyle.ACCENT_GOLD : isDefault ? KveGuiStyle.TEXT_LABEL : KveGuiStyle.th(0xFF8FE08F);

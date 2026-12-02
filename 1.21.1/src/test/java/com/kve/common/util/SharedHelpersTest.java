@@ -9,7 +9,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Helpers compartidos que reemplazaron las copias privadas por exporter. */
+/** Shared helpers used by every exporter. */
 class SharedHelpersTest {
 
     @Test

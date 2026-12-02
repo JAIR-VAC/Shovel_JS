@@ -70,7 +70,7 @@ public class EventTemplatePickerScreen extends Screen {
             int ry = rowY(i);
             boolean hov = KveGuiStyle.isHovered(mx, my, L + 6, ry, GUI_W - 12, ROW_H - 2);
             g.fill(L + 6, ry, L + GUI_W - 6, ry + ROW_H - 2, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
-            KveGuiStyle.drawTextSafe(g, Lang.get(tpl.nameKey), L + 12, ry + 3, GUI_W - 24, 0xFFFFFFFF);
+            KveGuiStyle.drawTextSafe(g, Lang.get(tpl.nameKey), L + 12, ry + 3, GUI_W - 24, KveGuiStyle.TEXT_STRONG);
             KveGuiStyle.drawTextSafe(g, Lang.get(tpl.descKey), L + 12, ry + 14, GUI_W - 24, KveGuiStyle.TEXT_LABEL);
         }
         if (scrollBar != null) scrollBar.render(g);

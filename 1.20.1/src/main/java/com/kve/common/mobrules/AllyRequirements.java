@@ -11,7 +11,7 @@ public final class AllyRequirements {
 
     private static final Map<String, Set<String>> ALLIES = new LinkedHashMap<>();
 
-    /** Registers a one-directional ally relationship: {@code entityId} won't fight {@code allyEntityId} (and, per {@link #areAllies()}, the reverse holds too regardless of which side registered it). Adds to whatever's already registered - call {@link #clear(String)}/{@link #clearAll()} first to replace rather than accumulate. */
+    /** Registers {@code entityId} as not fighting {@code allyEntityId} (and, per {@link #areAllies()}, the reverse too, whichever side registered it). Adds to what's already registered; call {@link #clear(String)}/{@link #clearAll()} first to replace. */
     public static void register(String entityId, String allyEntityId) {
         if (entityId == null || entityId.isBlank()) return;
         if (allyEntityId == null || allyEntityId.isBlank()) return;
@@ -19,7 +19,7 @@ public final class AllyRequirements {
         ALLIES.computeIfAbsent(entityId, k -> new LinkedHashSet<>()).add(allyEntityId);
     }
 
-    /** Removes every ally relationship registered FROM {@code entityId} (does not remove {@code entityId} from other mobs' lists - see {@link #areAllies()} for why that's still enough). */
+    /** Removes every ally relationship registered FROM {@code entityId} (not {@code entityId} from other mobs' lists; {@link #areAllies()} checks both directions). */
     public static void clear(String entityId) {
         ALLIES.remove(entityId);
     }
@@ -36,7 +36,7 @@ public final class AllyRequirements {
         return alliesOfB != null && alliesOfB.contains(a);
     }
 
-    /** Whether ANY entity has ally relationships registered - lets the enforcer's hook short-circuit instantly when the feature is unused. */
+    /** Whether any entity has ally relationships registered, so the enforcer's hook can return immediately when the feature is unused. */
     public static boolean anyRegistered() {
         return !ALLIES.isEmpty();
     }

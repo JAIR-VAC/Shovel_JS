@@ -3,7 +3,7 @@ package com.kve.common.util;
 public final class JsStrings {
     private JsStrings() {}
 
-    /** Contenido escapado para ir DENTRO de comillas simples ({@code 'aca'}); null -> "". */
+    /** Escaped content to go INSIDE single quotes ({@code 'here'}); null -> "". */
     public static String escape(String s) {
         if (s == null) return "";
         StringBuilder out = new StringBuilder(s.length() + 8);
@@ -22,12 +22,12 @@ public final class JsStrings {
         return out.toString();
     }
 
-    /** Literal completo entre comillas simples: {@code it's} -> {@code 'it\'s'}; null -> {@code ''}. */
+    /** Full single-quoted literal: {@code it's} -> {@code 'it\'s'}; null -> {@code ''}. */
     public static String quote(String s) {
         return "'" + escape(s) + "'";
     }
 
-    /** Literal entre comillas dobles, para los pocos generadores que emiten {@code "..."}; null -> {@code ""}. */
+    /** Double-quoted literal, for the few generators that emit {@code "..."}; null -> {@code ""}. */
     public static String quoteDouble(String s) {
         if (s == null) return "\"\"";
         StringBuilder out = new StringBuilder(s.length() + 8).append('"');

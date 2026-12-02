@@ -24,7 +24,7 @@ public final class KveClientSettings {
     public static final String CONFIRM_DISCARDS = "confirm_discards";
     public static final String REVIEW_BEFORE_APPLY = "review_before_apply";
     public static final String AUTO_RELOAD          = "auto_reload";
-    /** Con el editor abierto, no dibujar el mundo detras del Studio. Activado por defecto. */
+    /** With the editor open, don't draw the world behind the Studio. On by default. */
     public static final String EDITOR_POWER_SAVER   = "editor_power_saver";
     public static final String EDITOR_FPS_LIMIT     = "editor_fps_limit";
     public static final String SHOW_WAS_HINT        = "show_was_hint";
@@ -36,15 +36,15 @@ public final class KveClientSettings {
 
     public static final String HIDE_INVENTORY_BUTTON = "hide_inventory_button";
 
-    /** Oculta el boton "KVE" que KveJeiPlugin/KveEmiPlugin dibujan junto a cada receta. Default false (visible). */
+    /** Hides the "KVE" button KveJeiPlugin/KveEmiPlugin draw next to each recipe. Default false (visible). */
     public static final String HIDE_VIEWER_BUTTON = "hide_viewer_button";
 
-    /** Eventos pasa a ser una funcion beta - oculta (pestania y menu) hasta prenderla en Ajustes. Default false. */
+    /** Events is a beta feature: hidden (tab and menu) until turned on in Settings. Default false. */
     public static final String BETA_EVENTS = "beta_events";
 
     public static boolean betaEventsEnabled() { return getOrDefault(BETA_EVENTS, false); }
 
-    /** Perfil elegido en la bienvenida (ver {@link UserPersona}); vacio = sin elegir. */
+    /** Profile chosen on the welcome screen (see {@link UserPersona}); empty = not chosen. */
     public static final String PERSONA = "persona";
 
     private static Map<String, String> cache = null;
@@ -54,13 +54,13 @@ public final class KveClientSettings {
         return cache;
     }
 
-    /** Returns the saved flag for {@code key}, or {@code fallback} if nothing was saved (first launch, or the entry predates this key). */
+    /** Returns the saved flag for {@code key}, or {@code fallback} if nothing was saved (first launch, or a file without this key). */
     public static boolean getOrDefault(String key, boolean fallback) {
         String v = map().get(key);
         return v != null ? Boolean.parseBoolean(v.trim()) : fallback;
     }
 
-    /** Valor de texto guardado para {@code key} (ej. {@link #PERSONA}), o {@code fallback}. */
+    /** Saved text value for {@code key} (e.g. {@link #PERSONA}), or {@code fallback}. */
     public static String getString(String key, String fallback) {
         String v = map().get(key);
         return v != null ? v : fallback;
@@ -71,7 +71,7 @@ public final class KveClientSettings {
         save();
     }
 
-    /** Saves {@code value} for {@code key} and flushes immediately - same "fine to call from a button handler, not from render()" rule as PanelLayoutStore#put. */
+    /** Saves {@code value} for {@code key} and flushes immediately: fine to call from a button handler, not from render() (same rule as PanelLayoutStore#put). */
     public static void put(String key, boolean value) {
         map().put(key, String.valueOf(value));
         save();

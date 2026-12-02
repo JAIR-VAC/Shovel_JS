@@ -138,23 +138,18 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private Screen returnScreen = null;
 
-    // KveStudioShell migration (, "Recipes" tab - mismo patron
-    // que LootTableEditorScreen/TagEditorScreen): true mientras esta tab
-    // vive DENTRO de un KveStudioShell (asignada via el overload
-    // KveStudioTab#init(x,y,w,h)), false en modo standalone (init sin
-    // argumentos). hostedW guarda el ultimo ancho que el shell asigno, para
-    // que refresh (ver mas abajo) pueda recalcular GUI_W sin volver a
-    // pedirselo al shell.
+    // True while this tab lives inside a KveStudioShell (set through KveStudioTab#init(x,y,w,h)),
+    // false standalone. hostedW keeps the last width the shell assigned so refresh can recompute
+    // GUI_W without asking the shell again.
     private boolean hosted = false;
     private int hostedW = 0;
     private int hostedH = 0;
 
     private boolean machineMode = false;
     private MachineRecipeEditScreen embeddedMachine = null;
-    // Rectangulo que buildWidgets() le asigno a embeddedMachine la ultima
-    // vez - mouseClicked()/mouseDragged()/mouseScrolled() lo usan para decidir si
-    // un evento de mouse va al editor embebido o a la lista/browser de esta
-    // misma pantalla (que sigue interactiva al lado, igual que en el HTML).
+    // Rectangle buildWidgets() last assigned to embeddedMachine: mouseClicked()/mouseDragged()/
+    // mouseScrolled() use it to decide whether a mouse event goes to the embedded editor or to the
+    // list/browser of this screen, which stays interactive next to it.
     private int machineAreaX, machineAreaY, machineAreaW, machineAreaH;
 
     private boolean pendingListenerRegistered = false;
@@ -176,7 +171,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         this.pendingRemovalId = originalIdToRemove;
     }
 
-    /** Fluent setter so callers can send "Volver" back to a specific screen (defaults to KveStudioShell). */
+    /** Fluent setter so callers can send "Back" to a specific screen (defaults to KveStudioShell). */
     public CraftEditorScreen withReturnScreen(Screen s) {
         this.returnScreen = s;
         return this;
@@ -184,7 +179,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     public Screen returnScreen() { return returnScreen; }
 
-    /** Ancho minimo que necesita alojado (cambia con el modo y el tipo); valido despues de init. */
+    /** Minimum width it needs when hosted (depends on mode and type); valid after init. */
     public int minHostedWidth() { return font == null ? GUI_W_MIN : computeMinGuiW(); }
 
     public void loadExternalRecipe(RecipeData data, String originalIdToRemove) {
@@ -204,7 +199,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     }
 
     private void openRecipeTree() {
-        // en modo maquina el grafo sale del borrador del editor de maquina, no de la grilla normal
+        // in machine mode the graph comes from the machine editor's draft, not from the normal grid
         boolean fromMachine = machineMode && embeddedMachine != null;
         ItemStack source = fromMachine ? embeddedMachine.primaryOutputItem() : outputSlot;
         ItemStack root = source != null && !source.isEmpty() ? source.copy() : ItemStack.EMPTY;
@@ -235,10 +230,10 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
-    /** Counterpart to the registration in init - see pendingListenerRegistered's comment above. Screen#removed runs exactly once, when Minecraft actually swaps away from this screen (unlike init, which reruns on every tab switch). */
+    /** Counterpart to the registration in init - see pendingListenerRegistered. Screen#removed runs exactly once, when Minecraft actually swaps away from this screen (unlike init, which reruns on every tab switch). */
     @Override
     public void removed() {
         PendingChangeManager.removeListener(pendingListener);
@@ -266,7 +261,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     private int computeMinGuiW() {
         if (machineMode || isCombo()) return GUI_W_MIN;
 
-        int ex0 = LIST_W + GRID_OX; // = gox() - L, sin depender de GUI_W (evita la circularidad de outX()/gox())
+        int ex0 = LIST_W + GRID_OX; // = gox() - L, without depending on GUI_W (avoids the outX()/gox() circularity)
         int contentEnd = ex0;
 
         String craftModeLbl = Lang.get("gui.kve.recipe.mode.craft");
@@ -303,9 +298,8 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
         if (hosted) return Math.max(headerLeftEnd, contentMin);
 
-        // Standalone: header tambien trae "Aplicar (N)"/"Descartar (N)" ancladas al borde derecho -
-        // mismo calculo de discardX/applyX que buildWidgets() ya hace, para que este piso nunca
-        // termine mas angosto que lo que ese bloque realmente necesita.
+        // Standalone, the header also holds "Apply (N)"/"Discard (N)" anchored to the right edge, with
+        // the same discardX/applyX math as buildWidgets(), so this floor is never narrower than that block.
         int pendCount = PendingChangeManager.size();
         String applyLbl = pendCount > 0 ? Lang.get("gui.kve.pending.apply") + " (" + pendCount + ")" : Lang.get("gui.kve.pending.apply");
         String discardLbl = pendCount > 0 ? Lang.get("gui.kve.pending.discard") + " (" + pendCount + ")" : Lang.get("gui.kve.pending.discard");
@@ -316,12 +310,9 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     protected void init() {
-        // (mismo patron que LootTableEditorScreen/
-        // TagEditorScreen - ver KveStudioShell#reclaimIfHosted() Javadoc):
-        // si esto se esta reabriendo porque un picker interno hizo
-        // minecraft.setScreen(this) para "volver" y esta tab sigue siendo
-        // la tab activa de un KveStudioShell vivo, reabrir el shell en vez
-        // de reconstruirse standalone/centrada.
+        // If this reopens because an inner picker called minecraft.setScreen(this) to return and this tab
+        // is still the active tab of a live KveStudioShell, reopen the shell instead of rebuilding
+        // standalone (see KveStudioShell#reclaimIfHosted()).
         if (KveStudioShell.reclaimIfHosted(this, returnScreen)) return;
         if (!pendingListenerRegistered) {
             PendingChangeManager.addListener(pendingListener);
@@ -335,12 +326,9 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         buildWidgets();
     }
 
-    // KveStudioShell migration - overload piloto identico al que
-    // LootTableEditorScreen/TagEditorScreen ya tienen: reemplaza SOLO el
-    // origen de coordenadas (L/T/GUI_W) por el rectangulo que el shell
-    // asigna a esta tab. El resto de buildWidgets() no se toca (ya es
-    // relativo a L/T/GUI_W/LIST_W, nunca a width/height de Screen). El
-    // init de Screen de arriba queda intacto para el modo standalone.
+    // Hosted overload: only replaces the coordinate origin (L/T/GUI_W) with the rectangle the shell
+    // assigns to this tab. buildWidgets() is already relative to L/T/GUI_W/LIST_W, never to the
+    // Screen width/height.
     @Override
     public void init(int x0, int y0, int w, int h) {
         if (this.minecraft == null) {
@@ -428,11 +416,11 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private void switchTab(Tab t) { activeTab = t; refresh(); }
 
-    /** ESC should behave like the "<- Volver" button here, not close the whole GUI. */
+    /** ESC behaves like the "Back" button here, not like closing the whole GUI. */
     @Override
     public void onClose() { goBack(); }
 
-    /** X del boton "Aplicar" de la barra de arriba cuando el editor esta suelto (mismo calculo que buildWidgets). */
+    /** X of the top bar "Apply" button when the editor is standalone (same math as buildWidgets). */
     private int standaloneApplyX() {
         int pendCount = PendingChangeManager.size();
         String applyLbl = pendCount > 0 ? Lang.get("gui.kve.pending.apply") + " (" + pendCount + ")" : Lang.get("gui.kve.pending.apply");
@@ -452,7 +440,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         existingBtn.setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.edit_existing_tooltip")));
         addRenderableWidget(existingBtn);
 
-        // el editor se reconstruye al volver de cada picker: la lista no debe volver arriba
+        // the editor rebuilds after returning from each picker: the list must not jump back to the top
         int keepScroll = recipeScrollBar != null ? recipeScrollBar.getScroll() : 0;
         recipeScrollBar = new ScrollBar(L + LIST_W - 10, leftListTopY() + 1, listRows() * ROW_H, recipeList.size(), listRows());
         recipeScrollBar.setScroll(keepScroll);
@@ -467,39 +455,38 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         Button sortBtn = addRenderableWidget(btn("\u21C5", L + LIST_W - 18, T + 44, 16, 11, this::cycleListSort));
         sortBtn.setTooltip(Tooltip.create(Component.literal(Lang.get("gui.kve.recipe.sort." + listSort.name().toLowerCase(java.util.Locale.ROOT)))));
 
-        // Fila A: modo y tipo de receta juntos. Fila B: id, deshacer/rehacer y recientes.
+        // Row A: mode and recipe type, each one choice out of a few. Row B: id, undo/redo and recents.
         int rowA = T + 16, rowB = T + 30, right = L + GUI_W - 4;
         String craftModeLbl = Lang.get("gui.kve.recipe.mode.craft");
         String machineModeLbl = Lang.get("gui.kve.recipe.machine");
-        Button craftModeBtn = addRenderableWidget(btn(craftModeLbl, ex, rowA, 0, 12,
-                () -> { if (machineMode) { machineMode = false; refresh(); } }));
-        craftModeBtn.active = machineMode;
-        int machineModeX = ex + KveGuiStyle.btnWidth(craftModeLbl) + KveGuiStyle.BTN_GAP;
-        Button machineModeBtn = addRenderableWidget(btn(machineModeLbl, machineModeX, rowA, 0, 12,
-                () -> { if (!machineMode) openMachineEditor(); }));
-        machineModeBtn.active = !machineMode;
-        int rowAEnd = machineModeX + KveGuiStyle.btnWidth(machineModeLbl);
+        com.kve.client.gui.KveSegmented modeSeg = new com.kve.client.gui.KveSegmented(ex, rowA, 0,
+                List.of(craftModeLbl, machineModeLbl), machineMode ? 1 : 0, i -> {
+                    if (i == 1 && !machineMode) openMachineEditor();
+                    else if (i == 0 && machineMode) { machineMode = false; refresh(); }
+                });
+        addRenderableWidget(modeSeg);
+        int rowAEnd = ex + modeSeg.getWidth();
 
         typeLabelX = -1;
         if (!machineMode) {
             typeLabelX = rowAEnd + 12;
             int tx = typeLabelX + font.width(Lang.get("gui.kve.recipe.type_prefix")) + 4;
-            String shapedLbl = Lang.get("gui.kve.recipe.type.shaped");
-            String shapelessLbl = Lang.get("gui.kve.recipe.type.shapeless");
-            String otherLbl = otherModsButtonLabel();
-            addRenderableWidget(KveGuiStyle.smartBtn(tx, rowA, 0, shapedLbl, b -> setType(RecipeData.RecipeType.VANILLA_SHAPED))
-                    .withSelected(selType == RecipeData.RecipeType.VANILLA_SHAPED));
-            tx += KveGuiStyle.btnWidth(shapedLbl) + KveGuiStyle.BTN_GAP;
-            addRenderableWidget(KveGuiStyle.smartBtn(tx, rowA, 0, shapelessLbl, b -> setType(RecipeData.RecipeType.VANILLA_SHAPELESS))
-                    .withSelected(selType == RecipeData.RecipeType.VANILLA_SHAPELESS));
-            tx += KveGuiStyle.btnWidth(shapelessLbl) + KveGuiStyle.BTN_GAP;
-            addRenderableWidget(KveGuiStyle.smartBtn(tx, rowA, 0, otherLbl, b -> openRecipeTypePicker())
-                    .withSelected(isCustomMod() || isEcType()));
-            rowAEnd = tx + KveGuiStyle.btnWidth(otherLbl);
+            List<String> typeLbls = List.of(Lang.get("gui.kve.recipe.type.shaped"),
+                    Lang.get("gui.kve.recipe.type.shapeless"), otherModsButtonLabel());
+            int typeSel = selType == RecipeData.RecipeType.VANILLA_SHAPED ? 0
+                    : selType == RecipeData.RecipeType.VANILLA_SHAPELESS ? 1 : 2;
+            com.kve.client.gui.KveSegmented typeSeg = new com.kve.client.gui.KveSegmented(tx, rowA, 0, typeLbls, typeSel, i -> {
+                if (i == 0) setType(RecipeData.RecipeType.VANILLA_SHAPED);
+                else if (i == 1) setType(RecipeData.RecipeType.VANILLA_SHAPELESS);
+                else openRecipeTypePicker();
+            }).withReselect(true);
+            typeSeg.setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.type_seg_tooltip")));
+            addRenderableWidget(typeSeg);
+            rowAEnd = tx + typeSeg.getWidth();
         }
 
-        // Herramientas de toda tu coleccion (no de la receta abierta): en la franja del titulo,
-        // a la derecha, siempre en el mismo lugar y con la altura de las pestanias.
+        // Tools for your whole collection (not the open recipe): in the title strip, on the right,
+        // always in the same place and at the height of the tabs.
         String multiLbl = Lang.get("gui.kve.recipe.multi.btn"), treeLbl = Lang.get("gui.kve.recipe.tree.btn"),
                 shareLbl = Lang.get("gui.kve.subset.share.btn");
         int toolsRight = hosted ? L + GUI_W - 4 : standaloneApplyX() - 8;
@@ -515,8 +502,8 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         tx += KveGuiStyle.btnWidth(treeLbl) + KveGuiStyle.BTN_GAP;
         addRenderableWidget(btn(shareLbl, tx, T + 2, 0, 11, () -> minecraft.setScreen(new RecipeShareScreen(this))))
                 .setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.icon.share_desc")));
-        // Los conflictos son entre tus recetas: el aviso va pegado debajo de esa lista.
-        // tambien con solo recetas de mismo resultado: es informativo, sin el color de aviso
+        // Conflicts are between your recipes, so the notice sits right below that list. With only
+        // same-result recipes it is informational, without the warning color.
         if (conflictCount > 0) {
             KvePlateButton cBtn = new KvePlateButton(L + 2, conflictBtnY(), LIST_W - 4, CONFLICT_BTN_H,
                     Component.literal("⚠ " + Lang.get("gui.kve.conflict.button", conflictCount)), b -> openRecipeConflicts()).withWarning(true);
@@ -532,19 +519,22 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
         recentsX = -1;
         if (!machineMode) {
-            int idW = Math.max(90, Math.min(175, rowBLimit - ex - 40));
+            int idW = Math.max(90, Math.min(160, rowBLimit - ex - 40));
             recipeIdBox = new KveScaledEditBox(font, ex, rowB + 1, idW, 11, Lang.c("gui.kve.recipe_id"));
             recipeIdBox.setMaxLength(64);
             recipeIdBox.setHint(Component.literal(Lang.get("gui.kve.recipe.id_hint")));
+            shownIdHint = null;
             addRenderableWidget(recipeIdBox);
             int urx = ex + idW + 8;
-            Button undoBtn = addRenderableWidget(btn("\u21B6", urx, rowB, 16, 12, this::undoGrid));
+            String undoLbl = Lang.get("gui.kve.recipe.undo_short"), redoLbl = Lang.get("gui.kve.recipe.redo_short");
+            int undoW = KveGuiStyle.btnWidth(undoLbl), redoW = KveGuiStyle.btnWidth(redoLbl);
+            Button undoBtn = addRenderableWidget(btn(undoLbl, urx, rowB, undoW, 12, this::undoGrid));
             undoBtn.active = undoStack.canUndo();
             undoBtn.setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.undo_tooltip")));
-            Button redoBtn = addRenderableWidget(btn("\u21B7", urx + 18, rowB, 16, 12, this::redoGrid));
+            Button redoBtn = addRenderableWidget(btn(redoLbl, urx + undoW + 2, rowB, redoW, 12, this::redoGrid));
             redoBtn.active = undoStack.canRedo();
             redoBtn.setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.redo_tooltip")));
-            int palX = urx + 36 + 12 + font.width(Lang.get("gui.kve.recipe.recents_label")) + 4;
+            int palX = urx + undoW + redoW + 2 + 12 + font.width(Lang.get("gui.kve.recipe.recents_label")) + 4;
             if (palX + RecentItems.MAX * 12 <= rowBLimit) recentsX = palX;
         }
 
@@ -615,18 +605,33 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
                 outIncBtn.setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.output_inc_tooltip")));
             }
 
-            // Principales a la izquierda (Guardar destacado); Limpiar/Borrar a la derecha, lejos de Guardar.
+            // Main actions on the left (Save highlighted); Clear/Delete on the right, away from Save.
             int by = T + GUI_H - BOTTOM_ROW_OFF;
             KveGuiStyle.ButtonRow row = new KveGuiStyle.ButtonRow(ex, by, right + 2);
-            // misma fila que el resto de editores, todo con texto; Herramientas y Limpiar en "Mas"
+            // same row as the other editors, all with text; Tools and Clear go in "More"
             KveGuiStyle.ActionBar bar = new KveGuiStyle.ActionBar(row, this::addRenderableWidget);
             bar.primary(Lang.get("gui.kve.btn.save"), b -> saveRecipe()).setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.save_tooltip")));
             bar.button(Lang.get("gui.kve.btn.preview"), b -> previewRecipe());
             bar.button(Lang.get("gui.kve.btn.duplicate"), b -> duplicateRecipe());
             bar.enabled(draftEnabled, b -> toggleDraftEnabled());
-            bar.more(Lang.get("gui.kve.recipe.tools2.btn"), () -> minecraft.setScreen(new CraftToolsScreen(this)))
+            bar.more(Lang.get("gui.kve.recipe.tools2.templates"), () -> minecraft.setScreen(new CraftToolsScreen(this).onTemplates()),
+                            gridToolsAvailable())
+                    .more(Lang.get("gui.kve.recipe.tools2.reverse"), () -> {
+                        if (reverseAvailable()) toolReverse();
+                        else flash("\u26a0 " + Lang.get("gui.kve.recipe.reverse_unavailable"));
+                    })
+                    .more(Lang.get("gui.kve.recipe.tools2.copy_js"), this::toolCopyJs)
+                    .more(Lang.get("gui.kve.recipe.tools2.btn"), () -> minecraft.setScreen(new CraftToolsScreen(this)))
                     .more(Lang.get("gui.kve.recipe.clear_grid"), () -> clearGrid());
             bar.end(() -> deleteRecipe());
+
+            int[] cp = codePanelRect();
+            if (cp != null) {
+                com.kve.client.gui.KveToggle codeToggle = com.kve.client.gui.KveToggle.of(cp[0], cp[1],
+                        Lang.get("gui.kve.recipe.live_code"), showCode, v -> showCode = v);
+                codeToggle.setTooltip(Tooltip.create(Lang.c("gui.kve.recipe.live_code_tooltip")));
+                addRenderableWidget(codeToggle);
+            }
         } else {
             machineAreaX = ex;
             machineAreaY = T + 31;
@@ -642,7 +647,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private void initRemove() {
         removeTab.initWidgets(this::addRenderableWidget, L + LIST_W + GRID_OX, T, L + GUI_W - 2, T + GUI_H - BOTTOM_ROW_OFF);
-        // buscador de recetas quitadas y en cola, en el mismo lugar que el de la pestania de recetas
+        // search for removed and queued recipes, in the same place as the recipes tab search
         EditBox removeSearch = new KveScaledEditBox(font, L + 2, T + 44, LIST_W - 4, 11, Component.literal(Lang.get("gui.kve.remove.search_hint")));
         removeSearch.setMaxLength(64);
         removeSearch.setValue(removeTab.filter);
@@ -834,7 +839,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private boolean isVariableGridCustomJson() { return RecipeGridRules.isVariableGridCustomJson(selType, selCustomTypeId); }
 
-    /** Firma del borrador al cargarlo o guardarlo; si cambio, hay algo sin guardar. "" = siempre sin guardar. */
+    /** Signature of the draft when loaded or saved; if it changed there is something unsaved. "" = always unsaved. */
     private String draftBaseline = null;
 
     private String draftSignature() {
@@ -849,7 +854,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         return !draftSignature().equals(draftBaseline);
     }
 
-    /** Corre {@code action} directo, o despues de confirmar que se descartan los cambios sin guardar. */
+    /** Runs {@code action} directly, or after confirming that unsaved changes are discarded. */
     private void confirmDiscardThen(Runnable action) {
         if (!hasUnsavedDraft()) { action.run(); return; }
         minecraft.setScreen(new KveConfirmScreen(
@@ -862,7 +867,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     }
 
     private void startNew() {
-        // en modo maquina "Nuevo" vacia el editor de maquina y conserva la estacion elegida
+        // in machine mode "New" clears the machine editor and keeps the chosen station
         if (machineMode && embeddedMachine != null) {
             String type = embeddedMachine.draftTypeId();
             pendingRemovalId = null;
@@ -906,7 +911,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     private String pendingExtraJsonToLoad = "";
     private String pendingAddonToggleLabel = null;
     private String pendingAddonWarning = null;
-    /** Rect {btnX,btnY,btnW,btnH} del boton "Aceptar" de {@link #pendingAddonWarning}, recalculado cada frame en render - null cuando no hay aviso mostrandose (ningun rect que hit-testear en mouseClicked()). */
+    /** Rect {btnX,btnY,btnW,btnH} of the "OK" button of {@link #pendingAddonWarning}, recomputed every frame in render; null when no warning is shown. */
     private int[] pendingAddonWarningBtn = null;
 
     private void loadRecipe(RecipeData d) {
@@ -952,12 +957,9 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     }
 
     private int shapelessMaxCols() {
-        // GUI_W en este punto puede venir de la receta ANTERIOR (mas chica,
-        // ver computeMinGuiW() - piso dinamico al contenido) todavia sin
-        // recalcular para la nueva - usar GUI_W_MIN como piso de referencia
-        // aca preserva la misma capacidad de columnas que esta pantalla
-        // siempre tuvo, en vez de encoger de mas un shapeless grande solo
-        // porque la ventana llegaba angosta de una receta chica anterior.
+        // GUI_W may still come from the PREVIOUS (smaller) recipe here, not yet recomputed (see
+        // computeMinGuiW()); using GUI_W_MIN as the floor keeps the usual column capacity instead of
+        // shrinking a large shapeless recipe because the window arrived narrow.
         int refW = Math.max(GUI_W, GUI_W_MIN);
         return (refW - LIST_W - GRID_OX - 22 - 18 - 4) / MIN_SLOT_PX;
     }
@@ -1003,16 +1005,15 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * Called back by {@link MachineRecipeEditScreen} once IT has staged the
-     * removal itself (mirroring what {@link #saveRecipe()} does for this
-     * screen's own recipes), so the flag doesn't linger and get reused/
-     * double-staged if the player reopens this screen for something else.
+     * Called back by {@link MachineRecipeEditScreen} once it has staged the removal itself (like
+     * {@link #saveRecipe()} does for this screen's own recipes), so the flag doesn't linger and get
+     * staged twice if the player reopens this screen for something else.
      */
     public void clearPendingRemovalId() {
         pendingRemovalId = null;
     }
 
-    /** Encola quitar una receta de vanilla o de un mod y muestra la pestania Quitar (lo usa el editor de maquinas). */
+    /** Queues removing a vanilla or modded recipe and shows the Remove tab (used by the machine editor). */
     public void queueVanillaRemoval(String id) {
         removeTab.queueRemove(id);
         switchTab(Tab.REMOVE);
@@ -1180,11 +1181,9 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     }
 
     /**
- * al
-     * guardar una receta de mesa de crafteo, avisa si alguna receta que ya
-     * existe acepta exactamente la misma grilla con otro resultado - en el
-     * juego solo una de las dos ganaria. Solo avisa (nunca bloquea el
-     * guardado); ver RecipeConflictFinder#conflictsWithGrid().
+     * When a crafting table recipe is saved, warns if an existing recipe accepts exactly the same grid
+     * with another result: in game only one of them wins. Only warns, never blocks saving; see
+     * RecipeConflictFinder#conflictsWithGrid().
      */
     private void warnIfConflicts(RecipeData d, String removalId) {
         List<ItemStack> grid9 = RecipeGridRules.craftingGrid9(selType, gridSlots, gridW, gridH);
@@ -1226,7 +1225,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         minecraft.setScreen(new RecipePreviewScreen(this, d.recipeId, script));
     }
 
-    /** Tope de la cantidad del resultado: el stack maximo del item (un pico no sale de a 64). */
+    /** Cap for the result amount: the item's max stack size (a pickaxe doesn't come out 64 at a time). */
     private int outputMax() { return outputSlot.isEmpty() ? 64 : Math.max(1, outputSlot.getMaxStackSize()); }
 
     private void bumpOutputCount(int dir) {
@@ -1300,9 +1299,73 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private void flash(String msg) { savedMsg = msg; savedAt = System.currentTimeMillis(); }
 
+    /** Largest slot of a 3x3 (or smaller) grid; bigger grids keep the compact size. */
+    private static final int MAX_SLOT_PX = 30;
+
     private int slotPx() {
         if (gridW <= 0) return 18;
-        return Math.max(10, Math.min(18, GRID_PX / Math.max(gridW, gridH)));
+        int n = Math.max(gridW, gridH);
+        if (n > 3) return Math.max(10, Math.min(18, GRID_PX / n));
+        // the grid is what gets edited: it takes the room down to the action row, leaving the
+        // output, its amount and the code panel to the right
+        int availH = (T + GUI_H - BOTTOM_ROW_OFF - 16) - goy();
+        int availW = (L + GUI_W - 6 - CODE_PANEL_MIN_W) - gox() - 22 - 70;
+        int fit = Math.min(availH / gridH, availW / gridW);
+        return Math.max(18, Math.min(MAX_SLOT_PX, fit));
+    }
+
+    // ---- Live code panel: the KubeJS that Save would write, refreshed with the live validation ----
+    private static final int CODE_PANEL_MIN_W = 150;
+    private static boolean showCode = true;
+    private List<String> liveCode = List.of();
+
+    /** {x0, y0, x1, y1} of the code panel (its toggle on top), or null when there is no room. */
+    private int[] codePanelRect() {
+        if (machineMode || isCombo() || activeTab != Tab.RECIPES) return null;
+        boolean extraRow = isCustomMod() || (KVEConfig.isExtendedCraftingActive() && isEcTableType());
+        int x0 = outX() + 72;
+        int x1 = L + GUI_W - 6;
+        int y0 = Math.max(goy(), T + (extraRow ? 116 : 84));
+        int y1 = T + GUI_H - BOTTOM_ROW_OFF - 4;
+        if (x1 - x0 < CODE_PANEL_MIN_W || y1 - y0 < 60) return null;
+        return new int[]{x0, y0, x1, y1};
+    }
+
+    private void drawCodePanel(GuiGraphics g) {
+        int[] r = codePanelRect();
+        if (r == null || !showCode) return;
+        int top = r[1] + KveGuiStyle.BTN_H + 3;
+        g.fill(r[0], top, r[2], r[3], KveGuiStyle.cardBg());
+        g.renderOutline(r[0], top, r[2] - r[0], r[3] - top, KveGuiStyle.BORDER_FIELD);
+        int lineH = KveGuiStyle.rowHeight(10);
+        int y = top + 4;
+        if (liveCode.isEmpty()) {
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.live_code_empty"), r[0] + 4, y, r[2] - r[0] - 8, KveGuiStyle.TEXT_MUTED);
+            return;
+        }
+        for (int i = 0; i < liveCode.size(); i++) {
+            if (y + lineH > r[3] - 2) {
+                KveGuiStyle.drawTextSafe(g, "\u2026", r[0] + 4, y - lineH + 1, 12, KveGuiStyle.TEXT_MUTED);
+                break;
+            }
+            String line = liveCode.get(i);
+            int col = line.trim().startsWith("//") ? KveGuiStyle.TEXT_MUTED : KveGuiStyle.TEXT_PRIMARY;
+            KveGuiStyle.drawTextSafe(g, line, r[0] + 4, y, r[2] - r[0] - 8, col);
+            y += lineH;
+        }
+    }
+
+    /** Readable recipe type ("Crafting Table · Shaped"), never the enum name. */
+    private String typeDisplayName() {
+        ItemStack st = stationIcon();
+        String station = st.isEmpty() ? "" : st.getHoverName().getString();
+        String kind = switch (selType) {
+            case VANILLA_SHAPED, EC_TABLE_SHAPED, EC_ENDER_SHAPED, EC_FLUX_SHAPED -> Lang.get("gui.kve.recipe.type.shaped");
+            case VANILLA_SHAPELESS, EC_TABLE_SHAPELESS, EC_ENDER_SHAPELESS, EC_FLUX_SHAPELESS -> Lang.get("gui.kve.recipe.type.shapeless");
+            default -> "";
+        };
+        if (station.isEmpty()) return kind;
+        return kind.isEmpty() ? station : station + "  \u00b7  " + kind;
     }
 
     private boolean isNodeCanvas() {
@@ -1321,7 +1384,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     private int gox() { return L + LIST_W + GRID_OX; }
     private int goy() { return T + GRID_OY + (isVariableGridCustomJson() ? 14 : 0); }
 
-    /** Y de la fila de resize manual +/- (ver isVariableGridCustomJson()) - va SIEMPRE justo debajo de fCustomExtraJson (cty = T+72 en buildWidgets(), ver goy de arriba sobre por que isCustomMod() esta implicito aca), nunca en la misma fila. */
+    /** Y of the manual +/- resize row (see isVariableGridCustomJson()): always right below fCustomExtraJson (cty = T+72 in buildWidgets()), never on the same row. */
     private int gridResizeRowY() { return T + 86; }
 
     private int outX() {
@@ -1337,7 +1400,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private int secOutX() { return outX(); }
     private int secOutY() { return outY() + 36; }
-    // Herreria (smithing) no tiene salida secundaria - el slot extra se encimaba con la linea de coste.
+    // Smithing has no secondary output: the extra slot would overlap the cost line.
     private boolean secondaryOutputVisible() { return isCustomMod() && !isCombo() && !isPositionalCustomJson(); }
 
     @Override
@@ -1370,23 +1433,29 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         if (activeTab == Tab.RECIPES && !machineMode && isVariableGridCustomJson()) {
             int ex = L + LIST_W + GRID_OX;
             int gy = gridResizeRowY();
-            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.grid_cols_short") + " " + gridW, ex + 16, gy + 2, 88, 0xFFB8883A);
-            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.grid_rows_short") + " " + gridH, ex + 108, gy + 2, 88, 0xFFB8883A);
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.grid_cols_short") + " " + gridW, ex + 16, gy + 2, 88, KveGuiStyle.textHint());
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.grid_rows_short") + " " + gridH, ex + 108, gy + 2, 88, KveGuiStyle.textHint());
         }
 
         boolean flashShowing = savedAt > 0 && System.currentTimeMillis() - savedAt < 4000;
         if (flashShowing) {
-            int flashCol = savedMsg.startsWith("\u26a0") ? 0xFFFFAA55 : 0xFF66FF99;
+            int flashCol = savedMsg.startsWith("\u26a0") ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_OK;
             KveGuiStyle.drawCenteredTextSafe(g, savedMsg, L + GUI_W / 2, T + GUI_H - 9, flashCol);
         } else if (activeTab == Tab.RECIPES && !machineMode && !liveProblems.isEmpty()) {
             String msg = "\u26A0 " + liveProblems.get(0) + (liveProblems.size() > 1 ? " (+" + (liveProblems.size() - 1) + ")" : "");
-            KveGuiStyle.drawTextSafe(g, msg, L + LIST_W + GRID_OX, T + GUI_H - 9, GUI_W - LIST_W - GRID_OX - 4, 0xFFDD8844);
+            KveGuiStyle.drawTextSafe(g, msg, L + LIST_W + GRID_OX, T + GUI_H - 9, GUI_W - LIST_W - GRID_OX - 4, KveGuiStyle.TEXT_WARN);
+            if (my >= T + GUI_H - 11 && my < T + GUI_H && mx >= L + LIST_W + GRID_OX && mx < L + GUI_W - 4) {
+                List<Component> lines = new ArrayList<>();
+                lines.add(Component.literal(Lang.get("gui.kve.recipe.problems_title", liveProblems.size())).withStyle(ChatFormatting.GOLD));
+                for (String p : liveProblems) lines.add(Component.literal("\u2022 " + p));
+                g.renderComponentTooltip(font, lines, mx, my);
+            }
         } else {
             int pending = PendingChangeManager.size();
             String hint = pending > 0
                     ? Lang.get("gui.kve.recipe.pending_hint", pending)
                     : Lang.get("gui.kve.recipe.no_pending_hint");
-            KveGuiStyle.drawTextSafe(g, hint, L + LIST_W + GRID_OX, T + GUI_H - 9, GUI_W - LIST_W - GRID_OX - 4, 0xFFB8883A);
+            KveGuiStyle.drawTextSafe(g, hint, L + LIST_W + GRID_OX, T + GUI_H - 9, GUI_W - LIST_W - GRID_OX - 4, KveGuiStyle.textHint());
         }
 
         pendingAddonWarningBtn = KveGuiStyle.drawFloatingNotice(g, pendingAddonWarning,
@@ -1440,11 +1509,14 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         for (int i = 0; i < vis; i++) {
             Object item = list.get(i + scroll);
             String label;
+            String subLabel = null;
             boolean isSelected;
             if (activeTab == Tab.RECIPES) {
                 RecipeData r = (RecipeData) item;
                 String rid = r.recipeId != null ? r.recipeId : "?";
-                label = (CraftEditorState.isFavoriteRecipe(rid) ? "\u2605 " : "") + rid;
+                String name = r.output != null && !r.output.isEmpty() ? r.output.getHoverName().getString() : rid;
+                label = (CraftEditorState.isFavoriteRecipe(rid) ? "\u2605 " : "") + name;
+                if (!name.equals(rid)) subLabel = rid.contains(":") ? rid.substring(rid.indexOf(':') + 1) : rid;
                 isSelected = editing != null && rid.equals(editing.recipeId);
             } else {
                 label = (String) item;
@@ -1462,7 +1534,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
                 if (!r.enabled) color = KveGuiStyle.TEXT_MUTED;
             } else {
                 icon = com.kve.client.recipe.RecipeOutputLookup.outputOf(label);
-                color = 0xFFE0A090;
+                color = KveGuiStyle.errorSoft();
                 if (hov) {
                     KveGuiStyle.drawTextSafe(g, "\u21BA", textRight - 6, ry + 4, 8, KveGuiStyle.TEXT_OK);
                     textRight -= 10;
@@ -1470,12 +1542,18 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
             }
             MiniItemIcon.draw(g, lx + 3, ry + 3, 9, icon);
             KveGuiStyle.drawTextSafe(g, label, lx + 16, ry + 4, textRight - (lx + 16), color);
+            if (subLabel != null) {
+                int nameEnd = lx + 16 + KveGuiStyle.textWidth(label) + 5;
+                if (textRight - nameEnd >= 24) {
+                    KveGuiStyle.drawTextSafe(g, subLabel, nameEnd, ry + 4, textRight - nameEnd, KveGuiStyle.TEXT_MUTED);
+                }
+            }
         }
 
         if (activeTab == Tab.RECIPES && recipeScrollBar != null) recipeScrollBar.render(g);
         if (activeTab == Tab.REMOVE && removeTab.removeScrollBar != null) removeTab.removeScrollBar.render(g);
         if (activeTab == Tab.REMOVE) removeTab.drawLeftHeader(g, lx, T, LIST_W - 4);
-        // con el boton de conflictos debajo de la lista el contador lo tapaba; la barra ya muestra la posicion
+        // the conflicts button sits below the list, where the counter would be hidden; the scroll bar already shows the position
         if (list.size() > rows && !showsConflictBtn()) {
             KveGuiStyle.drawTextSafe(g, (scroll + 1) + "/" + (list.size() - rows + 1),
                     lx, y0 + rows * ROW_H + 1, 60, KveGuiStyle.th(0xFF556677));
@@ -1514,8 +1592,10 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         int iy = T + (extraRow ? 82 : 50);
         g.fill(ix - 2, iy - 2, ix + 18, iy + 18, KveGuiStyle.BG_FIELD);
         com.kve.client.gui.SafeItemRender.render(g, station, ix, iy);
+        // right-aligned under the icon, with the room the type line leaves free, instead of 56 px
         String name = station.getHoverName().getString();
-        KveGuiStyle.drawTextSafe(g, name, ix - 20, iy + 20, 56, KveGuiStyle.TEXT_MUTED);
+        int nameW = Math.min(KveGuiStyle.textWidth(name), 140);
+        KveGuiStyle.drawTextSafe(g, name, L + GUI_W - 6 - nameW, iy + 20, nameW + 1, KveGuiStyle.TEXT_MUTED);
     }
 
     private List<String> liveProblems = List.of();
@@ -1533,38 +1613,54 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         if (nowMs - liveProblemsAt >= LIVE_VALIDATION_INTERVAL_MS) {
             liveProblemsAt = nowMs;
             RecipeData draftNow = buildDraftRecipeData();
+            // An empty id is never a problem: Save makes one from the result. Show which one instead.
+            autoIdPreview = null;
+            if (draftNow.recipeId.isEmpty()) {
+                String outId = KubeJSExporter.itemId(draftNow.output);
+                if (outId != null) autoIdPreview = RecipeHelpers.suggestId(outId, RecipeDraftActions::recipeIdInUse);
+                draftNow.recipeId = autoIdPreview != null ? autoIdPreview : "auto";
+            }
+            syncIdHint();
             List<String> problems = new ArrayList<>(KubeJSExporter.validateRecipe(draftNow));
             problems.addAll(liveWarnings(draftNow));
             liveProblems = problems;
+            if (showCode) {
+                try {
+                    liveCode = List.of(KubeJSExporter.previewRecipeJS(draftNow).replace("\t", "  ").split("\n"));
+                } catch (Throwable t) {
+                    liveCode = List.of();
+                }
+            }
         }
 
         boolean typeMissing = isCustomMod() && selCustomTypeId.isEmpty();
         if (isCustomMod()) {
             String typeText = Lang.get("gui.kve.recipe.type_line",
                     selCustomTypeId.isEmpty() ? Lang.get("gui.kve.recipe.pick_type_prompt") : selCustomTypeId);
-            KveGuiStyle.drawTextSafe(g, typeText, ex, T + 59, (L + GUI_W - 6) - ex, typeMissing ? 0xFFFF6666 : 0xFFE0B07D);
+            KveGuiStyle.drawTextSafe(g, typeText, ex, T + 59, (L + GUI_W - 6) - ex, typeMissing ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.ACCENT_GOLD);
             if (!selCustomTypeId.isEmpty()) {
                 String status = com.kve.common.recipetype.RecipeTypeDescriptorRegistry.dedicatedCallStatusLine(selCustomTypeId);
                 if (!status.isEmpty()) {
                     int statusX = ex + font.width(typeText) + 10;
                     int maxW = (L + GUI_W - 6) - statusX;
                     if (maxW > 30) {
-                        int col = status.charAt(0) == '\u2713' ? 0xFF66DD99
-                                : status.charAt(0) == '\u26a0' ? 0xFFFFAA55
+                        int col = status.charAt(0) == '\u2713' ? KveGuiStyle.TEXT_OK
+                                : status.charAt(0) == '\u26a0' ? KveGuiStyle.TEXT_WARN
                                 : KveGuiStyle.th(0xFF8899BB);
                         KveGuiStyle.drawTextSafe(g, status, statusX, T + 59, maxW, col);
                     }
                 }
             }
         } else if (!isCombo()) {
-            String info = selType.name();
+            String info = typeDisplayName();
             if (isEcTableType())
-                info += "  " + gridW + "x" + gridH + " [" + selTier.name() + "]";
+                info += "  \u00b7  " + gridW + "\u00d7" + gridH + "  \u00b7  "
+                        + Lang.get("gui.kve.recipe.tier." + selTier.name().toLowerCase(java.util.Locale.ROOT));
             int infoY = T + 59;
-            KveGuiStyle.drawTextSafe(g, info, ex, infoY, (L + GUI_W - 6) - ex, KveGuiStyle.th(0xFF8899BB));
+            KveGuiStyle.drawTextSafe(g, info, ex, infoY, (L + GUI_W - 50) - ex, KveGuiStyle.TEXT_LABEL);
         }
 
-        KveGuiStyle.drawTextSafe(g, "->", outX() - 14, outY() + 3, 14, 0xFFCCCC44);
+        KveGuiStyle.drawTextSafe(g, "->", outX() - 14, outY() + 3, 14, KveGuiStyle.ACCENT_GOLD);
         drawSlot(g, outX(), outY(), 18, outputSlot, mx, my, outputSlot.isEmpty());
         if (outputSlot.isEmpty() && typeHasNoOutput()) {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.no_output_type"), outX() - 20, outY() + 21, 80, KveGuiStyle.TEXT_MUTED);
@@ -1573,7 +1669,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         if (secondaryOutputVisible()) {
             drawSlot(g, secOutX(), secOutY(), 18, secondaryOutputSlot, mx, my);
             if (!secondaryOutputSlot.isEmpty()) {
-                KveGuiStyle.drawTextSafe(g, secondaryChancePct + "%", secOutX() + 22, secOutY() + 5, 40, 0xFFAACCEE);
+                KveGuiStyle.drawTextSafe(g, secondaryChancePct + "%", secOutX() + 22, secOutY() + 5, 40, KveGuiStyle.TEXT_INFO);
             } else {
                 KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.secondary_hint"), secOutX() + 22, secOutY() + 5, 100, KveGuiStyle.th(0xFF556677));
             }
@@ -1581,6 +1677,20 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
         if (isCombo()) drawComboGrid(g, mx, my);
         else           drawShapedGrid(g, mx, my);
+        drawCodePanel(g);
+    }
+
+    private String autoIdPreview = null;
+    private String shownIdHint = null;
+
+    /** The id field says which id Save will use when it is left empty. */
+    private void syncIdHint() {
+        if (recipeIdBox == null) return;
+        String hint = autoIdPreview != null ? Lang.get("gui.kve.recipe.id_auto", autoIdPreview) : Lang.get("gui.kve.recipe.id_hint");
+        if (!hint.equals(shownIdHint)) {
+            shownIdHint = hint;
+            recipeIdBox.setHint(Component.literal(hint));
+        }
     }
 
     private boolean gridIsEmpty() {
@@ -1616,21 +1726,19 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
                 drawSlot(g, cx, cy, sz, gridSlots[row * gridW + col], mx, my, empty);
             }
         }
-        // Zoom readout inside the box (top-left corner, over the canvas
-        // itself) instead of a new row below it - GRID_PX already sits
-        // right against the bottom button row at this GUI_H, so adding an
-        // external line here would risk overlapping it; drawing inside the
-        // scissor region costs zero extra layout space.
+        // Zoom readout inside the box (top-left corner, over the canvas) instead of a new row below it:
+        // GRID_PX already sits against the bottom button row at this GUI_H, and drawing inside the
+        // scissor region costs no layout space.
         nodeCanvas.drawZoomReadout(g, ox, oy);
         g.disableScissor();
     }
 
     private void drawComboGrid(GuiGraphics g, int mx, int my) {
         int ex = gox(); int oy = goy(); int sz = 17; int cols = 8;
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.core"), ex, oy - 9, sz, combinationCore.isEmpty() ? 0xFFFF8866 : 0xFFBBBBBB);
+        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.core"), ex, oy - 9, sz, combinationCore.isEmpty() ? KveGuiStyle.errorSoft() : KveGuiStyle.TEXT_LABEL);
         drawSlot(g, ex, oy, sz, combinationCore, mx, my, combinationCore.isEmpty());
         boolean anyPedestal = pedestals.stream().anyMatch(s -> s != null && !s.isEmpty());
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.pedestals"), ex + sz + 4, oy - 9, sz * cols, anyPedestal ? 0xFFBBBBBB : 0xFFFF8866);
+        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.pedestals"), ex + sz + 4, oy - 9, sz * cols, anyPedestal ? KveGuiStyle.TEXT_LABEL : KveGuiStyle.errorSoft());
         for (int i = 0; i < Math.min(pedestals.size(), 48); i++)
             drawSlot(g, ex + sz + 4 + (i % cols) * sz, oy + (i / cols) * sz, sz, pedestals.get(i), mx, my);
     }
@@ -1641,7 +1749,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         RecipeSlotRenderer.drawSlot(g, font, x, y, sz, stack, mx, my);
     }
 
-    /** Ver {@link RecipeSlotRenderer#drawSlot()} - {@code invalid} pinta borde rojo (validacion en vivo). */
+    /** See {@link RecipeSlotRenderer#drawSlot()}: {@code invalid} paints a red border (live validation). */
     private void drawSlot(GuiGraphics g, int x, int y, int sz, ItemStack stack, int mx, int my, boolean invalid) {
         RecipeSlotRenderer.drawSlot(g, font, x, y, sz, stack, mx, my, invalid);
     }
@@ -1663,14 +1771,10 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     }
 
     /**
- * LIST_W es solo 115px, asi que cualquier recipeId largo (namespace
-     * completo tipo "somemod:some_long_machine_recipe_name") termina
-     * truncado con "..." por drawTextSafe() en drawLeftPanel() sin forma de
-     * ver el id real salvo hacer click y cargarlo. Muestra el label
-     * completo (sin truncar) como tooltip SOLO cuando de verdad no entra -
-     * evita ruido en filas que ya se ven completas. Compartido por ambas
-     * tabs (RECIPES y REMOVE), por eso vive fuera del gate de
-     * "activeTab != RECIPES" de mas abajo.
+     * LIST_W is only 115px, so a long recipeId ("somemod:some_long_machine_recipe_name") gets truncated
+     * with "..." by drawTextSafe() in drawLeftPanel(). Shows the full label as a tooltip only when it
+     * doesn't fit. Shared by both tabs (RECIPES and REMOVE), so it lives outside the
+     * "activeTab != RECIPES" gate below.
      */
     private boolean drawListRowTooltip(GuiGraphics g, int mx, int my) {
         int lx = L + 2; int y0 = leftListTopY();
@@ -1760,7 +1864,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (pendingAddonWarning != null && pendingAddonWarningBtn != null) {
             int[] r = pendingAddonWarningBtn;
@@ -1952,7 +2056,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         return super.mouseDragged(mx, my, btn, dx, dy);
     }
 
-    /** Las letras van al campo con foco: el buscador propio o, en modo maquina, los campos del editor de maquinas. */
+    /** Typed characters go to the focused field: this screen's search box or, in machine mode, the machine editor fields. */
     @Override
     public boolean charTyped(char c, int mods) {
         if (activeTab == Tab.RECIPES && machineMode && embeddedMachine != null
@@ -1967,7 +2071,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         nodeCanvas.endDrag();
         recipeScrollBar.mouseReleased(mx, my, btn);
         removeTab.releaseScrollBars(mx, my, btn);
-        // el editor de maquinas tambien tiene arrastres (scrollbars, lienzo): sin esto quedaban pegados
+        // the machine editor also has drags (scroll bars, canvas) that must end on release
         if (machineMode && embeddedMachine != null) embeddedMachine.mouseReleased(mx, my, btn);
         return super.mouseReleased(mx, my, btn);
     }
@@ -1976,7 +2080,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
     public boolean keyPressed(int key, int scan, int mods) {
 
         if (activeTab == Tab.RECIPES && machineMode && embeddedMachine != null) {
-            // el buscador de la izquierda sigue siendo de esta pantalla aunque el centro sea la maquina
+            // the search box on the left still belongs to this screen even when the center is the machine editor
             if (getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.isFocused()
                     && key != GLFW.GLFW_KEY_ESCAPE && box.keyPressed(key, scan, mods)) return true;
             return embeddedMachine.keyPressed(key, scan, mods);
@@ -2111,7 +2215,7 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
 
     private int recentsY() { return T + 31; }
 
-    /** X de la etiqueta "Tipo:" de la fila A (-1 en modo maquina). */
+    /** X of the "Type:" label in row A (-1 in machine mode). */
     private int typeLabelX = -1;
 
     private boolean recentsFit() { return recentsX >= 0; }
@@ -2181,17 +2285,50 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         return out;
     }
 
-    /** "Coste: 8× iron_ingot, 1× stick" debajo de la grilla, si hay lugar. */
+    /** "Cost: 8× iron_ingot, 1× stick" below the grid, if there is room. */
+    /**
+     * Materials of the recipe as a list under the grid, one per row with its icon and name. It stays
+     * in the grid's column (left of the code panel) and uses a second column, then "+N more", when it
+     * runs out of height.
+     */
     private void drawCostLine(GuiGraphics g) {
         if (isCombo() || gridW <= 0) return;
-        String cost = RecipeHelpers.describeCost(RecipeHelpers.cost(draftIngredients()));
+        java.util.Map<String, Integer> cost = RecipeHelpers.cost(draftIngredients());
         if (cost.isEmpty()) return;
-        int y = goy() + (isNodeCanvas() ? GRID_PX : gridH * slotPx()) + 3;
+        int y = goy() + (isNodeCanvas() ? GRID_PX : gridH * slotPx()) + 6;
         int outBottom = outY() + 20 + 12;
         if (secondaryOutputVisible()) outBottom = secOutY() + 18;
-        y = Math.max(y, outBottom + 3);
-        if (y + 9 > T + GUI_H - BOTTOM_ROW_OFF - 2) return;
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.cost_line", cost), gox(), y, (L + GUI_W - 6) - gox(), KveGuiStyle.TEXT_MUTED);
+        y = Math.max(y, outBottom + 6);
+        int x0 = gox();
+        int[] code = showCode ? codePanelRect() : null;
+        int xMax = code != null ? code[0] - 8 : (L + GUI_W - 6);
+        int yMax = T + GUI_H - BOTTOM_ROW_OFF - 4;
+        int rowH = KveGuiStyle.rowHeight(11);
+        if (y + rowH * 2 > yMax) return;
+        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.materials", cost.size()), x0, y, xMax - x0, KveGuiStyle.TEXT_LABEL);
+        y += rowH + 1;
+        int rows = Math.max(1, (yMax - y) / rowH);
+        int cols = cost.size() > rows && (xMax - x0) >= 220 ? 2 : 1;
+        int colW = (xMax - x0) / cols;
+        int capacity = rows * cols;
+        int i = 0;
+        for (var e : cost.entrySet()) {
+            if (i == capacity - 1 && cost.size() > capacity) {
+                int rest = cost.size() - i;
+                KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.materials_more", rest),
+                        x0 + (i / rows) * colW + 12, y + (i % rows) * rowH, colW - 14, KveGuiStyle.TEXT_MUTED);
+                break;
+            }
+            int cx = x0 + (i / rows) * colW, cy = y + (i % rows) * rowH;
+            String key = e.getKey();
+            boolean tag = key.startsWith("#");
+            net.minecraft.world.item.Item icon = tag ? MiniItemIcon.firstOfItemTag(key.substring(1)) : MiniItemIcon.item(key);
+            String name = tag ? key : icon != null ? new ItemStack(icon).getHoverName().getString() : key;
+            MiniItemIcon.draw(g, cx, cy, 9, icon);
+            KveGuiStyle.drawTextSafe(g, e.getValue() + "\u00d7  " + name, cx + 12, cy + 1, colW - 14,
+                    tag ? KveGuiStyle.ACCENT_PURPLE : KveGuiStyle.TEXT_PRIMARY);
+            i++;
+        }
     }
 
     private List<String> liveWarnings(RecipeData d) {
@@ -2344,9 +2481,8 @@ public class CraftEditorScreen extends Screen implements KveStudioTab {
         return KveGuiStyle.smartBtn(x, y, w, label, b -> action.run());
     }
 
-    // sec.4.3: overload con h explicito
-    // colapsa a BTN_H=14 general, igual que en NbtEditorScreen - h se
-    // ignora a proposito, queda en la firma para no romper call sites.
+    // Overload with an explicit h: it collapses to the general BTN_H=14, like NbtEditorScreen; h is ignored
+    // on purpose and kept in the signature for existing call sites.
     private Button btn(String label, int x, int y, int w, int h, Runnable action) {
         return KveGuiStyle.smartBtn(x, y, w, label, b -> action.run());
     }

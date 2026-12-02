@@ -35,7 +35,7 @@ public class ImportExportScreen extends Screen implements KveStudioTab {
 
     private Path pickedImportFile = null;
     private String flashMsg = "";
-    private int flashColor = 0xFF66FF99;
+    private int flashColor = KveGuiStyle.TEXT_OK;
     private long flashAt = 0;
 
     public ImportExportScreen() {
@@ -134,7 +134,7 @@ public class ImportExportScreen extends Screen implements KveStudioTab {
         addRenderableWidget(new KvePlateButton(L + 20, y, GUI_W - 40, 14, Lang.c(langKey),
                 b -> {
                     boolean ok = CraftEditorState.exportDomain(domain);
-                    flashColor = ok ? 0xFF66FF99 : 0xFFFF6666;
+                    flashColor = ok ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_ERROR;
                     flashMsg = ok
                             ? Lang.get("gui.kve.ioscan.export.done", CraftEditorState.getExportPath().toString())
                             : Lang.get("gui.kve.ioscan.export.fail");
@@ -144,7 +144,7 @@ public class ImportExportScreen extends Screen implements KveStudioTab {
 
     private void buildImport() {
         if (!com.kve.client.permission.ClientPermissionState.canEdit()) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.perm.denied");
             flashAt = System.currentTimeMillis();
             return;
@@ -158,7 +158,7 @@ public class ImportExportScreen extends Screen implements KveStudioTab {
                         Lang.get("gui.kve.ioscan.import.filter"),
                         path -> { pickedImportFile = path; refresh(); },
                         () -> {
-                            flashColor = 0xFFFF6666;
+                            flashColor = KveGuiStyle.TEXT_ERROR;
                             flashMsg = Lang.get("gui.kve.ioscan.import.picker_failed",
                                     CraftEditorState.getImportPath().getParent().toString());
                             flashAt = System.currentTimeMillis();
@@ -174,7 +174,7 @@ public class ImportExportScreen extends Screen implements KveStudioTab {
                 Lang.c("gui.kve.ioscan.import.btn"),
                 b -> {
                     boolean ok = CraftEditorState.importFrom(pickedImportFile);
-                    flashColor = ok ? 0xFF66FF99 : 0xFFFF6666;
+                    flashColor = ok ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_ERROR;
                     flashMsg = ok
                             ? Lang.get("gui.kve.ioscan.import.done", pickedImportFile.toString())
                             : Lang.get("gui.kve.ioscan.import.fail");
@@ -187,16 +187,16 @@ public class ImportExportScreen extends Screen implements KveStudioTab {
     @Override
     public void onClose() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
-    /** KveStudioTab exige mouseClicked() explicito, mismo motivo que mouseDragged() abajo. */
+    /** KveStudioTab requires an explicit mouseClicked(), same reason as mouseDragged() below. */
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         return super.mouseClicked(mx, my, button);
     }
 
-    /** KveStudioTab exige mouseDragged() explicito (no basta con el default heredado de Screen) - ver KveStudioTab#mouseDragged() y el mismo patron ya usado en LootTableEditorScreen. */
+    /** KveStudioTab requires an explicit mouseDragged() (the default inherited from Screen is not enough) - see KveStudioTab#mouseDragged(). */
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         return super.mouseDragged(mx, my, button, dx, dy);

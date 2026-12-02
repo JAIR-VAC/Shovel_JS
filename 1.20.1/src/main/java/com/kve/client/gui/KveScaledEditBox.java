@@ -57,9 +57,9 @@ public class KveScaledEditBox extends EditBox {
     }
 
     /**
- * con el campo enfocado y el mouse encima, la rueda sube o
-     * baja un valor numerico (1 para enteros; 0.1/0.01... segun los decimales
-     * que ya tenga). Solo con foco, para no robarle el scroll a la lista de atras.
+     * With the field focused and the mouse over it, the wheel raises or lowers a numeric value (1 for
+     * integers; 0.1/0.01... by the decimals it already has). Only with focus, so it doesn't steal the
+     * scroll of the list behind.
      */
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
@@ -80,7 +80,7 @@ public class KveScaledEditBox extends EditBox {
         super.setTextColor(color);
     }
 
-    /** Nunca delega a vanilla (ver javadoc de clase) - guarda el hint local, mismo punto de entrada que cualquier call site ya usaba con EditBox comun. */
+    /** Never delegates to vanilla (see the class Javadoc): stores the local hint, same entry point any EditBox call site uses. */
     @Override
     public void setHint(Component hint) {
         this.kveHint = hint;
@@ -128,12 +128,9 @@ public class KveScaledEditBox extends EditBox {
             g.drawString(font, safe, x, y, color, true);
         }
 
-        // Cursor propio, escalado, en reemplazo del que se silencio arriba
-        // via setFocused(false). Aproximado (no reproduce seleccion con
-        // drag ni scroll de texto largo - el resto del GUI no usa campos
-        // multi-linea/largos), pero alineado con el texto que el jugador
-        // realmente ve, a diferencia del cursor vanilla que hubiera usado
-        // metricas sin escalar.
+        // Own scaled cursor, replacing the one silenced above via setFocused(false). Approximate (no drag
+        // selection or long-text scroll; the GUI has no multi-line or long fields), but aligned with the
+        // text the player actually sees, unlike the vanilla cursor's unscaled metrics.
         if (scaledValue && wasFocused && (System.currentTimeMillis() / 500L) % 2L == 0L) {
             int cursorChars = Math.min(getCursorPosition(), safe.length());
             int cursorX = x + (int) (font.width(safe.substring(0, cursorChars)) * scale);

@@ -15,12 +15,10 @@ import org.lwjgl.glfw.GLFW;
 import java.util.function.Consumer;
 
 /**
- * Paleta de snippets del editor de codigo. Lista a
- * la izquierda, vista
- * previa del codigo a la derecha; click / Enter inserta el snippet en la
- * posicion del cursor. Si el snippet es de otra carpeta de scripts que el
- * archivo abierto (p.ej. un evento de startup en server_scripts) lo avisa
- * en naranja: es el error mas comun al copiar ejemplos.
+ * Snippet palette of the code editor. List on the left, code preview on the right; click or Enter
+ * inserts the snippet at the cursor. If the snippet belongs to another script folder than the open
+ * file (e.g. a startup event in server_scripts) it warns in orange: the most common mistake when
+ * copying examples.
  */
 @OnlyIn(Dist.CLIENT)
 public class CodeSnippetScreen extends Screen {
@@ -117,8 +115,8 @@ public class CodeSnippetScreen extends Screen {
             KubeJsSnippets.Snippet s = KubeJsSnippets.ALL.get(idx);
             int ry = top + r * ROW_H;
             boolean hover = mx >= x && mx < x + LIST_W && my >= ry && my < ry + ROW_H;
-            if (idx == selected) g.fill(x - 2, ry - 1, x + LIST_W, ry + ROW_H - 1, 0x553D5A80);
-            else if (hover) g.fill(x - 2, ry - 1, x + LIST_W, ry + ROW_H - 1, 0x22FFFFFF);
+            if (idx == selected) g.fill(x - 2, ry - 1, x + LIST_W, ry + ROW_H - 1, KveGuiStyle.withAlpha(KveGuiStyle.selectionBg(), 0x55));
+            else if (hover) g.fill(x - 2, ry - 1, x + LIST_W, ry + ROW_H - 1, KveGuiStyle.hoverOverlay());
             KveGuiStyle.drawTextSafe(g, s.name(), x, ry + 1, LIST_W - 4,
                     idx == selected ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_PRIMARY);
         }

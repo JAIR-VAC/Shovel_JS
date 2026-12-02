@@ -108,12 +108,9 @@ public class ScrollBar {
     private boolean explicitHover = false;
 
     /**
-     * Mismo render de siempre + feedback hover en el thumb (ver comentario
-     * de {@code hovered} arriba). Overload nuevo, opt-in - los 39 call
-     * sites existentes que siguen llamando {@link #render(GuiGraphics)}
-     * (sin mx/my) no ven ningun cambio; una screen puede migrar a este
-     * cuando le convenga cambiando una sola linea (render(g) -> render(g,
-     * mx, my)), sin tocar el resto de su codigo.
+     * Same render plus hover feedback on the thumb (see {@code hovered} above). Opt-in overload: call
+     * sites using {@link #render(GuiGraphics)} (without mx/my) are unaffected and can switch by changing
+     * one line.
      */
     public void render(GuiGraphics g, int mx, int my) {
         hovered = mx >= x && mx < x + barW && my >= y && my < y + trackH;

@@ -213,8 +213,8 @@ class EventExporterGoldenTest {
         assertFalse(js.contains("if (shovel_js_g.getInt('shovel_js_starts_shovel_js_capped') >= 3) return"),
                 "the old short-circuiting form must be gone");
 
-        // Both events' kve_last_/kve_cand_ bookkeeping must still be present
-        // (i.e. the capped event's block doesn't swallow the uncapped one).
+        // Both events' kve_last_/kve_cand_ bookkeeping must be present
+        // (the capped event's block doesn't swallow the uncapped one).
         assertTrue(js.contains("shovel_js_g.getLong('shovel_js_last_shovel_js_capped')"));
         assertTrue(js.contains("var shovel_js_cand_shovel_js_capped ="));
         assertTrue(js.contains("shovel_js_g.getLong('shovel_js_last_shovel_js_uncapped')"));
@@ -229,9 +229,8 @@ class EventExporterGoldenTest {
 
     @Test
     void invalidEventIsSkippedRatherThanCorruptingTheFile() {
-        // INTERVAL < 60s fails EventEntry#validate, so
-        // writeAll()/buildEventsScript() must skip it silently instead of
-        // emitting a broken timer block.
+        // INTERVAL < 60s fails EventEntry#validate, so writeAll()/buildEventsScript() must skip it silently
+        // instead of emitting a broken timer block.
         EventEntry tooFast = new EventEntry();
         tooFast.id = "shovel_js:too_fast";
         tooFast.trigger.type = EventEntry.TriggerType.INTERVAL;

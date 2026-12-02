@@ -11,7 +11,7 @@ public final class VanillaOres {
     private static final String STONE = "minecraft:stone_ore_replaceables";
     private static final String NETHER = "minecraft:base_stone_nether";
 
-    /** Una veta de partida. {@code key} es el sufijo de la clave de idioma ({@code gui.kve.worldgen.template.<key>}). */
+    /** A starting vein. {@code key} is the lang key suffix ({@code gui.kve.worldgen.template.<key>}). */
     public record Template(String key, String ore, String deepslateOre, String target, int size, int perChunk,
                            int minY, int maxY, WorldGenEntry.OreVein.HeightDistribution dist, double discard) {
 
@@ -30,7 +30,7 @@ public final class VanillaOres {
             return v;
         }
 
-        /** True si la veta va en el Overworld (reemplaza piedra): en una regla de Nether/End se cambia la roca. */
+        /** True if the vein belongs in the Overworld (replaces stone): in a Nether/End rule the rock is changed. */
         public boolean overworld() { return STONE.equals(target); }
     }
 
@@ -51,11 +51,7 @@ public final class VanillaOres {
             new Template("debris", "minecraft:ancient_debris", "", NETHER, 3, 1, 8, 24, TR, 1.0)
     );
 
-    /**
-     * Placed features vanilla (1.20.1) que generan el mineral de {@code oreBlock},
-     * o una lista vacia si no es un mineral vanilla conocido. Acepta tambien la
-     * variante deepslate ("minecraft:deepslate_iron_ore" -> las de hierro).
-     */
+    /** Vanilla placed features that generate {@code oreBlock}'s ore, or an empty list if it isn't a known vanilla ore. Also accepts the deepslate variant ("minecraft:deepslate_iron_ore" -> the iron ones). */
     public static List<String> vanillaFeaturesFor(String oreBlock) {
         String id = oreBlock == null ? "" : oreBlock.trim().toLowerCase(Locale.ROOT);
         if (!id.startsWith("minecraft:")) return List.of();
@@ -76,7 +72,7 @@ public final class VanillaOres {
         };
     }
 
-    /** True si todas las features vanilla del mineral ya estan en {@code removed}. */
+    /** True if every vanilla feature of the ore is already in {@code removed}. */
     public static boolean vanillaRemoved(String oreBlock, List<String> removed) {
         List<String> f = vanillaFeaturesFor(oreBlock);
         return !f.isEmpty() && removed.containsAll(f);

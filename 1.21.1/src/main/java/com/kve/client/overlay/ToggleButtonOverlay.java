@@ -94,7 +94,7 @@ public class ToggleButtonOverlay {
         double my = event.getMouseY();
 
         if (mx >= btnX && mx <= btnX + BTN_W && my >= btnY && my <= btnY + BTN_H) {
-            com.kve.client.access.KveAccessGate.open(KveStudioShell::new);
+            com.kve.client.access.KveAccessGate.open(KveStudioShell::session);
             event.setCanceled(true);
         }
     }

@@ -13,12 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Encola el nuevo juego de reglas de reemplazo/unificacion (ver
- * {@link RecipeReplacementExporter}) como UN cambio pendiente del dominio
- * Recetas, con diff del script - mismo Queue/Apply/Discard que el resto de
- * KVE. Cada cambio lleva la lista COMPLETA de reglas; encolar otro reemplaza
- * al anterior todavia sin aplicar (si no, aplicar/descartar en distinto orden
- * dejaria un estado intermedio raro).
+ * Queues the new set of replacement/unification rules (see {@link RecipeReplacementExporter}) as ONE
+ * pending change of the Recipes domain, with a script diff and the usual Queue/Apply/Discard. Each
+ * change carries the FULL rule list; queueing another replaces the previous one not yet applied, so
+ * applying/discarding in a different order can't leave an odd intermediate state.
  */
 @OnlyIn(Dist.CLIENT)
 public final class RecipeReplacementQueue {
@@ -27,7 +25,7 @@ public final class RecipeReplacementQueue {
 
     public static final String ENTRY_ID = "replacements";
 
-    /** Reglas tal como quedarian si se aplicara lo que ya esta en cola (o las guardadas, si no hay nada en cola). */
+    /** Rules as they would be if the queue were applied (or the saved ones, if nothing is queued). */
     public static List<Rule> effectiveRules() {
         return pendingRules != null ? List.copyOf(pendingRules) : RecipeReplacementExporter.rules();
     }

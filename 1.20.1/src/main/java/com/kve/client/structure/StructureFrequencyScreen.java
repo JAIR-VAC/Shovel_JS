@@ -24,15 +24,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * "Frecuencia y ban de estructuras" panel, opened from
- * {@link StructureEditorScreen}: lists every {@code structure_set} the
- * running world's registry currently has (vanilla + mods + datapacks,
- * see {@link StructureFrequencyExporter#listAllStructureSetIds()}), marks the
- * ones with an active override, and opens {@link StructureSetOverrideScreen}
- * to edit one. This is a client-only, in-world tool - the id list comes
- * from the live, server-synced registry the same way TagEditorScreen's
- * loadedTags() does, so it's empty (with an explanatory message) from the
- * title screen.
+ * "Structure frequency and ban" panel, opened from {@link StructureEditorScreen}: lists every
+ * {@code structure_set} the running world's registry has (vanilla + mods + datapacks, see
+ * {@link StructureFrequencyExporter#listAllStructureSetIds()}), marks the ones with an active override,
+ * and opens {@link StructureSetOverrideScreen} to edit one. Client-only, in-world tool: the list comes
+ * from the live server-synced registry like TagEditorScreen's loadedTags(), so it is empty (with an
+ * explanatory message) from the title screen.
  */
 @OnlyIn(Dist.CLIENT)
 public class StructureFrequencyScreen extends Screen {
@@ -60,9 +57,9 @@ public class StructureFrequencyScreen extends Screen {
     private boolean direct = false;
 
     /**
-     * Abre frecuencia/ban para la plantilla {@code templateId}: si esta en un
-     * solo structure_set va directo a ese set; si esta en varios, lista solo
-     * esos; si no se encuentra, la lista completa con un aviso.
+     * Opens frequency/ban for template {@code templateId}: if it belongs to a single structure_set it goes
+     * straight to that set; if it belongs to several, it lists only those; if not found, the full list
+     * with a notice.
      */
     public static void openFor(net.minecraft.client.Minecraft mc, Screen parent, String templateId) {
         StructureFrequencyScreen screen = new StructureFrequencyScreen(parent);

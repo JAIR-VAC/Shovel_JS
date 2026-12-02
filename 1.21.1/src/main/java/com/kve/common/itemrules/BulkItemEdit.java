@@ -8,7 +8,7 @@ import java.util.List;
 public record BulkItemEdit(Integer maxStackSize, String rarity, Boolean fireResistant, Integer burnTime,
                            Boolean hideFromCreativeTab, Boolean hideFromRecipeViewers) {
 
-    /** Mismos valores que ItemAttributeScreen (y que el enum Rarity de vanilla). */
+    /** Same values as ItemAttributeScreen (and vanilla's Rarity enum). */
     public static final List<String> RARITIES = List.of("COMMON", "UNCOMMON", "RARE", "EPIC");
 
     public static BulkItemEdit hideFromViewers() {
@@ -29,7 +29,7 @@ public record BulkItemEdit(Integer maxStackSize, String rarity, Boolean fireResi
         return p;
     }
 
-    /** La entrada resultante para {@code itemId}: copia de {@code existing} (o nueva) con estos cambios encima. */
+    /** The resulting entry for {@code itemId}: a copy of {@code existing} (or a new one) with these changes on top. */
     public ItemEntry applyTo(String itemId, ItemEntry existing) {
         ItemEntry e = existing != null ? existing.copy() : new ItemEntry();
         e.itemId = itemId;
@@ -42,7 +42,7 @@ public record BulkItemEdit(Integer maxStackSize, String rarity, Boolean fireResi
         return e;
     }
 
-    /** Resumen corto para el mensaje / la cola de cambios: "stack 16, rareza rare". */
+    /** Short summary for the message / the change queue: "stack 16, rarity rare". */
     public String describe() {
         List<String> parts = new ArrayList<>();
         if (maxStackSize != null) parts.add("stack " + maxStackSize);

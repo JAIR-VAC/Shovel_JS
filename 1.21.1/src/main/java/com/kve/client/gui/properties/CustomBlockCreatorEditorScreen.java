@@ -32,7 +32,7 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class CustomBlockCreatorEditorScreen extends Screen implements KveStudioTab {
 
-    /** Columna izquierda (lo basico) de 264 px y a la derecha la columna de comportamiento. */
+    /** Left column (the basics), 264 px wide; the behavior column is on the right. */
     private static final int GUI_W = 440;
     private static final int GUI_H = 196;
     private static final int FIELD_W = 264;
@@ -50,7 +50,7 @@ public class CustomBlockCreatorEditorScreen extends Screen implements KveStudioT
     private boolean draftRequiresTool;
     private int draftLightLevel;
     private boolean draftExported;
-    /** Sonido, herramienta, transparencia, tags... (los campos de la columna derecha). */
+    /** Sound, tool, transparency, tags... (the fields of the right column). */
     private final CustomBlockDraft extra = new CustomBlockDraft();
 
     private ResourceLocation previewTex;
@@ -169,10 +169,9 @@ public class CustomBlockCreatorEditorScreen extends Screen implements KveStudioT
         addRenderableWidget(lightBox);
 
         int rowY2 = layout.row(14);
-        addRenderableWidget(new KvePlateButton(L + 8, rowY2, FIELD_W, 14,
-                Component.literal(Lang.get("gui.kve.blockcreator.requires_tool") + " "
-                        + Lang.get(draftRequiresTool ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no")),
-                b -> { draftRequiresTool = !draftRequiresTool; refresh(); }));
+        addRenderableWidget(new com.kve.client.gui.KveToggle(L + 8, rowY2, FIELD_W,
+                Component.literal(com.kve.client.gui.KveToggle.labelOf(Lang.get("gui.kve.blockcreator.requires_tool"))), draftRequiresTool,
+                v -> { draftRequiresTool = v; refresh(); }));
 
         layout.gap(4);
         int badgeY = layout.row(12);
@@ -237,7 +236,7 @@ public class CustomBlockCreatorEditorScreen extends Screen implements KveStudioT
         to.tags = from.tags;
     }
 
-    /** Etiqueta chica sobre un campo de la columna de extras. */
+    /** Small label above a field of the extras column. */
     private record ExtraLabel(String text, int x, int y, int w) {}
     private final List<ExtraLabel> extraLabels = new ArrayList<>();
     private int extrasX, extrasW;
@@ -247,13 +246,11 @@ public class CustomBlockCreatorEditorScreen extends Screen implements KveStudioT
         return y + 10;
     }
 
-    private KvePlateButton extrasToggle(int x, int y, int w, String key, boolean on, Runnable flip) {
-        return new KvePlateButton(x, y, w, 14,
-                Component.literal(Lang.get(key) + " " + Lang.get(on ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no")),
-                b -> { flip.run(); refresh(); });
+    private com.kve.client.gui.KveToggle extrasToggle(int x, int y, int w, String key, boolean on, Runnable flip) {
+        return new com.kve.client.gui.KveToggle(x, y, w, Component.literal(com.kve.client.gui.KveToggle.labelOf(Lang.get(key))), on, v -> { flip.run(); refresh(); });
     }
 
-    /** Menu desplegable "Nombre: valor ▾" con una opcion por valor; "" se muestra como la clave {@code prefix + "any"}. */
+    /** Dropdown "Name: value ▾" with one option per value; "" shows as the key {@code prefix + "any"}. */
     private com.kve.client.gui.KveMenuButton extrasMenu(int x, int y, int w, String labelKey, String[] values, String current,
                                                        String prefix, java.util.function.Consumer<String> set) {
         List<com.kve.client.gui.KveMenuButton.Item> items = new ArrayList<>();
@@ -401,7 +398,7 @@ public class CustomBlockCreatorEditorScreen extends Screen implements KveStudioT
                 if (existing != null && !p.equals(currentPath)) bad = true;
             }
         }
-        box.setTextColor(bad ? 0xFFFF5555 : 0xFFE0E0E0);
+        box.setTextColor(bad ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.TEXT_PRIMARY);
     }
 
     private static int parseIntOr(String s, int fallback) {

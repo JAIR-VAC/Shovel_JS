@@ -76,8 +76,8 @@ public final class ItemAttributeEnforcer {
     private static final java.util.concurrent.ConcurrentHashMap<String, UUID> UUID_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Los UUID base son {@code protected static} en Item: una subclase los puede
-     * leer sin reflexion. Nunca se instancia.
+     * The base UUIDs are {@code protected static} in Item: a subclass can read them without reflection. Never
+     * instantiated.
      */
     private abstract static class VanillaUuids extends net.minecraft.world.item.Item {
         static final UUID ATTACK_DAMAGE = BASE_ATTACK_DAMAGE_UUID;

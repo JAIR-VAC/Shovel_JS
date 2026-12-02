@@ -14,7 +14,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Herramientas del editor de recetas: tags, grilla, plantillas, coste, inversa, horno, pegar JSON. */
+/** Recipe editor tools: tags, grid, templates, cost, reverse, furnace, paste JSON. */
 class CraftEditorToolsTest {
 
     private static ItemStack st(net.minecraft.world.item.Item i) { return new ItemStack(i); }

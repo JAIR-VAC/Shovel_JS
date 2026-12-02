@@ -9,15 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * {@code create:sequenced_assembly}: shape confirmed against
- * Create's real source (mc1.20.1/dev,
- * com.simibubi.create.content.processing.sequenced.
- * SequencedAssemblyRecipeSerializer#writeToJson) - see
- * {@link KubeJSExporter#customJsonCreateSequencedAssembly} javadoc for the
- * full reasoning on why {@code sequence}/{@code results} stay as
- * hand-authored raw JSON rather than a structured KVE field.
- */
+/** {@code create:sequenced_assembly}: shape from Create's SequencedAssemblyRecipeSerializer#writeToJson (mc1.20.1/dev). See {@link KubeJSExporter#customJsonCreateSequencedAssembly} for why {@code sequence}/{@code results} stay hand-written raw JSON. */
 class KubeJSExporterSequencedAssemblyTest {
 
     private static RecipeData base() {

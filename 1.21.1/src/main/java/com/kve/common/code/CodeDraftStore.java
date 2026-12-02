@@ -14,16 +14,13 @@ import java.util.HexFormat;
 import java.util.Optional;
 
 /**
- * Autoguardado de borradores del editor de codigo.
- * Mientras una pestaña tiene
- * cambios sin guardar, su texto se copia cada pocos segundos a
- * {@code config/kve/code_drafts/}; si el juego se cierra o crashea antes de
- * guardar, al volver a abrir ese archivo el editor ofrece recuperarlo.
+ * Draft autosave for the code editor. While a tab has unsaved changes, its text is copied every few
+ * seconds to {@code config/kve/code_drafts/}; if the game closes or crashes before saving, reopening
+ * that file offers to recover it.
  * <p>
- * Nunca toca el script real: el borrador vive aparte y se borra en cuanto
- * el archivo se guarda o se descartan los cambios. Un archivo por script,
- * nombrado por un hash de su ruta (las rutas pueden tener caracteres que no
- * sirven como nombre de archivo).
+ * Never touches the real script: the draft lives apart and is deleted as soon as the file is saved or
+ * the changes are discarded. One file per script, named by a hash of its path (paths may contain
+ * characters that are invalid in file names).
  */
 public final class CodeDraftStore {
 
@@ -35,7 +32,7 @@ public final class CodeDraftStore {
         this.dir = dir;
     }
 
-    /** Un borrador recuperado: el texto y cuando se guardo (epoch ms). */
+    /** A recovered draft: the text and when it was saved (epoch ms). */
     public record Draft(String text, long savedAtMillis) {}
 
     private Path fileFor(Path script) {
@@ -48,7 +45,7 @@ public final class CodeDraftStore {
         }
     }
 
-    /** Guarda (o reemplaza) el borrador de {@code script}. Escritura atomica via archivo temporal. */
+    /** Saves (or replaces) the draft of {@code script}. Atomic write through a temp file. */
     public void save(Path script, String text) {
         try {
             Files.createDirectories(dir);
@@ -62,7 +59,7 @@ public final class CodeDraftStore {
         }
     }
 
-    /** Borrador de {@code script}, si existe y es legible. */
+    /** Draft of {@code script}, if it exists and is readable. */
     public Optional<Draft> load(Path script) {
         Path f = fileFor(script);
         if (!Files.isRegularFile(f)) return Optional.empty();
@@ -76,7 +73,7 @@ public final class CodeDraftStore {
         }
     }
 
-    /** Borra el borrador de {@code script} (tras guardar o descartar). */
+    /** Deletes the draft of {@code script} (after saving or discarding). */
     public void clear(Path script) {
         try {
             Files.deleteIfExists(fileFor(script));

@@ -17,12 +17,12 @@ public final class ItemUsageResolver {
     private ItemUsageResolver() {}
 
     /**
-     * One place {@code itemId} appears today.
+     * One place {@code itemId} appears.
      *
      * @param kind    what kind of appearance this is
      * @param entryId the id to look the owning entry back up with
      *                (recipeId / tag key / loot table key)
-     * @param label   short human-readable name for the row (recipe id /
+     * @param label   short name for the row (recipe id /
      *                tag id / loot table target id)
      * @param detail  extra context for the row ("input"/"output" for
      *                recipes, "pool N" for loot, "" for tags)
@@ -31,12 +31,7 @@ public final class ItemUsageResolver {
         public enum Kind { RECIPE_INPUT, RECIPE_OUTPUT, TAG_MEMBER, LOOT_ENTRY }
     }
 
-    /**
-     * O(n) over recipes+tags+loot already loaded in memory - no I/O, same
-     * order of magnitude {@code TagEditorScreen#resolveTagMembers()}
-     * already pays on every "Miembros" open (§4.4), so no cache/debounce
-     * needed for v1.
-     */
+    /** O(n) over the recipes, tags and loot already in memory, no I/O; same cost as {@code TagEditorScreen#resolveTagMembers()}, so no cache/debounce needed. */
     public static List<ItemUsage> resolve(String itemId) {
         List<ItemUsage> hits = new ArrayList<>();
         if (itemId == null || itemId.isBlank()) return hits;

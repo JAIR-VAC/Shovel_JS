@@ -6,11 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * En NeoForge 1.21 la rotacion de camara no viene en el PoseStack del
- * evento. Sin componerla, el holograma quedaba pegado a la pantalla. El model-view
- * de los VBO tiene que girar con la camara.
- */
+/** In NeoForge 1.21 the camera rotation isn't in the event's PoseStack; without composing it the hologram would stick to the screen. The VBO model-view must rotate with the camera. */
 class GhostModelViewTest {
 
     @Test

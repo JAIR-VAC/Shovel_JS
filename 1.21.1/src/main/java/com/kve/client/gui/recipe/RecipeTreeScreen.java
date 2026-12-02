@@ -20,16 +20,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Vista en LISTA del arbol de recetas (la vista principal es el
- * grafo, {@link RecipeGraphScreen}; esta queda como alternativa compacta).
- * Dos modos sobre un item raiz:
+ * LIST view of the recipe tree (the main view is the graph, {@link RecipeGraphScreen}; this one is a
+ * compact alternative). Two modes over a root item:
  * <ul>
- *   <li><b>Como se hace</b>: item -&gt; recetas que lo dan -&gt; sus ingredientes -&gt; ...</li>
- *   <li><b>Para que sirve</b>: item -&gt; recetas que lo usan -&gt; lo que dan -&gt; ...</li>
+ *   <li><b>How it's made</b>: item -&gt; recipes that give it -&gt; their ingredients -&gt; ...</li>
+ *   <li><b>What it's for</b>: item -&gt; recipes that use it -&gt; what they give -&gt; ...</li>
  * </ul>
- * Cada receta tiene "Editar" (la carga en el Craft Editor). Click derecho en un
- * item lo vuelve la raiz. Los hijos se calculan al abrir cada nodo, y un item
- * que ya aparece mas arriba en la misma rama no se vuelve a abrir (ciclos).
+ * Each recipe has "Edit" (loads it in the Craft Editor). Right-clicking an item makes it the root.
+ * Children are computed when each node opens, and an item that already appears higher up the same
+ * branch is not opened again (cycles).
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipeTreeScreen extends Screen implements KveOpaqueScreen {
@@ -81,7 +80,7 @@ public class RecipeTreeScreen extends Screen implements KveOpaqueScreen {
 
         boolean isRecipe() { return recipe != null; }
 
-        /** Item que ya aparece mas arriba en la rama: no se abre (evita ciclos). */
+        /** Item that already appears higher in the branch: not opened (avoids cycles). */
         boolean repeatsAncestor() {
             if (isRecipe()) return false;
             for (Node p = parent; p != null; p = p.parent) {
@@ -207,7 +206,7 @@ public class RecipeTreeScreen extends Screen implements KveOpaqueScreen {
                 int editX = right - editW;
                 String text = Lang.get("gui.kve.recipe.tree.recipe_row", n.recipe.typeLabel, n.recipe.id.toString())
                         + (n.recipe.pending() ? "  " + Lang.get("gui.kve.recipe.graph.pending") : "");
-                KveGuiStyle.drawTextSafe(g, text, ix + 20, ry + 5, editX - ix - 24, n.recipe.pending() ? 0xFFFFAA55 : KveGuiStyle.ACCENT_GOLD);
+                KveGuiStyle.drawTextSafe(g, text, ix + 20, ry + 5, editX - ix - 24, n.recipe.pending() ? KveGuiStyle.TEXT_WARN : KveGuiStyle.ACCENT_GOLD);
                 boolean hovEdit = mx >= editX && mx < editX + editW && my >= ry + 2 && my < ry + ROW_H - 2;
                 g.fill(editX, ry + 2, editX + editW, ry + ROW_H - 2, hovEdit ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_TITLEBAR);
                 KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.recipe.tree.edit"), editX + editW / 2, ry + 5,

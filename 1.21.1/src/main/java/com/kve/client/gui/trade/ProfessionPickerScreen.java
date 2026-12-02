@@ -85,7 +85,7 @@ public class ProfessionPickerScreen extends Screen {
         return forIds(parent, currentId, ids, null, onPick);
     }
 
-    /** Igual que {@link #forIds(Screen, String, List, Consumer)}, mostrando {@code entityTypeId} en la vista previa. */
+    /** Like {@link #forIds(Screen, String, List, Consumer)}, showing {@code entityTypeId} in the preview. */
     public static ProfessionPickerScreen forIds(Screen parent, String currentId, List<String> ids, String entityTypeId, Consumer<String> onPick) {
         ProfessionPickerScreen s = new ProfessionPickerScreen(parent, currentId, onPick);
         s.explicitIds = ids == null ? List.of() : ids;
@@ -116,11 +116,8 @@ public class ProfessionPickerScreen extends Screen {
         scrollBar = new ScrollBar(L + LIST_W - 10, T + 38, ROWS_VISIBLE * ROW_H, 0, ROWS_VISIBLE);
 
         rebuildFilter();
-        // Ver Javadoc del constructor (currentId) - misma idea que
-        // "resaltar" de arriba, para el caso comun de una lista mas larga
-        // que ROWS_VISIBLE: sin esto la fila resaltada podia estar fuera de
-        // la pantalla y el jugador tenia que scrollear a ciegas para
-        // encontrarla.
+        // See the constructor Javadoc (currentId): in a list longer than ROWS_VISIBLE, scroll so the
+        // highlighted row starts on screen.
         if (currentId != null && !currentId.isBlank()) {
             for (int i = 0; i < filtered.size(); i++) {
                 if (currentId.equals(filtered.get(i).id)) {
@@ -217,11 +214,11 @@ public class ProfessionPickerScreen extends Screen {
             g.fill(L + 4, ry, L + LIST_W - 12, ry + ROW_H - 1,
                     sel ? KveGuiStyle.th(0xFF2A5E9A) : (hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD));
 
-            int nsColor = e.namespace.equals("minecraft") ? 0xFF7DE0B0 : 0xFFE0B07D;
+            int nsColor = e.namespace.equals("minecraft") ? KveGuiStyle.TEXT_OK : KveGuiStyle.ACCENT_GOLD;
             KveGuiStyle.drawTextSafe(g, e.namespace + ":", L + 8, ry + 3, LIST_W - 20, nsColor);
             int nameX = L + 8 + font.width(e.namespace + ": ");
             KveGuiStyle.drawTextSafe(g, e.displayName, nameX, ry + 3, (L + LIST_W - 12) - nameX,
-                    sel ? 0xFFFFFFFF : KveGuiStyle.TEXT_PRIMARY);
+                    sel ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.TEXT_PRIMARY);
         }
         scrollBar.render(g);
         hovered = mouseRow != null ? mouseRow : keyRow;

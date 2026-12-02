@@ -13,13 +13,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 
-/**
- * Polls the key bindings once per client tick. Registered ONLY on
- * NeoForge.EVENT_BUS, since TickEvent.ClientTickEvent is a regular
- * Forge-bus event (not IModBusEvent) - keeping this separate from
- * KeyBindings (which handles the mod-bus RegisterKeyMappingsEvent) avoids
- * Forge rejecting the class for mixing bus types.
- */
+/** Polls the key bindings once per client tick. Registered ONLY on NeoForge.EVENT_BUS, since the client tick event is a game-bus event, not an IModBusEvent; keeping it apart from KeyBindings (which handles the mod-bus RegisterKeyMappingsEvent) avoids mixing bus types in one class. */
 @OnlyIn(Dist.CLIENT)
 public class KeyTickHandler {
 
@@ -29,7 +23,7 @@ public class KeyTickHandler {
         if (mc.player == null) return;
 
         while (KeyBindings.openEditor.consumeClick()) {
-            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(KveStudioShell::new);
+            if (mc.screen == null) com.kve.client.access.KveAccessGate.open(KveStudioShell::session);
         }
         while (KeyBindings.toggleButton.consumeClick()) {
             ToggleButtonOverlay.toggle();

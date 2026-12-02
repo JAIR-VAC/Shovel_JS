@@ -24,15 +24,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Editor de {@link CombatProps} de un item - las 5 features de
- * "Combate y efectos" (efectos al golpear, efectos pasivos, robo de vida,
- * incendiar objetivo, enfriamiento al usar). Mismo patron de dialogo que
- * {@link ItemFoodScreen} (lista de efectos con EffectPickerScreen/
- * EffectValueScreen reutilizados), un Consumer de vuelta al confirmar.
- * La aplicacion real en el juego la hace
- * {@code com.kve.common.itemrules.ItemCombatEnforcer}.
- */
+/** Editor for an item's {@link CombatProps}: hit effects, passive effects, lifesteal, ignite target and use cooldown. Same dialog pattern as {@link ItemFoodScreen} (effect list reusing EffectPickerScreen/EffectValueScreen), with a Consumer called on confirm. Applied in game by {@code com.kve.common.itemrules.ItemCombatEnforcer}. */
 @OnlyIn(Dist.CLIENT)
 public class ItemCombatScreen extends Screen {
 

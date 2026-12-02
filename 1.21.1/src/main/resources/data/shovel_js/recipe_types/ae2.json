@@ -1,0 +1,321 @@
+[
+  {
+    "recipeSerializer": "ae2:inscriber",
+    "displayName": "Applied Energistics 2 - Inscriber",
+    "modId": "ae2",
+    "stationItem": "ae2:inscriber",
+    "extraFields": [
+      {
+        "key": "mode",
+        "type": "string",
+        "default": "inscribe",
+        "label": "Modo: inscribe conserva las prensas, press las consume",
+        "options": [
+          "inscribe",
+          "press"
+        ]
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "top",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "maxCount": 1,
+          "label": "Arriba (opcional)"
+        },
+        {
+          "id": "middle",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 20,
+          "required": true,
+          "maxCount": 1,
+          "label": "Centro"
+        },
+        {
+          "id": "bottom",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 40,
+          "maxCount": 1,
+          "label": "Abajo (opcional)"
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 60,
+          "y": 20,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 30,
+        "y": 23,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "ingredients": {
+        "top": "$slot:top:ingredient",
+        "middle": "$slot:middle:ingredient",
+        "bottom": "$slot:bottom:ingredient"
+      },
+      "mode": "$field:mode",
+      "result": "$slot:output:item_stack"
+    }
+  },
+  {
+    "recipeSerializer": "ae2:charger",
+    "displayName": "Applied Energistics 2 - Charger",
+    "modId": "ae2",
+    "stationItem": "ae2:charger",
+    "extraFields": [],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 86,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "ingredient": "$slot:input:ingredient",
+      "result": "$slot:output:item_stack"
+    }
+  },
+  {
+    "recipeSerializer": "ae2:transform",
+    "displayName": "Applied Energistics 2 - Transform (en agua)",
+    "modId": "ae2",
+    "stationItem": "minecraft:water_bucket",
+    "extraFields": [],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input_1",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "input_2",
+          "role": "input",
+          "type": "item",
+          "x": 20,
+          "y": 0,
+          "maxCount": 1
+        },
+        {
+          "id": "input_3",
+          "role": "input",
+          "type": "item",
+          "x": 40,
+          "y": 0,
+          "maxCount": 1
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 96,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 68,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "ingredients": "$inputs:ingredient",
+      "result": "$slot:output:item_stack"
+    }
+  },
+  {
+    "recipeSerializer": "ae2:entropy",
+    "displayName": "Applied Energistics 2 - Entropy Manipulator",
+    "modId": "ae2",
+    "stationItem": "ae2:entropy_manipulator",
+    "extraFields": [
+      {
+        "key": "mode",
+        "type": "string",
+        "default": "cool",
+        "label": "Modo",
+        "options": [
+          "cool",
+          "heat"
+        ]
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1,
+          "label": "Bloque original"
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 86,
+          "y": 0,
+          "required": true,
+          "maxCount": 1,
+          "label": "Bloque resultante"
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "mode": "$field:mode",
+      "input": {
+        "block": {
+          "id": "$slot:input:item_id"
+        }
+      },
+      "output": {
+        "block": {
+          "id": "$slot:output:item_id"
+        }
+      }
+    }
+  },
+  {
+    "recipeSerializer": "ae2:matter_cannon",
+    "displayName": "Applied Energistics 2 - Matter Cannon Ammo",
+    "modId": "ae2",
+    "stationItem": "ae2:matter_cannon",
+    "extraFields": [
+      {
+        "key": "weight",
+        "type": "float",
+        "default": "32",
+        "label": "Peso (más peso, más daño)"
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "ammo",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1,
+          "label": "Munición"
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "ammo": "$slot:ammo:ingredient",
+      "weight": "$field:weight"
+    },
+    "noOutput": true
+  },
+  {
+    "recipeSerializer": "ae2:quartz_cutting",
+    "displayName": "Applied Energistics 2 - Quartz Cutting Knife",
+    "modId": "ae2",
+    "stationItem": "ae2:certus_quartz_cutting_knife",
+    "extraFields": [],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input_1",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "input_2",
+          "role": "input",
+          "type": "item",
+          "x": 20,
+          "y": 0,
+          "maxCount": 1
+        },
+        {
+          "id": "input_3",
+          "role": "input",
+          "type": "item",
+          "x": 40,
+          "y": 0,
+          "maxCount": 1
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 96,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 68,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "ingredients": "$inputs:ingredient",
+      "result": "$slot:output:item_stack"
+    }
+  }
+]

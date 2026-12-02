@@ -25,37 +25,18 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Reusable biome picker -
- * in {@code com.kve.client.gui} (not under {@code worldgen}) because it's
- * used from 3 places: {@code WorldGenEditorScreen}'s
- * "Biomas" card (multi-select) plus the retrofitted {@code EventEditorScreen}
- * ENTER_BIOME trigger field and {@code EventConditionEditScreen} BIOME
- * condition field (both single-select, wired via the "..." button next to
- * their existing free-text {@code EditBox}).
+ * Reusable biome picker, used from the world generation editor (multi-select) and from the
+ * ENTER_BIOME event trigger and BIOME condition fields (single-select, via the "..." button next
+ * to their text box).
  * <p>
- * Two list modes: "Bioma específico" (plain registry ids)
- * and "Tag de bioma" (entries shown with a leading "#", from
- * {@code registryOrThrow(Registries.BIOME).getTagNames()}) - [VERIFICAR
- * CONTRA JAR REAL] mismo caveat que el resto de accessors especulativos de
- * este proyecto, no confirmado contra el mapping exacto de Forge 1.20.1 que
- * usa este proyecto.
+ * Two list modes: specific biome (registry ids) and biome tag (shown with a leading "#").
  * <p>
- * CAVEAT real: biomas son un dynamic registry, solo
- * disponible con un mundo cargado. Sin mundo (o en el remoto caso de un
- * dedicated server sin integrated server local - mismo límite que
- * {@code StructureFrequencyExporter#resolveAccess()} ya documenta para
- * structure sets), esta pantalla no puede listar nada y cae a un mensaje +
- * un {@code EditBox} de id manual, en vez de una lista vacía silenciosa.
+ * Biomes are a dynamic registry, only available with a world loaded. Without one (or on a
+ * dedicated server with no local integrated server) this screen cannot list anything and falls
+ * back to a message plus a manual id box instead of a silently empty list.
  * <p>
- * {@link VirtualListWidget}
- * (orden: Recipe -&gt; Item -&gt; Mob -&gt; Enchantment -&gt; Effect -&gt;
- * Fluid -&gt; Biome). Entries acá son {@code String} planos (ids de bioma o,
- * en modo tag, el string ya prefijado con "#" que {@link #refreshSource()}
- * arma) - sin TagMatcher, mismo motivo que Enchantment/Effect/Fluid: no hay
- * forma de confirmar un accessor de tags de bioma contra un jar real en
- * este sandbox, y acá ni siquiera aplicaría igual porque el "modo tag" ya
- * es una lista de ids distinta - un "#texto" en el buscador cae al fallback de substring
- * que {@link VirtualListWidget} ya provee para ambos modos.
+ * Entries are plain strings (biome ids, or the "#"-prefixed tag in tag mode); a "#text" search
+ * uses the substring fallback {@link VirtualListWidget} provides for both modes.
  */
 @OnlyIn(Dist.CLIENT)
 public class BiomePickerScreen extends Screen {

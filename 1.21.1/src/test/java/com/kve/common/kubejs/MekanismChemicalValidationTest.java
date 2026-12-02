@@ -16,11 +16,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Los quimicos de Mekanism (gas, slurry...) se validan contra SU registro, no
- * contra el de fluidos de Forge. Los registros se simulan: estos tests no
- * necesitan Mekanism instalado.
- */
+/** Mekanism chemicals (gas, slurry...) are validated against THEIR registry, not Forge's fluids. The registries are faked: these tests don't need Mekanism installed. */
 class MekanismChemicalValidationTest {
 
     @BeforeEach

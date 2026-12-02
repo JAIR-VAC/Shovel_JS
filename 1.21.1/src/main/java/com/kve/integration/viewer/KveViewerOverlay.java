@@ -17,7 +17,7 @@ public final class KveViewerOverlay {
 
     private KveViewerOverlay() {}
 
-    /** Tamano y posicion del boton relativos a la esquina superior izquierda de la receta: a la izquierda, por fuera, alineado arriba. */
+    /** Button size and position relative to the recipe's top-left corner: on the left, outside, top-aligned. */
     public static final int BTN_W = 14, BTN_H = 14;
     public static final int BTN_X = -BTN_W - 2, BTN_Y = 0;
 
@@ -27,20 +27,20 @@ public final class KveViewerOverlay {
 
     private static final List<Hit> hits = new ArrayList<>();
 
-    /** Dibujo compartido por JEI y EMI, en las coordenadas que el caller ya tiene aplicadas. */
+    /** Drawing shared by JEI and EMI, in the coordinates the caller already has applied. */
     public static void drawButton(GuiGraphics g, int x, int y, boolean hovered) {
         g.blit(ICON, x, y, BTN_W, BTN_H, 0, 0, 14, 14, 14, 14);
         if (hovered) g.fill(x + 2, y + 2, x + BTN_W - 2, y + BTN_H - 2, 0x38FFFFFF);
     }
 
-    /** True si la receta existe en el RecipeManager del cliente - {@link RecipeEditorBridge} no puede abrir otra cosa (ids sinteticos de EMI, recetas "informativas" de JEI, etc.). */
+    /** True if the recipe exists in the client's RecipeManager; {@link RecipeEditorBridge} can't open anything else (EMI synthetic ids, JEI "info" recipes, etc.). */
     public static boolean isEditable(ResourceLocation recipeId) {
         if (com.kve.client.gui.settings.KveClientSettings.getOrDefault(com.kve.client.gui.settings.KveClientSettings.HIDE_VIEWER_BUTTON, false)) return false;
         Minecraft mc = Minecraft.getInstance();
         return recipeId != null && mc.level != null && mc.level.getRecipeManager().byKey(recipeId).isPresent();
     }
 
-    /** Llamado por los botones de JEI y EMI mientras dibujan: guarda donde quedo el boton en pantalla para {@link #onClick()}. */
+    /** Called by the JEI and EMI buttons while drawing: stores where the button ended up on screen for {@link #onClick()}. */
     public static void recordHit(int screenX, int screenY, ResourceLocation recipeId) {
         Screen screen = Minecraft.getInstance().screen;
         if (screen != null) hits.add(new Hit(screen, screenX, screenY, recipeId));
@@ -51,17 +51,12 @@ public final class KveViewerOverlay {
         hits.clear();
     }
 
-    /** Texto del tooltip del boton, compartido por JEI y EMI. */
+    /** Button tooltip text, shared by JEI and EMI. */
     public static net.minecraft.network.chat.Component tooltip() {
         return com.kve.common.Lang.c("gui.kve.viewer.open_tooltip");
     }
 
-    /**
-     * Tooltip del boton. Los decoradores de JEI no tienen gancho de tooltip
-     * propio, y EMI no le pasa el mouse a widgets fuera del rectangulo de la
-     * receta, asi que se dibuja despues de la pantalla usando la misma
-     * posicion que {@link #recordHit} ya guarda para el click.
-     */
+    /** Button tooltip. JEI decorators have no tooltip hook and EMI doesn't pass the mouse to widgets outside the recipe rectangle, so it's drawn after the screen using the position {@link #recordHit} stores for the click. */
     @SubscribeEvent
     public static void onRenderPost(ScreenEvent.Render.Post event) {
         Screen screen = event.getScreen();

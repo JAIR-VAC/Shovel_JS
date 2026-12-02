@@ -44,7 +44,7 @@ public final class TradeOfferTemplates {
         return copies;
     }
 
-    /** Saves (or overwrites) a template under this name - deep-copies the offers so later mutation of the caller's draft list doesn't retroactively change the saved template. */
+    /** Saves (or overwrites) a template under this name. Deep-copies the offers so later changes to the caller's draft don't change the saved template. */
     public static void save(String name, List<TradeOffer> offers) {
         loadIfNeeded();
         if (name == null || name.isBlank()) return;
@@ -61,10 +61,7 @@ public final class TradeOfferTemplates {
         return removed;
     }
 
-    /**
-     * Renombra una plantilla (si {@code newName} ya existe, la pisa).
-     * Conserva la posicion en el orden de la lista. False si {@code oldName} no existe.
-     */
+    /** Renames a template (if {@code newName} exists, it is overwritten), keeping its position in the list. False if {@code oldName} doesn't exist. */
     public static boolean rename(String oldName, String newName) {
         loadIfNeeded();
         if (newName == null || newName.isBlank() || !TEMPLATES.containsKey(oldName)) return false;
@@ -79,7 +76,7 @@ public final class TradeOfferTemplates {
         return true;
     }
 
-    /** Appends fresh copies of this template's offers onto {@code target} - additive, same "ADD_OFFERS-style append" semantics as pasting, never replaces what's already in {@code target}. */
+    /** Appends fresh copies of this template's offers to {@code target}; additive like pasting, never replaces what's already there. */
     public static void applyTo(String name, List<TradeOffer> target) {
         for (TradeOffer o : get(name)) target.add(o);
     }
@@ -145,7 +142,7 @@ public final class TradeOfferTemplates {
         }
     }
 
-    /** Same field set/shape as {@code TradeExporter#entryToJson}'s offer block - kept independent (not reused) since that method is private and this file has no reason to depend on TradeExporter's internals for something this small. */
+    /** Same fields/shape as {@code TradeExporter#entryToJson}'s offer block, kept separate because that method is private. */
     public static JsonObject offerToJson(TradeOffer of) {
         JsonObject oo = new JsonObject();
         oo.addProperty("inputAId", of.inputAId); oo.addProperty("inputACount", of.inputACount); oo.addProperty("inputAIsTag", of.inputAIsTag);
@@ -179,7 +176,7 @@ public final class TradeOfferTemplates {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString() : def;
     }
 
-    /** Test-only: clears in-memory state and forces a reload on next access, without touching the state file. */
+    /** Tests only: clears in-memory state and forces a reload on next access, without touching the state file. */
     public static void clearForTests() {
         loaded = false;
         TEMPLATES.clear();

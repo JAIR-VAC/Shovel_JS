@@ -7,34 +7,17 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Given a raw id (item, block, entity,
- * tag, effect...), finds every KVE-managed entry across every domain
- * (recipes, items, mobs, tags, loot, events) that references it, so a
- * player renaming/removing something doesn't have to manually re-check six
- * different editors by hand.
+ * Given a raw id (item, block, entity, tag, effect...), finds every KVE entry in every domain (recipes,
+ * items, mobs, tags, loot, events) that references it, so renaming/removing something doesn't require
+ * checking six editors by hand.
  * <p>
- * Scans the SAME in-memory {@code ENTRIES} maps every exporter already
- * keeps for its own {@code writeScript()}/{@code writeFiles()} (see e.g.
- * {@link KubeJSExporter#getAddedRecipes()}, {@link TagExporter#getEntries()}) -
- * no separate index to keep in sync, no disk I/O, just a plain linear scan
- * over whatever's currently loaded. That's plenty fast for what this mod
- * realistically holds (recipes/mobs/items/tags/loot/events are all
- * hand-authored KVE entries, not the whole modpack's registries - hundreds
- * of entries at most, not hundreds of thousands), so there's no need for a
- * real inverted index.
+ * Scans the same in-memory {@code ENTRIES} maps each exporter keeps for its own script (e.g.
+ * {@link KubeJSExporter#getAddedRecipes()}, {@link TagExporter#getEntries()}): no separate index, no disk
+ * I/O. A linear scan is fast enough for hand-authored entries (hundreds at most).
  * <p>
- * Structures are the one domain that
- * doesn't fit that "same in-memory ENTRIES map" story: they live as
- * individual .nbt files on disk, not as an in-memory map like every other
- * domain here. Reading every saved structure fresh on every keystroke would
- * make this screen noticeably laggy as the structure count grows, and this
- * is meant to stay a snappy "type and see results" tool. Rather than doing
- * that live scan (or skipping structures altogether), {@link #searchStructures()}
- * delegates to {@link StructureUsageIndex}, a small persistent, incrementally
- * -maintained cache purpose-built for exactly this: it's kept up to date as
- * structures are saved/restored (see {@code StructureNbtIO#save}/{@code #restore}),
- * so a search here only ever touches that in-memory cache, never the .nbt
- * files themselves.
+ * Structures are .nbt files on disk, not an in-memory map, and reading them all on every keystroke would
+ * lag; {@link #searchStructures()} uses {@link StructureUsageIndex}, an in-memory cache kept up to date
+ * as structures are saved/restored (see {@code StructureNbtIO#save}/{@code #restore}).
  */
 public final class IdUsageIndex {
 
@@ -47,19 +30,16 @@ public final class IdUsageIndex {
      *
      * @param domain  which editor owns {@code entryId()}
      * @param entryId() the id to look the owning entry back up with (recipeId/itemId/entityId/tagKey/lootKey/eventId/structureId())
-     * @param field   short human-readable description of WHERE inside that entry the id showed up (e.g. "ingredient", "equipment (mainhand)", "action: give item") - shown in {@code IdUsageScreen}'s result list
+     * @param field   short description of WHERE in that entry the id appears (e.g. "ingredient", "equipment (mainhand)", "action: give item"), shown in {@code IdUsageScreen}'s result list
      */
     public record Hit(Domain domain, String entryId, String field) {}
 
     /**
-     * Case-insensitive substring search across every domain, including
-     * structures. An empty or blank query returns no results rather than
-     * "everything" - dumping every entry in the mod isn't a useful answer
-     * to "where is THIS id used".
+     * Case-insensitive substring search across every domain, including structures. A blank query returns no
+     * results rather than everything.
      * <p>
-     * The per-domain scans now live in {@link ProjectReferences}
-     * (shared with the pack diagnostics), which also covers trades and pack
-     * rules. Structures still come from {@link StructureUsageIndex}'s cache.
+     * The per-domain scans live in {@link ProjectReferences} (shared with the pack diagnostics, also covers
+     * trades and pack rules). Structures come from {@link StructureUsageIndex}'s cache.
      */
     public static List<Hit> search(String rawId) {
         String needle = normalize(rawId);

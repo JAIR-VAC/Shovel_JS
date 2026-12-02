@@ -23,7 +23,7 @@ public final class BiomeExtrasExporter {
 
     private static Path dataDir() { return Paths.get("kubejs", "data"); }
 
-    /** Archivos que la regla necesita (ruta -> contenido), en orden estable. Vacio si no hay extras o el id no es usable. */
+    /** Files the rule needs (path -> content), in stable order. Empty if there are no extras or the id isn't usable. */
     public static Map<Path, JsonObject> build(WorldGenEntry e) {
         Map<Path, JsonObject> out = new LinkedHashMap<>();
         if (e == null || !e.hasBiomeExtras() || e.id == null || !e.id.contains(":")) return out;
@@ -198,7 +198,7 @@ public final class BiomeExtrasExporter {
         return written;
     }
 
-    /** Vista previa de lo que {@link #write} escribiria (mismo formato que el resto del preview de world gen). */
+    /** Preview of what {@link #write} would write (same format as the rest of the world gen preview). */
     public static String preview(WorldGenEntry e) {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<Path, JsonObject> f : build(e).entrySet()) {

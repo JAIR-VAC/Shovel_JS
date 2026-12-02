@@ -9,10 +9,9 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 /**
- * Registers the small SimpleChannel used purely for the multiplayer
- * permission handshake (see PermissionRequestPacket / PermissionSyncPacket).
- * Call {@link #register()} once from common setup (both sides load this
- * class - it doesn't touch any client-only class itself).
+ * Registers the SimpleChannel used for the multiplayer permission handshake (see PermissionRequestPacket /
+ * PermissionSyncPacket). Call {@link #register()} once from common setup (both sides load this class; it
+ * doesn't touch client-only classes).
  */
 public final class KVENetwork {
 
@@ -98,10 +97,7 @@ public final class KVENetwork {
                 CHANNEL.sendToServer(new PermissionSetRolePacket(targetName, roleOrClear));
         }
 
-        /**
-         * Viaje a la dimension de prueba de un preset de terreno; {@code ""} = volver.
-         * Ver {@link WorldGenLabTeleportPacket}.
-         */
+        /** Trip to a terrain preset's test dimension; {@code ""} = go back. See {@link WorldGenLabTeleportPacket}. */
         public static void requestLabTeleport(String dimensionId) {
                 CHANNEL.sendToServer(new WorldGenLabTeleportPacket(dimensionId));
         }

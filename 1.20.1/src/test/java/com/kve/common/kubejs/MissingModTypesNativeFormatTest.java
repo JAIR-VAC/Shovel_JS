@@ -16,11 +16,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tipos de receta de TConstruct, Ars Nouveau y Blood Magic que
- * usan los jars de extrasources/ y que el catalogo no tenia (o exportaba sin
- * una clave). Mismo criterio que {@link PopularModsNativeFormatTest}: se arma
- * la receta real del jar (ruta en cada test) con items vanilla y se compara
- * la FORMA.
+ * TConstruct, Ars Nouveau and Blood Magic recipe types used by the extrasources/ jars. Same approach as
+ * {@link PopularModsNativeFormatTest}: the real recipe from the jar (path in each test) is rebuilt with
+ * vanilla items and its SHAPE is compared.
  */
 class MissingModTypesNativeFormatTest {
 
@@ -96,7 +94,7 @@ class MissingModTypesNativeFormatTest {
 
     @Test
     void tconstructMeltingKeepsByproducts() {
-        // data/tconstruct/recipes/compat/ceramics/... (melting con "byproducts")
+        // data/tconstruct/recipes/compat/ceramics/... (melting with "byproducts")
         RecipeData r = machine("tconstruct:melting");
         r.machineInputs.add(item(new ItemStack(Items.TERRACOTTA)));
         r.machineOutputs.add(fluid("minecraft:lava", 250));

@@ -21,7 +21,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Todo script que escribe Shovel JS tiene que parsear en Rhino: un error de sintaxis tira el archivo entero de KubeJS. */
+/** Every script Shovel JS writes must parse in Rhino: a syntax error kills the whole KubeJS file. */
 class GeneratedScriptSyntaxTest {
 
     private static final String TRICKY = "It's \"raro\" \\ y\nsalto";

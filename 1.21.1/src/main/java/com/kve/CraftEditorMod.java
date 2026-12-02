@@ -14,17 +14,16 @@ import org.apache.logging.log4j.Logger;
 @Mod(CraftEditorMod.MODID)
 public class CraftEditorMod {
 
-    /** Mod id de Shovel API. */
+    /** Shovel API mod id. */
     public static final String MODID   = "shovel_api";
     /**
-     * Namespace de recursos y de ids propios: assets/kve, data/kve, lang
-     * gui.kve.*, y los items/bloques que crea el jugador (kve:magic_sword).
-     * Se queda en "kve" aunque el mod id cambie: si cambiara, los items ya
-     * creados en un mundo o modpack desaparecerian.
+     * Namespace for the mod's own resources and ids: assets/kve, data/kve, gui.kve.* lang keys,
+     * and the items/blocks the player creates (kve:magic_sword). It stays "kve" even if the mod id
+     * changes: changing it would make items already created in a world or modpack disappear.
      */
     public static final String NS      = "shovel_js";
     public static final String NAME    = "Shovel JS";
-    public static final String VERSION = "1.0.1";
+    public static final String VERSION = "1.0.2";
     public static final Logger LOGGER  = LogManager.getLogger(MODID);
 
     public CraftEditorMod(IEventBus modBus, ModContainer container) {
@@ -67,16 +66,9 @@ public class CraftEditorMod {
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(com.kve.common.kubejs.KubeJSMobExporter::deleteLegacyMobScriptOnBoot);
         event.enqueueWork(com.kve.common.persist.CraftEditorState::loadIfNeeded);
-        // Same class of leftover-file issue, checked across every other
-        // editor after the mob one turned up: only the mob script used a
-        // top-level `const` (hard crash), but trades.js/kve_events.js/
-        // crafteditor_add.js are the other three flat pre-reorg files
-        // named in KveScriptPaths' class doc, and each would still run
-        // twice - double trades, double event actions, double recipes -
-        // if never cleaned up. TagExporter/KubeJSBlockAttrExporter/
-        // KubeJSItemAttrExporter/LootTableExporter's scripts didn't
-        // predate the per-subfolder reorg the same way, so they're not
-        // included here.
+        // trades.js, kve_events.js and crafteditor_add.js are the other flat files from before the
+        // per-subfolder layout (see KveScriptPaths); left in place they would run twice next to the
+        // new ones, doubling trades, event actions and recipes.
         event.enqueueWork(com.kve.common.kubejs.TradeExporter::deleteLegacyTradesScriptOnBoot);
         event.enqueueWork(com.kve.common.kubejs.EventExporter::deleteLegacyEventsScriptOnBoot);
         event.enqueueWork(com.kve.common.kubejs.KubeJSExporter::deleteLegacyAddScriptOnBoot);

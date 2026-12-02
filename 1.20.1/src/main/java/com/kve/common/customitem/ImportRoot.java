@@ -15,25 +15,21 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * "Raíz de navegación: NO dar acceso al filesystem completo del
- * usuario ... Anclar a una carpeta fija ... con `..` deshabilitado y
- * resolución de rutas siempre vía Path.normalize() + chequeo
- * startsWith(root) antes de leer nada."
+ * Browsing root for the in-game file picker: it never gives access to the user's whole filesystem. It
+ * is anchored to a fixed folder, `..` is disabled, and paths are always resolved with Path.normalize()
+ * plus a startsWith(root) check before anything is read.
  * <p>
- * Deliberately has no dependency on any client/Minecraft type so it can be
- * unit-tested with plain JUnit + a temp directory - the actual security
- * property this class exists for is exactly the kind of thing that should have a real,
- * fast, no-Forge-bootstrap test around it rather than only being exercised
- * by hand in-game.
+ * No client/Minecraft dependency, so this security property is covered by a fast plain JUnit test with
+ * a temp directory.
  */
 public final class ImportRoot {
 
     private ImportRoot() {}
 
-    /** Files.walk depth cap - a flat "drop your PNGs here" folder doesn't need unbounded recursion, and this bounds worst-case directory-walk cost on a folder the player fully controls. */
+    /** Files.walk depth cap: a flat "drop your PNGs here" folder doesn't need unbounded recursion, and this bounds the walk cost on a folder the player fully controls. */
     private static final int MAX_DEPTH = 4;
 
-    /** Folder the in-game browser is anchored to - {@link KVEConfig#filePickerImportDir}, relative to the game/run directory (same base kubejs/ and config/ already use). */
+    /** Folder the in-game browser is anchored to - {@link KVEConfig#filePickerImportDir}, relative to the game/run directory (the same base kubejs/ and config/ use). */
     public static Path root() {
         String dir = KVEConfig.filePickerImportDir;
         if (dir == null || dir.isBlank()) dir = "shovel_js_import";
@@ -49,13 +45,10 @@ public final class ImportRoot {
     }
 
     /**
-     * Resolves {@code relativeOrAbsolute} (as picked from a
-     * {@link #listPngFiles()} entry, or typed/pasted by the player) against
-     * {@code root}, and returns it ONLY if the normalized result is still
-     * inside {@code root}. This is the actual traversal guard: an input
-     * like {@code "../../config/kve.properties"} or an absolute path
-     * pointing anywhere else normalizes outside root and comes back empty
-     * instead of ever reaching a {@code Files} call.
+     * Resolves {@code relativeOrAbsolute} (picked from {@link #listPngFiles()}, or typed/pasted by the
+     * player) against {@code root}, and returns it ONLY if the normalized result is still inside
+     * {@code root}. This is the traversal guard: an input like {@code "../../config/kve.properties"} or an
+     * absolute path elsewhere normalizes outside root and comes back empty before any {@code Files} call.
      */
     public static Optional<Path> resolveSafe(Path root, String relativeOrAbsolute) {
         if (root == null || relativeOrAbsolute == null || relativeOrAbsolute.isBlank()) return Optional.empty();
@@ -73,11 +66,9 @@ public final class ImportRoot {
     }
 
     /**
-     * Every {@code *.png} under {@code root} (depth-capped), as
-     * root-relative display strings using forward slashes on every OS.
-     * Returns an empty list (never throws) if {@code root} doesn't exist
-     * yet or can't be listed - the caller/screen shows its own "no files
-     * yet" hint for that case.
+     * Every {@code *.png} under {@code root} (depth-capped), as root-relative display strings with forward
+     * slashes on every OS. Returns an empty list (never throws) if {@code root} doesn't exist yet or can't be
+     * listed; the screen shows its own "no files yet" hint.
      */
     public static List<String> listPngFiles(Path root) {
         List<String> out = new ArrayList<>();

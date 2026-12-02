@@ -21,13 +21,9 @@ public final class Lang {
     private static String cachedLanguageCode = null;
 
     /**
-     * Cheap per-call check: if the client's active language changed since
-     * our caches were last populated, both caches are stale (every
-     * resolved string in them is in the OLD language) and must be
-     * dropped. This is just a getter + a String#equals against a field we
-     * already hold - no component building, no I/O - so calling it on
-     * every {@link #get} is not a regression versus the un-cached code
-     * this replaces.
+     * Cheap per-call check: if the client's active language changed since the caches were filled, both
+     * are stale (their strings are in the OLD language) and are dropped. It is a getter plus a
+     * String#equals, so calling it on every {@link #get} costs nothing noticeable.
      */
     private static final boolean CLIENT = net.neoforged.fml.loading.FMLEnvironment.dist == null
             || net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
@@ -40,7 +36,7 @@ public final class Lang {
     }
 
     private static void checkLanguageAndMaybeClear() {
-        // en un servidor dedicado no hay idioma de cliente que seguir (ni clase Minecraft)
+        // a dedicated server has no client language to follow (nor a Minecraft class)
         if (!CLIENT) return;
         String current;
         try {

@@ -10,9 +10,8 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Compara los tipos de receta de Shovel JS con los mods instalados: que el serializer
- * exista y que el item de la estación exista. Un fallo suele significar que el mod
- * cambió de versión y el descriptor quedó desactualizado.
+ * Checks Shovel JS's recipe types against the installed mods: the serializer must exist and the station
+ * item must exist. A failure usually means the mod changed version and the descriptor is out of date.
  */
 public final class RecipeTypeCompatCheck {
     private RecipeTypeCompatCheck() {}
@@ -21,7 +20,7 @@ public final class RecipeTypeCompatCheck {
 
     public record Issue(String modId, String recipeType, Problem problem, String detail) {}
 
-    /** Tipos que no son recetas: se escriben como archivos de datos del mod, no tienen serializer. */
+    /** Types that aren't recipes: written as the mod's data files, they have no serializer. */
     private static final Set<String> NOT_RECIPES = Set.of(
             "projecte:emc_value", "projecte:world_transmutation");
 
@@ -38,7 +37,7 @@ public final class RecipeTypeCompatCheck {
         return cache;
     }
 
-    /** Deja en el log los tipos de receta que no coinciden con los mods instalados; nunca corta el arranque. */
+    /** Logs the recipe types that don't match the installed mods; never stops startup. */
     public static void logAtStartup() {
         try {
             List<Issue> issues = run();
@@ -64,7 +63,7 @@ public final class RecipeTypeCompatCheck {
             ResourceLocation ser = ResourceLocation.tryParse(d.recipeSerializer);
             if (ser == null) continue;
             String mod = d.effectiveModId();
-            // el serializer puede vivir en otro namespace del mismo mod (apothic_spawners dentro de Apotheosis)
+            // the serializer may live in another namespace of the same mod (apothic_spawners inside Apotheosis)
             if (!modLoaded.test(mod) || !modLoaded.test(ser.getNamespace())) continue;
             boolean isRecipe = d.hasRawJson() && !NOT_RECIPES.contains(d.recipeSerializer);
             if (isRecipe && !serializerExists.test(ser)) {

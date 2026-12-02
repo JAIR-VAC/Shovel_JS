@@ -23,11 +23,10 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * Para que viene cada persona al Studio. Lo elige en la
- * bienvenida ({@link StudioOnboardingScreen}) y decide la pestania con la que
- * arranca el shell, que pestanias se marcan como "las tuyas" y los primeros
- * pasos sugeridos - cada uno con su chequeo contra el estado real, asi la
- * lista muestra que ya se hizo en vez de repetir lo mismo siempre.
+ * What each persona comes to the Studio for. Chosen on the welcome screen
+ * ({@link StudioOnboardingScreen}), it decides the shell's starting tab, which tabs are marked as
+ * "yours" and the suggested first steps, each checked against the real state so the list shows what
+ * is already done.
  */
 @OnlyIn(Dist.CLIENT)
 public enum UserPersona {
@@ -65,7 +64,7 @@ public enum UserPersona {
                     new Step("world.structures", "gui.kve.studio.tab.structures", () -> !StructureFrequencyExporter.getEntries().isEmpty()),
                     new Step("world.mobs", "gui.kve.studio.tab.mobs", KubeJSMobExporter::hasEntries)));
 
-    /** Un paso sugerido: texto ({@code gui.kve.persona.step.<key>}), pestania a la que lleva y si ya esta hecho. */
+    /** A suggested step: text ({@code gui.kve.persona.step.<key>}), the tab it leads to and whether it is done. */
     public record Step(String key, String tabKey, BooleanSupplier done) {
         public boolean isDone() {
             try { return done.getAsBoolean(); } catch (RuntimeException e) { return false; }
@@ -87,7 +86,7 @@ public enum UserPersona {
     public String labelKey() { return "gui.kve.persona." + name().toLowerCase() + ".name"; }
     public String descKey() { return "gui.kve.persona." + name().toLowerCase() + ".desc"; }
 
-    /** Paso comun a todos: aplicar al menos un cambio (deja historial en kubejs/config). */
+    /** Step common to everyone: apply at least one change (leaves history in kubejs/config). */
     public static boolean hasAppliedSomething() {
         Path dir = Paths.get("kubejs", "config");
         if (!Files.isDirectory(dir)) return false;
@@ -108,7 +107,7 @@ public enum UserPersona {
         }
     }
 
-    /** El perfil guardado, o null si el jugador todavia no eligio. */
+    /** The saved profile, or null if the player hasn't chosen yet. */
     public static UserPersona current() {
         String v = KveClientSettings.getString(KveClientSettings.PERSONA, "");
         for (UserPersona p : values()) if (p.name().equalsIgnoreCase(v)) return p;

@@ -35,6 +35,7 @@
   },
   {
     "recipeSerializer": "industrialforegoing:laser_drill_fluid",
+    "noOutput": true,
     "displayName": "Industrial Foregoing - Laser Drill (Fluid Output)",
     "stationItem": "industrialforegoing:fluid_laser_base",
     "modId": "industrialforegoing",
@@ -305,6 +306,7 @@
   },
   {
     "recipeSerializer": "industrialforegoing:fluid_extractor",
+    "noOutput": true,
     "displayName": "Industrial Foregoing - Fluid Extractor",
     "stationItem": "industrialforegoing:fluid_extractor",
     "modId": "industrialforegoing",

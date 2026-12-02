@@ -41,10 +41,12 @@ public class KveStudioShell extends Screen implements KveTabHost {
     private static final int BOTTOM_BAR_H = KveGuiStyle.ROW_H;
     private static final int PAD = 4;
 
+    // Groups of the tab bar: Content (recipes, tags, loot) | Items and mobs (properties, mobs, trades) |
+    // World (structures, worldgen) | Logic (events, files).
     private static final java.util.Set<String> GROUP_STARTS = java.util.Set.of(
-            "gui.kve.studio.tab.mobs", "gui.kve.studio.tab.structures",
+            "gui.kve.studio.tab.properties", "gui.kve.studio.tab.structures",
             "gui.kve.studio.tab.events");
-    private static final int GROUP_GAP = 4;
+    private static final int GROUP_GAP = 8;
 
     private static final java.util.Set<String> OUT_OF_BAR = java.util.Set.of(
             "gui.kve.studio.tab.scan", "gui.kve.studio.tab.io");
@@ -92,14 +94,12 @@ public class KveStudioShell extends Screen implements KveTabHost {
     private KvePlateButton applyBtn;
     private KvePlateButton diffBtn;
     private KvePlateButton discardBtn;
-    private KvePlateButton pendingCountBtn;
     private int pendingCountBtnLastCount = -1;
 
     private String flashMsg = "";
     private long flashAt = 0;
     private int flashColor = KveGuiStyle.TEXT_OK;
 
-    private static final int PENDING_AMBER = 0xFFE0C060;
 
     private boolean pendingListenerRegistered = false;
     private final PendingChangeManager.Listener pendingListener = this::onPendingQueueChanged;
@@ -110,8 +110,27 @@ public class KveStudioShell extends Screen implements KveTabHost {
 
     private Screen returnScreen = null;
 
+    /**
+     * The Studio of this world session. Reopening it returns to the same instance, so every editor
+     * keeps its selection, scroll and unsaved draft. Dropped when the player joins a world.
+     */
+    private static KveStudioShell session = null;
+
+    /** The Studio of this session (a new one the first time), with no screen to return to. */
+    public static KveStudioShell session() {
+        KveStudioShell s = session != null ? session : new KveStudioShell();
+        s.returnScreen = null;
+        return s;
+    }
+
+    /** Called on world join: the editors' state belongs to the previous world. */
+    public static void resetSession() {
+        session = null;
+    }
+
     public KveStudioShell() {
         super(Lang.c("gui.kve.studio.title"));
+        session = this;
         CraftEditorScreen recipes = new CraftEditorScreen();
         recipes.withReturnScreen(this);
         LootTableEditorScreen loot = new LootTableEditorScreen();
@@ -151,19 +170,13 @@ public class KveStudioShell extends Screen implements KveTabHost {
                 new TabEntry("gui.kve.studio.tab.settings", settingsTab),
         };
         settingsIndex = tabs.length - 1;
-        // "cuando salgas de la interfaz al volver te mande al ultimo tab en
-        // el que estuviste": cada vez que se abre KveStudio se creaba una
-        // instancia nueva del shell y activeIndex arrancaba siempre en 0
-        // (Recipes), perdiendo en que tab estaba el jugador apenas cerraba
-        // la GUI (ESC/keybind) y la volvia a abrir. rememberedActiveIndex es
-        // estatico (sobrevive a esta instancia, se pisa en switchTo() de
-        // abajo) y arranca en 0 la primera vez que se abre el shell en la
-        // sesion. Nunca apunta a Settings (ver switchTo(): solo se guardan
-        // tabs normales), asi que no hace falta validar eso aca.
+        // Reopening the Studio returns to the last tab used: rememberedActiveIndex is static (outlives this
+        // shell instance, updated in switchTo() below) and starts at 0 the first time in the session. It never
+        // points to Settings (switchTo() only stores normal tabs), so no check is needed here.
         activeIndex = rememberedActiveIndex;
         if (activeIndex < 0 || activeIndex >= tabs.length || hiddenBeta(activeIndex)) activeIndex = 0;
-        // La primera vez en la sesion, arrancar en la pestania del
-        // perfil elegido en la bienvenida (despues manda la ultima visitada).
+        // The first time in the session, start on the tab of the profile chosen on the welcome screen
+        // (afterwards the last visited one wins).
         if (!personaStartApplied) {
             personaStartApplied = true;
             com.kve.client.gui.settings.UserPersona persona = com.kve.client.gui.settings.UserPersona.current();
@@ -184,7 +197,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
         return "gui.kve.studio.tab.events".equals(tabs[i].labelKey) && !com.kve.client.gui.settings.KveClientSettings.betaEventsEnabled();
     }
 
-    /** Llamado por Ajustes al cambiar una opcion beta: rearma la barra de pestanias. */
+    /** Called by Settings when a beta option changes: rebuilds the tab bar. */
     public void rebuildTabsForBeta() {
         if (hiddenBeta(lastNonSettingsIndex)) lastNonSettingsIndex = 0;
         if (hiddenBeta(rememberedActiveIndex)) rememberedActiveIndex = 0;
@@ -205,24 +218,24 @@ public class KveStudioShell extends Screen implements KveTabHost {
     }
 
     /**
-     * Abre la receta en la pestania Recetas del Studio. Reusa el Studio del que viene {@code from}
-     * (o el que hospeda su editor de recetas); si no hay ninguno abre uno nuevo, nunca el editor suelto.
+     * Opens the recipe in the Studio's Recipes tab. Reuses the Studio {@code from} comes from (or the one
+     * hosting its recipe editor); if there is none it opens a new one, never the standalone editor.
      */
     public static void openRecipe(Screen from, com.kve.common.recipe.RecipeData data, String originalIdToRemove) {
         KveStudioShell shell = from instanceof KveStudioShell s ? s
                 : from instanceof CraftEditorScreen ces && ces.returnScreen() instanceof KveStudioShell s2 ? s2
-                : new KveStudioShell();
+                : session();
         Minecraft.getInstance().setScreen(shell.withRecipe(data, originalIdToRemove));
     }
 
     private static int rememberedActiveIndex = 0;
     private static boolean personaStartApplied = false;
-    /** Rects (x, y, w, h) de las pestanias del perfil elegido, para marcarlas con una linea dorada. */
+    /** Rects (x, y, w, h) of the chosen profile's tabs, to mark them with a gold line. */
     private final java.util.List<int[]> personaTabMarks = new java.util.ArrayList<>();
     private static long reloadOfferUntil = 0L;
     private KvePlateButton reloadOfferBtn;
 
-    /** Fluent setter, mismo patron que {@code LootTableEditorScreen#withReturnScreen()}. */
+    /** Fluent setter, same pattern as {@code LootTableEditorScreen#withReturnScreen()}. */
     public KveStudioShell withReturnScreen(Screen s) {
         this.returnScreen = s;
         return this;
@@ -264,20 +277,22 @@ public class KveStudioShell extends Screen implements KveTabHost {
         String toolsLabel = Lang.get("gui.kve.hub.btn");
         int toolsW = Math.max(36, this.font.width(toolsLabel) + 10);
         int toolsX = settingsX - 2 - toolsW;
-        addRenderableWidget(new KvePlateButton(toolsX, y, toolsW, h, Component.literal(toolsLabel),
-                b -> minecraft.setScreen(new com.kve.client.gui.pack.PackHubScreen(this))));
+        KvePlateButton toolsBtn = new KvePlateButton(toolsX, y, toolsW, h, Component.literal(toolsLabel), b -> openSearch());
+        toolsBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                Lang.get("gui.kve.hub.btn.tip", KveShellKeybinds.Action.SEARCH.displayString()))));
+        addRenderableWidget(toolsBtn);
         settingsX = toolsX;
 
         int[] tabW = new int[tabs.length];
-        // settingsX ya deja un pequeno respiro (-4) contra Settings para que
-        // la ultima tab normal nunca quede pegada a su borde.
+        // settingsX leaves a small gap (-4) before Settings so the last normal tab never touches its edge.
         int available = Math.max(0, settingsX - PAD - 4);
         int totalW = 0;
         for (int pad : new int[] {10, 8, 6, 4}) {
             totalW = 0;
             for (int i = 0; i < tabs.length; i++) {
                 if (i == settingsIndex || !inBar(i)) continue;
-                tabW[i] = Math.max(pad == 10 ? 36 : 24, this.font.width(tabLabel(tabs[i])) + pad);
+                tabW[i] = Math.max(pad == 10 ? 36 : 24, this.font.width(tabLabel(tabs[i])) + pad)
+                        + KvePlateButton.badgeExtraWidth(tabBadge(i));
                 totalW += tabW[i] + 2 + (tabs[i].groupStart || (i > 0 && hiddenBeta(i - 1) && tabs[i - 1].groupStart) ? GROUP_GAP : 0);
             }
             if (totalW > 0) totalW -= 2;
@@ -323,6 +338,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
             int bx = (i == settingsIndex) ? width - PAD - settingsW : x;
             KvePlateButton b = new KvePlateButton(bx, y, w, h, Component.literal(label), btn -> switchTo(idx));
             b.withSelected(idx == activeIndex);
+            if (i != settingsIndex) b.withBadge(tabBadge(i), KveGuiStyle.ACCENT_GOLD);
             if (i != settingsIndex && scrollable) {
                 boolean visible = bx >= viewX0 && bx + w <= viewX1;
                 b.visible = visible;
@@ -337,9 +353,33 @@ public class KveStudioShell extends Screen implements KveTabHost {
     }
 
     private String tabLabel(TabEntry te) {
-        String label = Lang.get(te.labelKey);
-        if (te.domain != null && PendingChangeManager.sizeForDomain(te.domain) > 0) label = label + " \u2022";
-        return label;
+        return Lang.get(te.labelKey);
+    }
+
+    /** Pending changes of tab {@code i}, as the text of its badge (null if there are none). */
+    private String tabBadge(int i) {
+        int n = pendingForTab(tabs[i]);
+        return n > 0 ? String.valueOf(n) : null;
+    }
+
+    /**
+     * Properties and Mobs share the CONTENT domain. Items and blocks go to startup scripts and ask for
+     * a restart; mobs don't, so that flag tells them apart.
+     */
+    private static int pendingForTab(TabEntry te) {
+        if (te.domain == null) return 0;
+        if (te.domain != PendingDomain.CONTENT) return PendingChangeManager.sizeForDomain(te.domain);
+        boolean mobsTab = "gui.kve.studio.tab.mobs".equals(te.labelKey);
+        int n = 0;
+        for (var c : PendingChangeManager.entriesForDomain(PendingDomain.CONTENT)) {
+            if (c.requiresRestart() != mobsTab) n++;
+        }
+        return n;
+    }
+
+    /** Ctrl+K / Tools: search tools, tabs and items from anywhere in the Studio. */
+    private void openSearch() {
+        minecraft.setScreen(new com.kve.client.gui.pack.PackHubScreen(this));
     }
 
     private boolean inBar(int i) {
@@ -348,8 +388,8 @@ public class KveStudioShell extends Screen implements KveTabHost {
     }
 
     /**
-     * Abre la tab {@code labelKey} (tambien las que no van en la barra, como
-     * Escaneo o Importar/Exportar) y devuelve este shell para mostrarlo.
+     * Opens tab {@code labelKey} (including those not on the bar, like Scan or Import/Export) and returns
+     * this shell to show it.
      */
     public KveStudioShell showTab(String labelKey) {
         for (int i = 0; i < tabs.length; i++) {
@@ -378,10 +418,14 @@ public class KveStudioShell extends Screen implements KveTabHost {
         addRenderableWidget(exit);
         bottomBarTextX = PAD + exitW + 6;
 
-        int applyW = Math.max(46, this.font.width(Lang.get("gui.kve.pending.apply")) + 12);
+        int pendCount = PendingChangeManager.size();
+        String applyLabel = Lang.get("gui.kve.pending.apply");
+        String applyBadge = pendCount > 0 ? String.valueOf(pendCount) : null;
+        int applyW = Math.max(46, this.font.width(applyLabel) + 12) + KvePlateButton.badgeExtraWidth(applyBadge);
         x -= applyW;
-        applyBtn = new KvePlateButton(x, y, applyW, h, Lang.c("gui.kve.pending.apply"), b -> applyPending()).withPrimary(true);
-        applyBtn.active = PendingChangeManager.size() > 0;
+        applyBtn = new KvePlateButton(x, y, applyW, h, Component.literal(applyLabel), b -> applyPending())
+                .withPrimary(true).withBadge(applyBadge, KveGuiStyle.ACCENT_GOLD);
+        applyBtn.active = pendCount > 0;
         addRenderableWidget(applyBtn);
 
         int diffW = Math.max(40, this.font.width(Lang.get("gui.kve.diff.title")) + 12);
@@ -396,50 +440,31 @@ public class KveStudioShell extends Screen implements KveTabHost {
         discardBtn.active = PendingChangeManager.size() > 0;
         addRenderableWidget(discardBtn);
 
-        int pendCount = PendingChangeManager.size();
-        if (pendCount > 0) {
-            int pendW = Math.max(46, this.font.width(Lang.get("gui.kve.pending.header", pendCount)) + 12);
-            x -= 2 + pendW;
-            pendingCountBtn = new KvePlateButton(x, y, pendW, h,
-                    Component.literal(Lang.get("gui.kve.pending.header", pendCount)), b -> openDiff());
-            addRenderableWidget(pendingCountBtn);
-        } else {
-            pendingCountBtn = null;
-        }
         pendingCountBtnLastCount = pendCount;
-
         bottomBarTextRight = x - 6;
     }
 
     private void syncBottomBarState() {
-        boolean hasPending = PendingChangeManager.size() > 0;
+        int count = PendingChangeManager.size();
+        // The count lives in the Apply badge and the tab badges: rebuild when it changes.
+        if (count != pendingCountBtnLastCount && minecraft != null && minecraft.screen == this) {
+            init();
+            return;
+        }
+        boolean hasPending = count > 0;
         if (applyBtn != null) applyBtn.active = hasPending;
         if (diffBtn != null) diffBtn.active = hasPending;
         if (discardBtn != null) discardBtn.active = hasPending;
-
-        int count = PendingChangeManager.size();
-        if (count != pendingCountBtnLastCount) {
-            syncPendingCountButton(count);
-        }
     }
 
-    private void syncPendingCountButton(int count) {
-        if (pendingCountBtn != null) {
-            removeWidget(pendingCountBtn);
-            pendingCountBtn = null;
+    /** "Recipes 2 · Tags 1": what is waiting, by area. */
+    private static String pendingSummary() {
+        StringBuilder sb = new StringBuilder();
+        for (PendingDomain d : PendingChangeManager.domainsPresent()) {
+            if (sb.length() > 0) sb.append("  ·  ");
+            sb.append(Lang.get(d.labelKey)).append(' ').append(PendingChangeManager.sizeForDomain(d));
         }
-        if (count > 0 && discardBtn != null) {
-            int h = KveGuiStyle.BTN_H;
-            int pendW = Math.max(46, this.font.width(Lang.get("gui.kve.pending.header", count)) + 12);
-            int x = discardBtn.getX() - 2 - pendW;
-            pendingCountBtn = new KvePlateButton(x, discardBtn.getY(), pendW, h,
-                    Component.literal(Lang.get("gui.kve.pending.header", count)), b -> openDiff());
-            addRenderableWidget(pendingCountBtn);
-            bottomBarTextRight = x - 6;
-        } else if (discardBtn != null) {
-            bottomBarTextRight = discardBtn.getX() - 6;
-        }
-        pendingCountBtnLastCount = count;
+        return sb.toString();
     }
 
     private void exitStudio() {
@@ -454,7 +479,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
         return exitIfHosted(tabScreen, tabScreen, returnScreen);
     }
 
-    /** Owner-aware overload - ver Javadoc de {@link #exitIfHosted(Screen, Screen)} y el mismo patron en {@link #reclaimIfHosted(Screen, Screen, Screen)}. */
+    /** Owner-aware overload - see {@link #exitIfHosted(Screen, Screen)} and the same pattern in {@link #reclaimIfHosted(Screen, Screen, Screen)}. */
     public static boolean exitIfHosted(Screen currentScreen, Screen ownerTabScreen, Screen returnScreen) {
         if (!(returnScreen instanceof KveTabHost host)) return false;
         if (!host.hostsActive(ownerTabScreen)) return false;
@@ -470,7 +495,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
 
     private void discardPending() {
         if (!ClientPermissionState.canEdit()) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.perm.denied");
             flashAt = System.currentTimeMillis();
             return;
@@ -511,7 +536,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
         if (domain != null && !flashActive) {
             int here = PendingChangeManager.sizeForDomain(domain);
             if (here > 0) {
-                flashColor = PENDING_AMBER;
+                flashColor = KveGuiStyle.ACCENT_GOLD;
                 flashMsg = Lang.get("gui.kve.studio.pending_here", here);
                 flashAt = System.currentTimeMillis();
             }
@@ -521,7 +546,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
 
     private void applyPending() {
         if (!ClientPermissionState.canApply()) {
-            flashColor = 0xFFFF6666;
+            flashColor = KveGuiStyle.TEXT_ERROR;
             flashMsg = Lang.get("gui.kve.perm.denied");
             flashAt = System.currentTimeMillis();
             return;
@@ -564,7 +589,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
         var fb = com.kve.client.gui.KveToast.applied(result);
         flashAt = System.currentTimeMillis();
         flashMsg = fb.message();
-        flashColor = !result.allSucceeded() ? PENDING_AMBER : KveGuiStyle.TEXT_OK;
+        flashColor = !result.allSucceeded() ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_OK;
         if (fb.offerReload() && minecraft.player != null) reloadOfferUntil = System.currentTimeMillis() + 60_000L;
     }
 
@@ -604,37 +629,50 @@ public class KveStudioShell extends Screen implements KveTabHost {
         g.fill(0, height - BOTTOM_BAR_H, width, height, KveGuiStyle.BG_TITLEBAR);
         g.hLine(0, width - 1, TAB_BAR_H, KveGuiStyle.BORDER_SUBTLE);
         g.hLine(0, width - 1, height - BOTTOM_BAR_H, KveGuiStyle.BORDER_SUBTLE);
-        for (int dx : groupDividerX) g.vLine(dx, 4, TAB_BAR_H - 4, KveGuiStyle.BORDER_SUBTLE);
+        for (int dx : groupDividerX) g.fill(dx - 1, 3, dx + 1, TAB_BAR_H - 3, KveGuiStyle.BORDER_OUTER);
         syncReloadOffer();
 
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);
-        // Pestanias del perfil (bienvenida): linea dorada abajo, para encontrarlas de un vistazo.
+        // Profile tabs (welcome screen): gold line at the bottom, to spot them at a glance.
         for (int[] r : personaTabMarks) g.fill(r[0] + 3, r[1] + r[3] - 2, r[0] + r[2] - 3, r[1] + r[3] - 1, KveGuiStyle.ACCENT_GOLD);
 
         int count = PendingChangeManager.size();
         boolean flashActive = !flashMsg.isEmpty() && System.currentTimeMillis() - flashAt < 3000;
         String pendingText = flashActive ? flashMsg
-                : (count > 0 ? Lang.get("gui.kve.pending.header", count) : Lang.get("gui.kve.pending.empty"));
+                : (count > 0 ? pendingSummary() : Lang.get("gui.kve.pending.empty"));
         int pendingTextX = bottomBarTextX;
         int pendingTextW = Math.max(0, bottomBarTextRight - pendingTextX);
         int pendingTextY = height - BOTTOM_BAR_H + 5;
-        int pendingTextColor = flashActive ? flashColor : (count > 0 ? PENDING_AMBER : KveGuiStyle.TEXT_MUTED);
+        boolean summaryHover = !flashActive && count > 0 && overPendingSummary(mx, my);
+        int pendingTextColor = flashActive ? flashColor
+                : count > 0 ? (summaryHover ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.ACCENT_GOLD) : KveGuiStyle.TEXT_MUTED;
         KveGuiStyle.drawTextSafe(g, pendingText, pendingTextX, pendingTextY, pendingTextW, pendingTextColor);
 
-        if (!flashActive && count > 0 && KveGuiStyle.isHovered(mx, my, pendingTextX, height - BOTTOM_BAR_H, pendingTextW, BOTTOM_BAR_H)) {
+        if (summaryHover) {
             java.util.List<Component> lines = new java.util.ArrayList<>();
+            lines.add(Component.literal(Lang.get("gui.kve.pending.header", count)));
             for (PendingDomain d : PendingChangeManager.domainsPresent()) {
                 lines.add(Component.literal(Lang.get(d.labelKey) + ": " + PendingChangeManager.sizeForDomain(d)));
             }
+            lines.add(Component.literal(Lang.get("gui.kve.pending.click_to_review")));
             g.renderComponentTooltip(font, lines, mx, my);
         }
     }
 
+    private boolean overPendingSummary(double mx, double my) {
+        int w = Math.max(0, bottomBarTextRight - bottomBarTextX);
+        return mx >= bottomBarTextX && mx < bottomBarTextX + w && my >= height - BOTTOM_BAR_H && my < height;
+    }
+
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, button)) return true;
         if (super.mouseClicked(mx, my, button)) return true;
+        if (button == 0 && !PendingChangeManager.isEmpty() && overPendingSummary(mx, my)) {
+            openDiff();
+            return true;
+        }
         TabEntry active = tabs[activeIndex];
         return active.tab != null && active.tab.mouseClicked(mx, my, button);
     }
@@ -681,6 +719,7 @@ public class KveStudioShell extends Screen implements KveTabHost {
         if (KveShellKeybinds.Action.APPLY.matches(key, mods)) { applyPending(); return true; }
         if (KveShellKeybinds.Action.DISCARD.matches(key, mods)) { discardPending(); return true; }
         if (KveShellKeybinds.Action.DIFF.matches(key, mods)) { openDiff(); return true; }
+        if (KveShellKeybinds.Action.SEARCH.matches(key, mods)) { openSearch(); return true; }
         if (KveShellKeybinds.Action.NEXT_TAB.matches(key, mods)) { cycleTab(1); return true; }
         if (KveShellKeybinds.Action.PREV_TAB.matches(key, mods)) { cycleTab(-1); return true; }
         return super.keyPressed(key, scancode, mods);

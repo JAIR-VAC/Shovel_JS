@@ -13,15 +13,10 @@ public final class RhinoSyntaxCheck {
 
     private RhinoSyntaxCheck() {}
 
-    /** Un error de sintaxis: offset y largo sobre el texto completo (lineas unidas con '\n'). */
+    /** A syntax error: offset and length over the full text (lines joined with '\n'). */
     public record Problem(int offset, int length, String message) {}
 
-    /**
-     * Parsea {@code source} y devuelve los errores de sintaxis (vacio si es
-     * valido). Rhino corta en el primer error, asi que en la practica es 0 o 1.
-     * Nunca lanza: cualquier fallo interno del parser se trata como "sin
-     * informacion" para no romper el editor.
-     */
+    /** Parses {@code source} and returns the syntax errors (empty if valid). Rhino stops at the first error, so in practice it's 0 or 1. Never throws: an internal parser failure is treated as "no information" so the editor keeps working. */
     public static List<Problem> check(String source, String sourceName) {
         ErrorCollector collector = new ErrorCollector();
         try {

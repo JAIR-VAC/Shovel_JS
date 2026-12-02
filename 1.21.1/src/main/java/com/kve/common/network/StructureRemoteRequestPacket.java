@@ -13,18 +13,12 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 
 /**
- * Client -> Server. Sent by {@code StructureEditorScreen#doLoad} only as a
- * fallback, when {@link StructureNbtIO#loadEffective} already failed
- * locally - i.e. there's no kubejs override AND the client has no
- * integrated server to read {@code PackType.SERVER_DATA} from itself
- * (a real remote/dedicated server connection). The server DOES have that
- * resource manager, so it reads the raw bytes on our behalf and answers
- * with a {@link StructureRemoteResponsePacket}.
+ * Client -> Server. Sent by {@code StructureEditorScreen#doLoad} only as a fallback, when
+ * {@link StructureNbtIO#loadEffective} failed locally: no kubejs override AND no integrated server to
+ * read {@code PackType.SERVER_DATA} from (a remote/dedicated server). The server has that resource
+ * manager, so it reads the raw bytes and answers with a {@link StructureRemoteResponsePacket}.
  * <p>
- * Carries no permission check on purpose: this only ever reads a
- * structure resource (same as opening the editor's "Cargar" button
- * locally would), never writes anything, so it's gated the same
- * (not at all) as {@link StructureNbtIO#loadEffective} already is.
+ * Read-only, so it is gated the same way as {@link StructureNbtIO#loadEffective}.
  */
 public class StructureRemoteRequestPacket implements CustomPacketPayload {
 
@@ -40,7 +34,7 @@ public class StructureRemoteRequestPacket implements CustomPacketPayload {
         return TYPE;
     }
 
-    /** Echoed back in the response so a stale/superseded reply on the client can be told apart from the one it's actually waiting for. */
+    /** Echoed back in the response so the client can tell a stale reply from the one it's waiting for. */
     public final int requestId;
     public final String id;
 
@@ -64,7 +58,7 @@ public class StructureRemoteRequestPacket implements CustomPacketPayload {
             if (sender == null) return;
             MinecraftServer server = sender.getServer();
 
-            // como los demas paquetes de estructuras: sin permiso se responde vacio (el cliente no queda esperando)
+            // like the other structure packets: without permission it answers empty (the client doesn't hang waiting)
             if (!com.kve.common.permission.KvePermissionManager.resolve(sender).atLeast(com.kve.common.permission.KvePermissionRole.VIEW)) {
                 ctx.reply(new StructureRemoteResponsePacket(msg.requestId, msg.id, null));
                 return;

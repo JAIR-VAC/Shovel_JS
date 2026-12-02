@@ -18,7 +18,7 @@ public final class AttackEffectEnforcer {
 
     private AttackEffectEnforcer() {}
 
-    /** One-shot warning per bad effect id per server run, so a typo'd effectId logs once instead of spamming on every single hit. */
+    /** One warning per bad effect id per server run, so a typo'd effectId logs once instead of on every hit. */
     private static final Set<String> WARNED_BAD_EFFECT_IDS = new HashSet<>();
 
     @SubscribeEvent

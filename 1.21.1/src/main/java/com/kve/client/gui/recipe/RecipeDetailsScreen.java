@@ -13,10 +13,9 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.util.function.BiConsumer;
 
 /**
- * Categoria y notas de la receta que se esta editando. La
- * categoria alimenta el filtro {@code cat:} de la lista; las notas salen como
- * comentarios {@code // nota:} en el script (para el resto del equipo). En
- * una sola linea: {@code |} separa las lineas de la nota.
+ * Category and notes of the recipe being edited. The category feeds the list's {@code cat:} filter;
+ * notes are written as {@code // nota:} comments in the script (for the rest of the team). On a
+ * single line, {@code |} separates the note's lines.
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipeDetailsScreen extends Screen {
@@ -30,7 +29,7 @@ public class RecipeDetailsScreen extends Screen {
     private final BiConsumer<String, String> onSave;
     private int cx, cy;
 
-    /** @param notes con saltos de linea reales; se muestran con " | " */
+    /** @param notes with real line breaks; shown with " | " */
     public RecipeDetailsScreen(Screen parent, String category, String notes, BiConsumer<String, String> onSave) {
         super(Component.literal(Lang.get("gui.kve.recipe.details.title")));
         this.parent = parent;

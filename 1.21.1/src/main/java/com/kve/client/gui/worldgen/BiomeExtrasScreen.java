@@ -28,7 +28,7 @@ import java.util.function.Consumer;
 @OnlyIn(Dist.CLIENT)
 public class BiomeExtrasScreen extends Screen {
 
-    /** Resultado editado: listas nuevas (nunca las del llamador). */
+    /** Edited result: new lists (never the caller's). */
     public record Result(List<String> removedFeatures, List<WorldGenEntry.SpawnRule> spawns, List<WorldGenEntry.Patch> patches) {}
 
     private enum Tab { FEATURES, SPAWNS, PATCHES }

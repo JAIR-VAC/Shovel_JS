@@ -10,7 +10,7 @@ import java.util.Locale;
 public final class RecipeGridRules {
     private RecipeGridRules() {}
 
-    /** Tope del resize manual "+/-" - mismo que EC_TABLE ULTIMATE (9x9). */
+    /** Cap for the manual "+/-" resize, same as EC_TABLE ULTIMATE (9x9). */
     public static final int MANUAL_GRID_MIN = 1;
     public static final int MANUAL_GRID_MAX = 9;
 
@@ -33,12 +33,10 @@ public final class RecipeGridRules {
     }
 
     /**
-     * CUSTOM_JSON cuyos casilleros son POSICIONALES (smithing:
-     * template/base/addition; create:mechanical_crafting y
-     * twilightforest:uncrafting: pattern/key). Guardarlos como shapeless
-     * compactaba los vacios y el item "saltaba" de casillero al reabrir, y
-     * quedaba asi en el script. La lista vive en
-     * {@link KubeJSExporter#isPositionalCustomType()} (compartida con la validacion).
+     * CUSTOM_JSON types whose cells are POSITIONAL (smithing: template/base/addition;
+     * create:mechanical_crafting and twilightforest:uncrafting: pattern/key). Saving them as shapeless would
+     * compact the empty cells and move items around on reopen. The list lives in
+     * {@link KubeJSExporter#isPositionalCustomType()} (shared with validation).
      */
     public static boolean isPositionalCustomJson(RecipeData.RecipeType t, String customTypeId) {
         if (t != RecipeData.RecipeType.CUSTOM_JSON) return false;
@@ -66,7 +64,7 @@ public final class RecipeGridRules {
         return null;
     }
 
-    /** CUSTOM_JSON sin tamano fijo (ej. create:mechanical_crafting, hasta 9x9): muestra los botones +/- de filas/columnas. */
+    /** CUSTOM_JSON without a fixed size (e.g. create:mechanical_crafting, up to 9x9): shows the row/column +/- buttons. */
     public static boolean isVariableGridCustomJson(RecipeData.RecipeType t, String customTypeId) {
         return t == RecipeData.RecipeType.CUSTOM_JSON && fixedCustomDims(customTypeId) == null;
     }
@@ -85,7 +83,7 @@ public final class RecipeGridRules {
                  EC_FLUX_SHAPED,  EC_FLUX_SHAPELESS -> new int[]{3, 3};
             case EC_COMBINATION -> new int[]{0, 0};
             case CUSTOM_JSON -> customJsonDims(customTypeId, editing, maxCols);
-            // CUSTOM_MACHINE se edita en MachineRecipeEditScreen, nunca en esta grilla.
+            // CUSTOM_MACHINE is edited in MachineRecipeEditScreen, never in this grid.
             case CUSTOM_MACHINE -> new int[]{0, 0};
         };
     }
@@ -98,10 +96,9 @@ public final class RecipeGridRules {
     }
 
     /**
-     * Forma de la primera receta CUSTOM_JSON guardada del mismo tipo: shaped
-     * (se detecta por {@code ingredients} no vacio - gridWidth/gridHeight
-     * solos no sirven, RecipeData los inicializa en 3/3 incluso en shapeless)
-     * o shapeless de mas de 9 ingredientes. null si no hay ninguna.
+     * Shape of the first saved CUSTOM_JSON recipe of the same type: shaped (detected by non-empty
+     * {@code ingredients}; gridWidth/gridHeight alone don't work, RecipeData sets them to 3/3 even for
+     * shapeless) or shapeless with more than 9 ingredients. null if there is none.
      */
     public static int[] existingRecipeGridHint(String customTypeId, Iterable<RecipeData> recipes,
                                                RecipeData exclude, int maxCols) {
@@ -127,11 +124,7 @@ public final class RecipeGridRules {
         return new int[]{cols, rows};
     }
 
-    /**
-     * Resize manual +/- conservando el contenido por fila/columna. Devuelve
-     * null si achicar dejaria afuera algun casillero con item (nunca se
-     * pierden items en silencio). Los tamanos se recortan a 1..9.
-     */
+    /** Manual +/- resize that keeps content by row/column. Returns null if shrinking would cut off a cell with an item (items are never lost silently). Sizes are clamped to 1..9. */
     public static ItemStack[] resizeGrid(ItemStack[] slots, int oldW, int oldH, int newW, int newH) {
         newW = clampManual(newW);
         newH = clampManual(newH);
@@ -154,10 +147,9 @@ public final class RecipeGridRules {
     }
 
     /**
-     * La grilla del editor como la 3x3 de una mesa de crafteo vanilla, para
-     * buscar conflictos con recetas existentes (RecipeConflictFinder): shaped
-     * conserva fila/columna, shapeless se compacta en orden. Cantidades a 1.
-     * null si no es crafteo vanilla o la grilla es mas grande que 3x3.
+     * The editor grid as a vanilla crafting table's 3x3, to look for conflicts with existing recipes
+     * (RecipeConflictFinder): shaped keeps row/column, shapeless is compacted in order. Counts set to 1.
+     * null if it isn't vanilla crafting or the grid is larger than 3x3.
      */
     public static java.util.List<ItemStack> craftingGrid9(RecipeData.RecipeType type, ItemStack[] slots, int w, int h) {
         if (type != RecipeData.RecipeType.VANILLA_SHAPED && type != RecipeData.RecipeType.VANILLA_SHAPELESS) return null;
@@ -182,10 +174,9 @@ public final class RecipeGridRules {
     }
 
     /**
-     * True si una receta YA GUARDADA debe abrirse en MachineRecipeEditScreen
-     * (slots tipados / vista ritual) y no en la grilla simple: su tipo tiene
-     * slotLayout. Sin esto, una receta cuyo tipo gano slotLayout despues de
-     * guardarse (ej. goety:ritual) se reabria para siempre como grilla plana.
+     * True if an already SAVED recipe should open in MachineRecipeEditScreen (typed slots / ritual view)
+     * instead of the plain grid: its type has a slotLayout. This also covers recipes whose type gained a
+     * slotLayout after they were saved (e.g. goety:ritual).
      */
     public static boolean shouldRouteToMachineEditor(RecipeData d) {
         if (d.type == RecipeData.RecipeType.CUSTOM_MACHINE) return false;
@@ -195,11 +186,10 @@ public final class RecipeGridRules {
     }
 
     /**
-     * Conversion unica para {@link #shouldRouteToMachineEditor()}: aplana la
-     * grilla y las salidas a machineInputs/machineOutputs (fila por fila,
-     * sin vacios) para que el editor de maquina muestre lo que el jugador ya
-     * habia puesto. Muta {@code d}. No corre si ya hay datos de maquina; la
-     * asignacion a slots con nombre no esta garantizada.
+     * One-time conversion for {@link #shouldRouteToMachineEditor()}: flattens the grid and outputs into
+     * machineInputs/machineOutputs (row by row, no gaps) so the machine editor shows what the player had
+     * entered. Mutates {@code d}. Doesn't run if machine data already exists; assignment to named slots
+     * isn't guaranteed.
      */
     public static void migrateForMachineEditor(RecipeData d) {
         if (!d.machineInputs.isEmpty() || !d.machineOutputs.isEmpty()) return;

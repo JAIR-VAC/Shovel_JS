@@ -20,10 +20,7 @@ public final class KveMeshBuilder {
         this.buffer = new BufferBuilder(bytes, mode, format);
     }
 
-    /**
-     * Sube la geometria a {@code vbo} (que tiene que estar bound) y libera la
-     * memoria. Devuelve false si no habia vertices (nada subido).
-     */
+    /** Uploads the geometry to {@code vbo} (which must be bound) and frees the memory. Returns false if there were no vertices (nothing uploaded). */
     public boolean uploadTo(VertexBuffer vbo) {
         try {
             MeshData mesh = buffer.build();

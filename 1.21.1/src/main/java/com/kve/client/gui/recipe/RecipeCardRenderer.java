@@ -21,9 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Vista enmarcada de una receta para paneles laterales (conflictos, selector de recetas):
- * la estacion en 3D arriba, como el editor de maquinas, y debajo la receta con su forma
- * y el resultado. Solo dibuja; devuelve el item bajo el mouse para el tooltip.
+ * Framed view of a recipe for side panels (conflicts, recipe picker): the 3D station on top, like the
+ * machine editor, and below it the recipe with its shape and result. Only draws; returns the item
+ * under the mouse for the tooltip.
  */
 @OnlyIn(Dist.CLIENT)
 public final class RecipeCardRenderer {
@@ -32,7 +32,7 @@ public final class RecipeCardRenderer {
 
     private static final int SLOT = 18;
 
-    /** La mesa de crafteo no tiene descriptor propio; este solo sirve para el render 3D. */
+    /** The crafting table has no descriptor of its own; this one only serves the 3D render. */
     private static final RecipeTypeDescriptor CRAFTING = new RecipeTypeDescriptor();
     static {
         CRAFTING.recipeSerializer = "minecraft:crafting_shaped";
@@ -59,7 +59,7 @@ public final class RecipeCardRenderer {
         };
     }
 
-    /** Icono de un slot de maquina: el item, un miembro del tag o el balde del fluido. */
+    /** Icon of a machine slot: the item, a member of the tag, or the fluid's bucket. */
     public static ItemStack machineIcon(RecipeData.MachineSlot s) {
         if (s == null) return ItemStack.EMPTY;
         switch (s.type) {
@@ -80,7 +80,7 @@ public final class RecipeCardRenderer {
         }
     }
 
-    /** Una celda por ranura fija de la estacion (vacias incluidas) y una por cada extra que haya. */
+    /** One cell per fixed station slot (empty ones included) and one per extra present. */
     private static List<ItemStack> machineIcons(List<RecipeData.MachineSlot> slots, RecipeTypeDescriptor desc, boolean outputs) {
         int fixed = 0;
         if (desc != null && desc.hasSlotLayout()) {
@@ -91,7 +91,7 @@ public final class RecipeCardRenderer {
         return out;
     }
 
-    /** Celdas de la mesa: las recetas chicas se ven en el 3x3 completo y las sin forma con sus huecos libres. */
+    /** Table cells: small recipes show on the full 3x3 and shapeless ones with their free gaps. */
     private static List<ItemStack> craftingCells(RecipeData d, boolean shaped) {
         List<ItemStack> grid = new ArrayList<>();
         for (int i = 0; i < 9; i++) grid.add(ItemStack.EMPTY);
@@ -107,13 +107,13 @@ public final class RecipeCardRenderer {
     }
 
     /**
-     * Dibuja la tarjeta en (x, y, w, h). {@code d} null dibuja el marco con un aviso.
-     * @return el item bajo el mouse, o EMPTY
+     * Draws the card at (x, y, w, h). A null {@code d} draws the frame with a notice.
+     * @return the item under the mouse, or EMPTY
      */
     public static ItemStack draw(GuiGraphics g, Font font, RecipeData d, int x, int y, int w, int h, int mx, int my) {
-        g.fill(x, y, x + w, y + h, 0xFF0C1422);
+        g.fill(x, y, x + w, y + h, KveGuiStyle.cardBg());
         g.renderOutline(x, y, w, h, KveGuiStyle.BORDER_FIELD);
-        g.renderOutline(x + 1, y + 1, w - 2, h - 2, 0xFF16263A);
+        g.renderOutline(x + 1, y + 1, w - 2, h - 2, KveGuiStyle.BORDER_FIELD);
         int pad = 6, tw = w - pad * 2;
         if (d == null) {
             int ty = y + h / 2 - 4;
@@ -126,9 +126,9 @@ public final class RecipeCardRenderer {
         KveGuiStyle.drawTextSafe(g, d.recipeId == null || d.recipeId.isBlank() ? "-" : d.recipeId, x + pad, y + 5, tw, KveGuiStyle.ACCENT_GOLD);
         KveGuiStyle.drawTextSafe(g, typeLabel(d), x + pad, y + 15, tw, KveGuiStyle.TEXT_MUTED);
 
-        // estacion en 3D, el mismo "hero" que usa el editor de maquinas
+        // 3D station, the same "hero" the machine editor uses
         int heroY = y + 27, heroH = Math.max(40, Math.min(90, h / 3));
-        g.fill(x + pad, heroY, x + pad + tw, heroY + heroH, 0xFF101C2E);
+        g.fill(x + pad, heroY, x + pad + tw, heroY + heroH, KveGuiStyle.cardBg());
         g.renderOutline(x + pad, heroY, tw, heroH, KveGuiStyle.BORDER_SUBTLE);
         RecipeTypeDescriptor desc = descriptorOf(d);
         boolean drawn = false;
@@ -143,7 +143,7 @@ public final class RecipeCardRenderer {
             g.pose().popPose();
         }
 
-        // receta: ingredientes -> resultado
+        // recipe: ingredients -> result
         List<ItemStack> ins;
         int cols;
         switch (d.type) {
@@ -191,7 +191,7 @@ public final class RecipeCardRenderer {
         for (int i = 0; i < outs.size(); i++) {
             int oy = top + (bodyH - outH) / 2 + i * (SLOT + 2);
             if (oy + SLOT > y + h - 4) break;
-            g.fill(ox - 1, oy - 1, ox + SLOT + 1, oy + SLOT + 1, 0xFF2A4A6A);
+            g.fill(ox - 1, oy - 1, ox + SLOT + 1, oy + SLOT + 1, KveGuiStyle.BORDER_SUBTLE);
             RecipeSlotRenderer.drawSlot(g, font, ox, oy, SLOT, outs.get(i), mx, my);
             if (hit(mx, my, ox, oy) && !outs.get(i).isEmpty()) hovered = outs.get(i);
         }

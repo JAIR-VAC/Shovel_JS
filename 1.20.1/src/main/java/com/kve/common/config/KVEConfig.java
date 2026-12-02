@@ -28,8 +28,7 @@ public final class KVEConfig {
     public static final java.util.List<String> savedAccentColors = new java.util.ArrayList<>();
 
     /**
-     * Agrega {@code hex} (RRGGBB) a {@link #savedAccentColors} si es valido y no
-     * estaba ya.
+     * Adds {@code hex} (RRGGBB) to {@link #savedAccentColors} if it is valid and not already there.
      */
     public static void addSavedAccentColor(String hex) {
         String h = normalizeHex(hex);
@@ -37,7 +36,7 @@ public final class KVEConfig {
             savedAccentColors.add(h);
     }
 
-    /** RRGGBB en mayusculas, o null si {@code hex} no es un color de 6 digitos. */
+    /** Uppercase RRGGBB, or null if {@code hex} is not a 6-digit color. */
     public static String normalizeHex(String hex) {
         if (hex == null)
             return null;
@@ -49,7 +48,7 @@ public final class KVEConfig {
 
     public static float uiTextScale = 1.0f;
 
-    /** Escala de GUI de las pantallas del mod: "auto" (se ajusta a la pantalla sin superar la del juego), "game" o "1".."4". */
+    /** GUI scale of mod screens: "auto" (fits the screen without exceeding the game's), "game" or "1".."4". */
     public static String uiScale = "auto";
 
     public static String keybindApply = "ctrl:257";
@@ -57,6 +56,7 @@ public final class KVEConfig {
     public static String keybindDiff = "ctrl:68";
     public static String keybindNextTab = "ctrl:258";
     public static String keybindPrevTab = "ctrl+shift:258";
+    public static String keybindSearch = "ctrl:75";
 
     public static boolean enableStructureEditor = true;
     public static int structureEditorMaxEdge = 128;
@@ -65,24 +65,22 @@ public final class KVEConfig {
     public static float structureEditorDefaultFov = 60.0f;
 
     /**
-     * Comandos extra bloqueados en la accion RUN_COMMAND, ademas de la lista fija
-     * en EventEntry. Vacia por defecto.
+     * Extra commands blocked in the RUN_COMMAND action, on top of the fixed list in EventEntry. Empty by
+     * default.
      */
     public static List<String> runCommandExtraBlacklist = List.of();
 
     public static boolean eventsShowStubTriggers = false;
 
     /**
-     * "native" (default: OS file dialog via LWJGL tinyfd) or "ingame" (drawn-in-GUI
-     * browser anchored to filePickerImportDir). Also forced to "ingame"
-     * automatically at runtime the first time tinyfd itself throws - see
+     * "native" (default: OS file dialog via LWJGL tinyfd) or "ingame" (in-GUI browser anchored to
+     * filePickerImportDir). Forced to "ingame" at runtime the first time tinyfd throws - see
      * {@code com.kve.client.customitem.TexturePicker}.
      */
     public static String filePicker = "native";
     /**
-     * Folder the in-game fallback browser (Opción B) is anchored to - see
-     * {@code com.kve.common.customitem.ImportRoot}. Relative to the game/run
-     * directory, same base kubejs/ and config/ already use.
+     * Folder the in-game browser is anchored to - see {@code com.kve.common.customitem.ImportRoot}.
+     * Relative to the game/run directory, the same base kubejs/ and config/ use.
      */
     public static String filePickerImportDir = "shovel_js_import";
 
@@ -154,6 +152,7 @@ public final class KVEConfig {
         keybindDiff = p.getProperty("keybind_diff", keybindDiff).trim();
         keybindNextTab = p.getProperty("keybind_next_tab", keybindNextTab).trim();
         keybindPrevTab = p.getProperty("keybind_prev_tab", keybindPrevTab).trim();
+        keybindSearch = p.getProperty("keybind_search", keybindSearch).trim();
         applyThemeIfClient();
 
         enableStructureEditor = Boolean.parseBoolean(p.getProperty("enable_structure_editor", "true"));
@@ -297,6 +296,7 @@ public final class KVEConfig {
             sb.append("keybind_diff=").append(keybindDiff).append("\n");
             sb.append("keybind_next_tab=").append(keybindNextTab).append("\n");
             sb.append("keybind_prev_tab=").append(keybindPrevTab).append("\n");
+            sb.append("keybind_search=").append(keybindSearch).append("\n");
             sb.append("#\n");
             sb.append("# enable_structure_editor - turn the Structure Voxel Editor (Estructuras) on/off\n");
             sb.append("enable_structure_editor=").append(enableStructureEditor).append("\n");

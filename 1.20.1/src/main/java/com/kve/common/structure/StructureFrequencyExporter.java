@@ -32,37 +32,23 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Per-{@code structure_set} spawn frequency overrides ("frecuencia y
- * baneo" feature on the structure editor): lets the player raise/lower a
- * vanilla/modded structure_set's {@code spacing}/{@code separation}, or ban
- * one or more of its member structures entirely, without hand-writing a
- * datapack.
+ * Per-{@code structure_set} spawn frequency overrides (the structure editor's "frequency and ban"): raise
+ * or lower a vanilla/modded structure_set's {@code spacing}/{@code separation}, or ban some of its member
+ * structures, without writing a datapack by hand.
  * <p>
- * This works at {@code structure_set} granularity because that's where
- * Minecraft actually stores spacing/separation (see
- * {@code net.minecraft.world.level.levelgen.structure.StructurePlacement}) -
- * a single set commonly groups several structures together (e.g. vanilla's
- * {@code minecraft:villages} holds every village variant), so one override
- * can affect more than one structure by design, and per-structure "ban" is
- * layered on top via {@link StructureSetOverride#bannedStructures} rather
- * than being its own top-level concept.
+ * It works per {@code structure_set} because that's where Minecraft stores spacing/separation (see
+ * {@code StructurePlacement}); one set often groups several structures (vanilla's
+ * {@code minecraft:villages} holds every village variant), so an override can affect more than one, and
+ * per-structure bans go in {@link StructureSetOverride#bannedStructures}.
  * <p>
- * Exported the same way {@link com.kve.common.kubejs.TagExporter} exports
- * tag replace-files: a full-replace JSON written straight into
- * {@code kubejs/data/<ns>/worldgen/structure_set/<path>.json} (a low
- * priority datapack overlay KubeJS already serves - same mechanism this
- * mod already relies on for tags and structure NBT, see
- * {@link StructureNbtIO#resolvePath()}), plus a manifest so a since-removed
- * override cleans its own file up on the next write instead of leaving a
- * stale one behind.
+ * Exported like {@link com.kve.common.kubejs.TagExporter}'s replace files: a full-replace JSON in
+ * {@code kubejs/data/<ns>/worldgen/structure_set/<path>.json} (the datapack overlay KubeJS serves, see
+ * {@link StructureNbtIO#resolvePath()}), plus a manifest so a removed override deletes its file on the
+ * next write.
  * <p>
- * The starting point for each override is the LIVE structure_set object
- * from the running world's registry, re-encoded via its own vanilla codec
- * ({@link StructureSet#DIRECT_CODEC}) rather than hand-built JSON - this is
- * the only way to preserve whatever a modded structure_set's placement
- * actually contains (locate_offset, exclusion_zone, a non-random_spread
- * placement type, etc.) instead of silently dropping fields this class
- * doesn't know about.
+ * Each override starts from the LIVE structure_set in the running world's registry, re-encoded with its
+ * own codec ({@link StructureSet#DIRECT_CODEC}) instead of hand-built JSON, so whatever a modded set's
+ * placement contains (locate_offset, exclusion_zone, a non-random_spread placement...) is preserved.
  */
 public final class StructureFrequencyExporter {
 
@@ -90,25 +76,19 @@ public final class StructureFrequencyExporter {
             return c;
         }
 
-        /** Whether this override actually changes anything - an all-default entry is skipped on write/list, same "don't write a no-op file" reasoning TagExporter uses for empty replace values. */
+        /** Whether this override changes anything; an all-default entry is skipped on write/list, like TagExporter skips empty replace values. */
         public boolean isNoOp() {
             return enabled && spacingOverride < 0 && separationOverride < 0 && bannedStructures.isEmpty();
         }
     }
 
-    // Large enough that, in practice, no player will ever walk far enough
-    // to see the set generate again - the same "huge spacing" trick
-    // community datapacks use to disable a structure_set without emptying
-    // its (possibly codec-required-non-empty) "structures" array.
+    // Large enough that in practice no player walks far enough to see the set generate again, the same
+    // "huge spacing" trick community datapacks use to disable a structure_set without emptying its
+    // "structures" array (which the codec may require to be non-empty).
     //
-    // MUST stay within RandomSpreadStructurePlacement's codec range
-    // [0:4096] for both fields (with separation < spacing) - the old
-    // 1_000_000/999_999 values were never actually valid and blew up
-    // RegistryDataLoader with "Value 999999 outside of range [0:4096]"
-    // the moment a world was (re)loaded with that override on disk,
-    // crashing on CreateWorldScreen/SelectWorldScreen before the player
-    // ever got in. 4096/4095 is the largest value the codec accepts and
-    // is still effectively "never" for a random-spread structure set.
+    // MUST stay within RandomSpreadStructurePlacement's codec range [0:4096] for both fields (with
+    // separation < spacing): anything outside makes RegistryDataLoader fail when the world loads.
+    // 4096/4095 is the largest the codec accepts and is still effectively "never".
     private static final int DISABLE_SPACING = 4096;
     private static final int DISABLE_SEPARATION = DISABLE_SPACING - 1;
 
@@ -119,8 +99,8 @@ public final class StructureFrequencyExporter {
     private static final Map<String, StructureSetOverride> ENTRIES = new LinkedHashMap<>();
 
     /**
-     * Lo ultimo aplicado (o cargado al arrancar): lo que se guarda en el estado y lo que leen
-     * los enforcers. Los borradores pendientes viven solo en ENTRIES hasta Aplicar.
+     * The last applied state (or loaded at startup): what is saved and what the enforcers read. Pending
+     * drafts live only in ENTRIES until Apply.
      */
     private static volatile Map<String, StructureSetOverride> APPLIED = Map.of();
 
@@ -128,7 +108,7 @@ public final class StructureFrequencyExporter {
     public static StructureSetOverride getAppliedEntry(String id) { return APPLIED.get(id); }
     public static boolean hasAppliedEntries() { return !APPLIED.isEmpty(); }
 
-    /** Toma la foto de ENTRIES como aplicada; se llama al escribir el script y al cargar el estado. */
+    /** Takes the ENTRIES snapshot as applied; called when the script is written and when the state loads. */
     public static void markApplied() {
         Map<String, StructureSetOverride> m = new LinkedHashMap<>();
         for (Map.Entry<String, StructureSetOverride> e : ENTRIES.entrySet()) m.put(e.getKey(), e.getValue().copy());
@@ -142,12 +122,10 @@ public final class StructureFrequencyExporter {
     public static void clearAll() { ENTRIES.clear(); APPLIED = Map.of(); }
 
     /**
-     * Stages/updates an override in memory only - no disk write, no state
-     * persist. Mirrors {@link com.kve.common.kubejs.KubeJSExporter#stageRecipe}.
-     * Returns the previous entry for this id (or {@code null} if there
-     * wasn't one), so the caller can hand it to
-     * {@link #discardStagedOverride()} if the queued change is later
-     * discarded instead of applied.
+     * Stages/updates an override in memory only (no disk write, no state save), like
+     * {@link com.kve.common.kubejs.KubeJSExporter#stageRecipe}. Returns the previous entry for this id (or
+     * {@code null}), so the caller can pass it to {@link #discardStagedOverride()} if the queued change is
+     * discarded.
      */
     public static StructureSetOverride stageOverride(StructureSetOverride ov) {
         StructureSetOverride previous = ENTRIES.get(ov.structureSetId);
@@ -211,7 +189,7 @@ public final class StructureFrequencyExporter {
         return access;
     }
 
-    /** Structure ids that are members of the given structure_set, read back off the live, codec-re-encoded object - so this always matches exactly what {@link #writeAll()} would otherwise be filtering. Empty (not null) if the id doesn't resolve. */
+    /** Structure ids that are members of the given structure_set, read from the live, codec-re-encoded object, so it always matches what {@link #writeAll()} filters. Empty (not null) if the id doesn't resolve. */
     public static List<String> listMemberStructures(RegistryAccess access, String structureSetId) {
         List<String> out = new ArrayList<>();
         JsonObject encoded = encodeLive(access, structureSetId);
@@ -227,7 +205,7 @@ public final class StructureFrequencyExporter {
         return out;
     }
 
-    /** Espaciado y separacion vivos del set ({@code random_spread}), o null si su ubicacion no los usa (anillos, etc.). */
+    /** The set's live spacing and separation ({@code random_spread}), or null if its placement doesn't use them (rings, etc.). */
     public static int[] liveSpread(RegistryAccess access, String structureSetId) {
         JsonObject encoded = encodeLive(access, structureSetId);
         if (encoded == null || !encoded.has("placement") || !encoded.get("placement").isJsonObject()) return null;
@@ -256,12 +234,10 @@ public final class StructureFrequencyExporter {
     }
 
     /**
-     * Writes one override file per non-no-op entry in {@code overrides},
-     * deletes files for entries removed since the last write, and returns
-     * any per-entry warnings (e.g. "this set's placement has no spacing
-     * field to ban via"). Requires a loaded world (needs the live registry
-     * to start from) - callers should check {@code minecraft.level != null}
-     * first, same as every other registry-backed screen in this codebase.
+     * Writes one override file per non-no-op entry in {@code overrides}, deletes files for entries removed
+     * since the last write, and returns per-entry warnings (e.g. "this set's placement has no spacing field
+     * to ban via"). Needs a loaded world (it starts from the live registry): callers check
+     * {@code minecraft.level != null} first.
      */
     public static List<String> writeAll(RegistryAccess access, List<StructureSetOverride> overrides) {
         LAST_WRITE_WARNINGS.clear();
@@ -312,13 +288,10 @@ public final class StructureFrequencyExporter {
     }
 
     /**
-     * Mutates the already-encoded structure_set JSON in place: applies the
-     * spacing/separation override (or the "disable" trick when the whole
-     * set is banned), and drops banned member structures from the
-     * "structures" array. If banning would leave that array empty (or the
-     * set's placement has no spacing field to disable via, e.g. vanilla's
-     * concentric_rings-placed strongholds), falls back to warning instead
-     * of writing something that would either error or silently do nothing.
+     * Mutates the encoded structure_set JSON in place: applies the spacing/separation override (or the
+     * "disable" trick when the whole set is banned) and drops banned members from "structures". If banning
+     * would leave that array empty, or the placement has no spacing field (e.g. vanilla's
+     * concentric_rings strongholds), it warns instead of writing something that would error or do nothing.
      */
     private static void applyOverride(JsonObject encoded, StructureSetOverride ov) {
         JsonObject placement = encoded.has("placement") && encoded.get("placement").isJsonObject()

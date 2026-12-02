@@ -4,7 +4,7 @@ import com.kve.common.structure.StructureVoxelGrid;
 
 import com.kve.common.Lang;
 import com.kve.client.gui.KveGuiStyle;
-import com.kve.client.gui.RawNbtTextArea;
+import com.kve.client.gui.picker.RawNbtTextArea;
 import net.minecraft.client.gui.GuiGraphics;
 import com.kve.client.gui.KvePlateButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,23 +22,16 @@ import org.lwjgl.glfw.GLFW;
 import java.util.function.Consumer;
 
 /**
- * A small raw-SNBT
- * editor for one cell's preserved block-entity data within the Structure
- * Voxel Editor. Deliberately mirrors {@code NbtEditorScreen}'s "Raw" tab
- * ({@link RawNbtTextArea} + {@link TagParser}, same validate-on-save flow)
- * rather than building per-block-type structured fields (chest slots,
- * spawner config, sign text, ...) - same "editar TE en GUI" scope line
- * {@link StructureVoxelGrid}'s class doc already draws for v1: round-trip
- * whatever nbt is there and let the player hand-edit it as text, instead of
- * trying to model every mod's block-entity schema individually.
+ * Small raw-SNBT editor for one cell's preserved block-entity data in the Structure Voxel Editor.
+ * Mirrors {@code NbtEditorScreen}'s "Raw" tab ({@link RawNbtTextArea} + {@link TagParser}, validate on
+ * save) instead of per-block structured fields (chest slots, spawner config, sign text...): it
+ * round-trips whatever NBT is there and lets the player edit it as text, rather than modeling every
+ * mod's block-entity schema.
  * <p>
- * x/y/z are re-written on save regardless of what the player typed (or
- * left out) - vanilla structure NBT stores a block entity's local position
- * redundantly inside its own tag, and {@link StructureVoxelGrid#normalizeOrigin}/
- * {@code rotate90} already keep that in sync automatically whenever a cell
- * moves for the exact same reason (see their {@code withPos} helper); doing
- * it here too means a stale/omitted position in hand-typed SNBT can never
- * silently break on the next load.
+ * x/y/z are rewritten on save regardless of what was typed: vanilla structure NBT stores a block
+ * entity's local position inside its own tag, and {@link StructureVoxelGrid#normalizeOrigin}/
+ * {@code rotate90} keep it in sync whenever a cell moves; doing it here too means a stale or omitted
+ * position in hand-typed SNBT can't break the next load.
  */
 @OnlyIn(Dist.CLIENT)
 public class StructureBlockEntityNbtScreen extends Screen {
@@ -58,8 +51,8 @@ public class StructureBlockEntityNbtScreen extends Screen {
     private String errorMsg = "";
 
     /**
-     * @param existing preserved nbt for this cell, or null if it has none yet (a freshly palette-placed entity block, or one that was never given data)
-     * @param onSave   called with the parsed+position-synced tag (or null to clear it) once the player presses Save with valid SNBT
+     * @param existing preserved nbt for this cell, or null if it has none yet (a freshly placed entity block, or one never given data)
+     * @param onSave   called with the parsed, position-synced tag (or null to clear it) once Save is pressed with valid SNBT
      */
     public StructureBlockEntityNbtScreen(Screen parent, BlockState state, BlockPos pos, CompoundTag existing, Consumer<CompoundTag> onSave) {
         super(Lang.c("gui.kve.structure.nbt.title"));
@@ -106,10 +99,8 @@ public class StructureBlockEntityNbtScreen extends Screen {
             errorMsg = "";
             minecraft.setScreen(parent);
         } catch (Throwable ex) {
-            // Throwable, not just Exception: TagParser is recursive-descent, so a
-            // pathologically nested pasted string throws StackOverflowError rather
-            // than a normal parse Exception - same defensive catch NbtEditorScreen
-            // uses for its own Raw tab.
+            // Throwable, not just Exception: TagParser is recursive descent, so a deeply nested pasted string
+            // throws StackOverflowError - same defensive catch as NbtEditorScreen's Raw tab.
             errorMsg = ex instanceof StackOverflowError
                     ? Lang.get("gui.kve.structure.nbt.too_nested")
                     : (ex.getMessage() != null ? ex.getMessage() : Lang.get("gui.kve.structure.nbt.invalid"));

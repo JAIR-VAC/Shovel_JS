@@ -192,14 +192,10 @@ public class RawNbtTextArea extends AbstractWidget {
     }
 
     /**
-     * Click routing: the embedded {@link ScrollBar} gets first refusal (its
-     * own {@code mouseClicked()} only returns true for clicks actually inside
-     * its 6px track, so this is a no-op everywhere else). Failing that,
-     * falls back to the old click-and-drag-anywhere gesture on top of
-     * whatever {@code onClick()}/cursor-placement the vanilla
-     * {@code mouseClicked()} already does when editable. Doesn't require
-     * {@code active} for either path, since read-only previews (the main
-     * motivation for both) are never active.
+     * Click routing: the embedded {@link ScrollBar} gets first refusal (it only returns true for clicks
+     * inside its 6px track). Otherwise the click-and-drag-anywhere gesture runs on top of the vanilla
+     * {@code mouseClicked()} cursor placement when editable. Neither path requires {@code active}, since
+     * read-only previews are never active.
      */
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
@@ -215,7 +211,7 @@ public class RawNbtTextArea extends AbstractWidget {
         return handled;
     }
 
-    /** ScrollBar drag takes priority (only active once its own mouseClicked() started a drag on the thumb/track). Otherwise, converts vertical drag distance into whole-line scroll steps, carrying the leftover sub-line pixels in dragAccumPx so a drag doesn't need to cross a full lineHeight every single mouseDragged() callback to register. Dragging down (dy > 0) scrolls further down into the text, matching the direction the mouse moved. */
+    /** ScrollBar drag takes priority (only once its own mouseClicked() started a drag). Otherwise converts vertical drag distance into whole-line scroll steps, carrying leftover pixels in dragAccumPx so a drag doesn't have to cross a full lineHeight per callback. Dragging down (dy > 0) scrolls further down into the text. */
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy) {
         if (scrollBar.mouseDragged(mx, my, btn, dx, dy)) return true;
@@ -238,7 +234,7 @@ public class RawNbtTextArea extends AbstractWidget {
     @Override
     public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
         refreshScrollTotals();
-        g.fill(getX(), getY(), getX() + width, getY() + height, active ? KveGuiStyle.BG_FIELD : 0xFF080C14);
+        g.fill(getX(), getY(), getX() + width, getY() + height, active ? KveGuiStyle.BG_FIELD : KveGuiStyle.BG_FIELD);
         int borderColor = isFocused() ? KveGuiStyle.BORDER_OUTER : KveGuiStyle.BORDER_FIELD;
         g.hLine(getX(), getX() + width - 1, getY(), borderColor);
         g.hLine(getX(), getX() + width - 1, getY() + height - 1, borderColor);

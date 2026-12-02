@@ -14,22 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Shows, for every queued
- * {@link PendingChange} in one domain that has diff suppliers attached (see
- * {@link PendingChange#withDiff}), the old-vs-new script line by line
- * (green {@code +} added, red {@code -} removed, muted context) before the
- * Apply actually writes anything to disk. Entries without diff suppliers
- * (older call sites that haven't wired {@link PendingChange#withDiff} up
- * yet) are skipped here, not shown as an empty/broken section - a screen
- * should only open this when at least one queued change has a diff (see
- * {@code CraftEditorScreen#onApplyPending} for the "hasDiff() anywhere in
- * the domain" check).
+ * Shows, for every queued {@link PendingChange} in one domain with diff suppliers attached (see
+ * {@link PendingChange#withDiff}), the old-vs-new script line by line (green {@code +} added, red
+ * {@code -} removed, muted context) before Apply writes anything. Entries without diff suppliers
+ * are skipped, not shown as empty sections; open this only when at least one queued change has a
+ * diff (see {@code CraftEditorScreen#onApplyPending}).
  * <p>
- * Read-only: this never writes anything itself. Pressing "Aplicar" runs the
- * {@code onConfirmApply} callback the caller supplied (normally
- * {@code PendingChangeManager.applyDomain(...)} then the same result
- * flash/refresh the screen would've done directly); "Cancelar" just goes
- * back without touching the queue, same as closing any other preview.
+ * Read-only: "Apply" runs the caller's {@code onConfirmApply} callback (normally
+ * {@code PendingChangeManager.applyDomain(...)}); "Cancel" goes back without touching the queue.
  */
 @OnlyIn(Dist.CLIENT)
 public class DiffPreviewScreen extends Screen {
@@ -52,14 +44,10 @@ public class DiffPreviewScreen extends Screen {
     private int L, T;
     private int addedTotal, removedTotal;
 
-    // "no se puede escrollear en los previews, en ninguno" - ScrollBar here
-    // only reacts to a precise click on its own 6px-wide track (see
-    // ScrollBar#mouseClicked()), there was no way to scroll by dragging
-    // anywhere over the actual diff text. contentDragging tracks a
-    // left-click-drag started over the row list area (not the scrollbar
-    // itself - that keeps its own precise-drag behavior via
-    // scrollBar.mouseDragged()), dragAccumPx carries leftover sub-row pixels
-    // between drag events the same way RawNbtTextArea does.
+    // ScrollBar only reacts to a click on its own 6px track (see ScrollBar#mouseClicked()), so the diff
+    // text can also be scrolled by dragging. contentDragging tracks a left-drag started over the row list
+    // (not the scrollbar, which keeps its own drag via scrollBar.mouseDragged()); dragAccumPx carries leftover
+    // sub-row pixels between drag events, like RawNbtTextArea.
     private boolean contentDragging = false;
     private double  dragAccumPx     = 0;
 

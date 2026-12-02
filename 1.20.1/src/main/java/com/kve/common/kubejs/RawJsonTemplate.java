@@ -31,9 +31,9 @@ public final class RawJsonTemplate {
     public static final class Result {
         public final JsonObject json;
         public final List<String> missing;
-        /** Ids de las ranuras del slotLayout que faltan o tienen un valor que el mod no acepta. */
+        /** slotLayout slot ids that are missing or hold a value the mod doesn't accept. */
         public final Set<String> missingSlots;
-        /** Claves de los extraFields obligatorios que faltan. */
+        /** Keys of required extraFields that are missing. */
         public final Set<String> missingFields;
         Result(JsonObject json, List<String> missing, Set<String> missingSlots, Set<String> missingFields) {
             this.json = json;
@@ -451,6 +451,21 @@ public final class RawJsonTemplate {
                 o.addProperty("millibuckets", amount);
                 return o;
             }
+            case "sized_ingredient": {
+                JsonElement ing = ingredient(s);
+                if (ing == null) return null;
+                JsonObject o = new JsonObject();
+                o.addProperty("count", Math.max(1, stackSize(s)));
+                o.add("ingredient", ing);
+                return o;
+            }
+            case "fd_chance_result": {
+                if (s.type != RecipeData.MachineSlotType.ITEM) return null;
+                JsonObject o = new JsonObject();
+                o.add("item", itemStack(s, false));
+                if (s.chance < 1.0) o.addProperty("chance", Math.round(Math.max(0.0, s.chance) * 100.0) / 100.0);
+                return o;
+            }
             case "counted_ingredient": {
                 JsonElement ing = ingredient(s);
                 if (ing == null) return null;
@@ -546,8 +561,8 @@ public final class RawJsonTemplate {
             case "amount":
                 return new JsonPrimitive(s.type == RecipeData.MachineSlotType.FLUID ? amount : stackSize(s));
             case "chance": {
-                // Mekanism sawmill "secondaryChance": the slot's own chance
-                // (Ctrl+rueda sobre el slot de salida), must stay in (0, 1].
+                // Mekanism sawmill "secondaryChance": the slot's own chance (Ctrl+scroll on the output slot), must
+                // stay in (0, 1].
                 double c = Math.round(Math.max(0.01, Math.min(1.0, s.chance)) * 100.0) / 100.0;
                 return new JsonPrimitive(c);
             }

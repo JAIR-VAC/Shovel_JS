@@ -16,16 +16,12 @@ import net.neoforged.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * ADMIN-only screen listing every currently-online player and their
- * resolved {@link KvePermissionRole}, with a button per row to cycle their
- * role and one to drop back to whatever the server's default/op-level
- * rules would otherwise give them. This is the in-game replacement for
- * hand-editing {@code config/kve_permissions.json} - the same gap the
- * addon-flags toggle closed for recipe types, closed here for permissions.
+ * ADMIN-only screen listing every online player and their resolved {@link KvePermissionRole}, with a
+ * button per row to cycle their role and one to fall back to the server's default/op-level rules.
+ * The in-game alternative to editing {@code config/kve_permissions.json} by hand.
  *
- * Every actual change is re-validated server-side by
- * {@code PermissionSetRolePacket} - this screen only being reachable for
- * an ADMIN client is a convenience, not the security boundary.
+ * Every change is validated again server-side by {@code PermissionSetRolePacket}; this screen only
+ * being reachable for an ADMIN client is a convenience, not the security boundary.
  */
 @OnlyIn(Dist.CLIENT)
 public class PermissionAdminScreen extends Screen {
@@ -118,7 +114,7 @@ public class PermissionAdminScreen extends Screen {
 
         PermissionAdminSyncPacket snap = ClientPermissionAdminState.lastSnapshot();
         if (snap == null) {
-            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.perm.checking"), L + 6, T + 16, GUI_W - 12, 0xFFE0C060);
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.perm.checking"), L + 6, T + 16, GUI_W - 12, KveGuiStyle.ACCENT_GOLD);
         } else if (snap.entries.isEmpty()) {
             KveGuiStyle.drawTextSafe(g, "(nadie mas conectado)", L + 6, T + 16, GUI_W - 12, KveGuiStyle.th(0xFF667788));
         } else {

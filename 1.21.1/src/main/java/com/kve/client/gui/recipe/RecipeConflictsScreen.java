@@ -26,12 +26,9 @@ import java.util.List;
 import java.util.TreeSet;
 
 /**
- * Lista de recetas de mesa de crafteo en conflicto -
- * ver
- * {@link RecipeConflictFinder} para como se detectan. Cada grupo muestra la
- * grilla que comparten y cada receta con su resultado, con "Abrir" (la
- * abre en el editor de recetas) y "Quitar" (la encola para quitar, igual
- * que desde el navegador de recetas). Filtro por mod para packs grandes.
+ * List of crafting table recipes in conflict (see {@link RecipeConflictFinder} for detection). Each
+ * group shows the grid they share and each recipe with its result, with "Open" (in the recipe editor)
+ * and "Remove" (queues it for removal, as from the recipe browser). Filter by mod for large packs.
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipeConflictsScreen extends Screen {
@@ -200,7 +197,7 @@ public class RecipeConflictsScreen extends Screen {
             Object o = rows.get(idx);
             if (o instanceof RecipeConflictFinder.Group grp) {
                 groupNo++;
-                g.fill(x - 2, ry, cx + W - 12, ry + ROW_H - 1, 0x33FFAA55);
+                g.fill(x - 2, ry, cx + W - 12, ry + ROW_H - 1, KveGuiStyle.withAlpha(KveGuiStyle.TEXT_WARN, 0x33));
                 KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.conflicts.group", groupNo, grp.recipes().size()),
                         x, ry + 5, 150, KveGuiStyle.TEXT_WARN);
                 int ix = x + 150;
@@ -236,7 +233,7 @@ public class RecipeConflictsScreen extends Screen {
 
     private void drawRowButton(GuiGraphics g, int bx, int by, String label, int mx, int my, boolean enabled) {
         boolean hover = enabled && mx >= bx && mx < bx + BTN_W && my >= by && my < by + 14;
-        g.fill(bx, by, bx + BTN_W, by + 14, hover ? 0xFF3D5A80 : (enabled ? 0xFF24305A : 0xFF1A1F2E));
+        g.fill(bx, by, bx + BTN_W, by + 14, hover ? KveGuiStyle.hoverBg() : (enabled ? KveGuiStyle.BG_FIELD : KveGuiStyle.opaque(KveGuiStyle.BG_PANEL)));
         KveGuiStyle.drawTextSafe(g, label, bx + 3, by + 3, BTN_W - 6, enabled ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_MUTED);
     }
 

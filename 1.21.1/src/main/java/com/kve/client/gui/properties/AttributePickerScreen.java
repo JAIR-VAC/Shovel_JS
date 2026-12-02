@@ -29,14 +29,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * generalized from an
- * {@code ItemAttributeScreen}-only picker to a plain {@code Screen parent +
- * Consumer<AttrMod> onPicked} pair - same shape {@code MobAttributePickerScreen}
- * already uses - so {@code CustomItemCreatorEditorScreen} can reuse this
- * exact picker+value-screen flow instead of ItemAttributeScreen needing to
- * grow a second, near-identical picker class. {@code ItemAttributeScreen}
- * itself still opens this the same way it always did (see its {@code
- * openAttributePicker()}), just now passing a callback instead of `this`.
+ * Attribute picker driven by a plain {@code Screen parent + Consumer<AttrMod> onPicked} pair, the
+ * same shape {@code MobAttributePickerScreen} uses, so both {@code ItemAttributeScreen} and
+ * {@code CustomItemCreatorEditorScreen} share this picker and value-screen flow.
  */
 @OnlyIn(Dist.CLIENT)
 public class AttributePickerScreen extends Screen {
@@ -73,7 +68,7 @@ public class AttributePickerScreen extends Screen {
         this(parent, onPicked, null);
     }
 
-    /** @param existingLookup opcional (null = sin marcar/precargar nada, comportamiento de siempre) - ver campo {@link #existingLookup}. */
+    /** @param existingLookup optional (null = nothing pre-checked or pre-filled) - see {@link #existingLookup}. */
     public AttributePickerScreen(Screen parent, Consumer<AttrMod> onPicked, Function<String, AttrMod> existingLookup) {
         super(Lang.c("gui.kve.attr.title"));
         this.parent = parent;
@@ -181,12 +176,12 @@ public class AttributePickerScreen extends Screen {
             hov = hov || nav.isCursor(idx);
             g.fill(L + 4, ry, L + GUI_W - 12, ry + ROW_H - 1, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
 
-            int nsColor = e.namespace.equals("minecraft") ? 0xFF7DE0B0 : 0xFFE0B07D;
+            int nsColor = e.namespace.equals("minecraft") ? KveGuiStyle.TEXT_OK : KveGuiStyle.ACCENT_GOLD;
             KveGuiStyle.drawTextSafe(g, e.namespace + ":", L + 8, ry + 3, GUI_W - 20, nsColor);
             int nameX = L + 8 + font.width(e.namespace + ": ");
             boolean already = existingLookup != null && existingLookup.apply(e.id) != null;
             String label = already ? "\u2713 " + e.displayName : e.displayName;
-            int nameColor = already ? KveGuiStyle.ACCENT_GOLD : 0xFFFFFFFF;
+            int nameColor = already ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_STRONG;
             KveGuiStyle.drawTextSafe(g, label, nameX, ry + 3, (L + GUI_W - 12) - nameX, nameColor);
         }
         scrollBar.render(g);

@@ -32,8 +32,8 @@ public class ItemHideOptionsScreen extends Screen {
     private int L, T, guiH;
 
     /**
-     * @param hideJei  estado actual de {@code draftHideViewers}
-     * @param hideTab  estado actual de {@code draftHideCreative}
+     * @param hideJei  current state of {@code draftHideViewers}
+     * @param hideTab  current state of {@code draftHideCreative}
      */
     public ItemHideOptionsScreen(Screen parent, boolean hideJei, boolean hideTab, boolean hideLoot, Consumer<Set<String>> onConfirm) {
         super(Lang.c("gui.kve.item.hide_options.title"));
@@ -68,7 +68,7 @@ public class ItemHideOptionsScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
-    /** ESC vuelve al caller sin aplicar nada (mismo contrato que MobBehaviorFlagsPickerScreen/TagMembersScreen). */
+    /** ESC returns to the caller without applying anything (same contract as MobBehaviorFlagsPickerScreen/TagMembersScreen). */
     @Override
     public void onClose() { minecraft.setScreen(parent); }
 
@@ -82,7 +82,7 @@ public class ItemHideOptionsScreen extends Screen {
             boolean sel = selected.contains(OPTIONS[i]);
             g.fill(L + 4, ry, L + GUI_W - 4, ry + ROW_H - 1, sel ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
             KveGuiStyle.drawCheck(g, L + 6, ry + 2, sel, KveGuiStyle.isHovered(mx, my, L + 4, ry, GUI_W - 8, ROW_H - 1));
-            KveGuiStyle.drawTextSafe(g, optionLabel(OPTIONS[i]), L + 19, ry + 2, GUI_W - 27, sel ? 0xFFAADDAA : KveGuiStyle.TEXT_LABEL);
+            KveGuiStyle.drawTextSafe(g, optionLabel(OPTIONS[i]), L + 19, ry + 2, GUI_W - 27, sel ? KveGuiStyle.okSoft() : KveGuiStyle.TEXT_LABEL);
         }
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);
     }

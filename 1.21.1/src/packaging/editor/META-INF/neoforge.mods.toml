@@ -27,7 +27,7 @@ everything you made keeps working with the runtime alone.
     modId="shovel_api"
     type="required"
     versionRange="[1.0.1,)"
-    # El runtime se construye antes (carga KVEConfig y el estado que el editor usa).
+    # The runtime is constructed first (it loads KVEConfig and the state the editor uses).
     ordering="AFTER"
     side="BOTH"
 

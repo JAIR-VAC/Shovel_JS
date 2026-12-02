@@ -772,6 +772,7 @@
   },
   {
     "recipeSerializer": "mekanism:energy_conversion",
+    "noOutput": true,
     "displayName": "Mekanism - Item to Energy Conversion (Energy Cube)",
     "modId": "mekanism",
     "stationItem": "mekanism:basic_energy_cube",

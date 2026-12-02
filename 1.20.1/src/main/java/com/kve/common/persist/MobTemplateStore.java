@@ -15,24 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Plantillas de mob reusables. A
- * diferencia de {@code duplicateMob()} (copia el draft actual a UN mob
- * elegido en el momento, sin persistir nada) esto guarda un set de
- * propiedades con nombre en disco, para aplicarlo despues sobre cualquier
- * mob sin repetir la edicion manual cada vez.
+ * Reusable mob templates. Unlike {@code duplicateMob()} (copies the current draft to ONE mob chosen on
+ * the spot, nothing saved), this stores a named set of properties on disk to apply later to any mob.
  * <p>
- * Reusa {@link KubeJSMobExporter.MobEntry} tal cual como el "cuerpo" de la
- * plantilla - MobEditorScreen ya tiene {@code buildDraftMobEntry()} (arma un
- * MobEntry desde el draft actual) y {@code loadEntry(MobEntry)} (aplica un
- * MobEntry al draft SIN tocar entityId/selectedType), asi que aplicar una
- * plantilla a un mob distinto del que la origino ya funciona gratis por como
- * esta separado ese codigo - no hizo falta un formato nuevo.
+ * The template body is a {@link KubeJSMobExporter.MobEntry}: MobEditorScreen already has
+ * {@code buildDraftMobEntry()} (builds a MobEntry from the draft) and {@code loadEntry(MobEntry)}
+ * (applies one to the draft WITHOUT touching entityId/selectedType), so a template applies to any mob.
  * <p>
- * Persistencia simple y sincronica (a proposito, sin el pipeline
- * async/debounced de {@link CraftEditorState}): guardar una plantilla es una
- * accion explicita y poco frecuente del jugador (click de boton), no algo
- * que se dispare por frame o por cada tecla, asi que no hace falta ese
- * nivel de complejidad aca.
+ * Saving is simple and synchronous (no async/debounced pipeline like {@link CraftEditorState}): it is an
+ * explicit, infrequent player action.
  */
 public class MobTemplateStore {
 
@@ -74,7 +65,7 @@ public class MobTemplateStore {
         }
     }
 
-    /** Lista de solo lectura, ordenada como esta en disco (orden de creacion). */
+    /** Read-only list, in disk order (creation order). */
     public static synchronized List<MobTemplate> getAll() {
         ensureLoaded();
         return new ArrayList<>(templates);
@@ -86,7 +77,7 @@ public class MobTemplateStore {
         return false;
     }
 
-    /** Crea o sobreescribe (mismo nombre, sin distinguir mayus/minus) la plantilla dada. entityId de la copia guardada se limpia - la plantilla es de propiedades, no de un mob especifico, y aplicarla nunca lo usa igual (ver loadEntry). */
+    /** Creates or overwrites (same name, case-insensitive) the given template. The saved copy's entityId is cleared: a template is a set of properties, not a specific mob, and applying it never uses it (see loadEntry). */
     public static synchronized void saveOrReplace(String name, KubeJSMobExporter.MobEntry entry) {
         ensureLoaded();
         KubeJSMobExporter.MobEntry copy = entry.copy();

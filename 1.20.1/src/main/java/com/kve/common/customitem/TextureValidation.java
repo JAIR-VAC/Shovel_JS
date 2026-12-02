@@ -12,13 +12,9 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * <p>
- * Deliberately only depends on the JDK (no Minecraft types), same reason
- * {@link ImportRoot} avoids them - {@link #validateFile()} and
- * {@link #readDimensions()} are plain, fast, real-file checks a unit test
- * can exercise directly with a temp file. The GPU-side texture upload
- * (NativeImage/DynamicTexture) stays in the client screen, which is the
- * only part of this feature that actually needs Minecraft's renderer.
+ * Depends only on the JDK (no Minecraft types), like {@link ImportRoot}: {@link #validateFile()} and
+ * {@link #readDimensions()} are plain real-file checks a unit test can run on a temp file. The GPU
+ * texture upload (NativeImage/DynamicTexture) stays in the client screen.
  */
 public final class TextureValidation {
 
@@ -26,7 +22,7 @@ public final class TextureValidation {
 
     public static final long MAX_BYTES = 2L * 1024 * 1024;
 
-    /** Blocking checks (extension + size) - a file that fails these is refused outright, not just warned about. */
+    /** Blocking checks (extension + size): a file that fails these is refused, not just warned about. */
     public static List<String> validateFile(Path p) {
         List<String> errors = new ArrayList<>();
         if (p == null) {
@@ -46,7 +42,7 @@ public final class TextureValidation {
         return errors;
     }
 
-    /** Pixel dimensions via plain ImageIO (no GPU/Minecraft involved) - empty if the file isn't a readable image. */
+    /** Pixel dimensions via plain ImageIO (no GPU/Minecraft); empty if the file isn't a readable image. */
     public static Optional<int[]> readDimensions(Path p) {
         if (p == null) return Optional.empty();
         try (InputStream in = Files.newInputStream(p)) {
@@ -58,7 +54,7 @@ public final class TextureValidation {
         }
     }
 
-    /** Non-blocking sizing check - estudio: "avisar si no es 16x16/32x32/64x64 porque puede verse borroso, no bloquear". */
+    /** Non-blocking size check: warns if it isn't 16x16/32x32/64x64 (it may look blurry), never blocks. */
     public static boolean isRecommendedSize(int width, int height) {
         return width == height && (width == 16 || width == 32 || width == 64);
     }

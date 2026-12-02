@@ -12,24 +12,21 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Notas de version
- * en Markdown a partir del historial de cambios que KVE ya guarda por pestaña
- * (KveChangeLog, kubejs/config/kve_changelog_*.json). Pensado para pegar tal
- * cual en CurseForge/Modrinth/Discord al publicar una version del pack:
- * agrupado por dia (mas reciente primero) y dentro por seccion (Recetas,
- * Tags, Loot...), sin repetir el mismo cambio dos veces el mismo dia.
+ * Markdown release notes built from the change history KVE keeps per tab (KveChangeLog,
+ * kubejs/config/kve_changelog_*.json), ready to paste into CurseForge/Modrinth/Discord when publishing a
+ * pack version: grouped by day (newest first) and then by section (Recipes, Tags, Loot...), without
+ * repeating the same change twice on the same day.
  * <p>
- * Logica pura (sin juego) para poder testearla: la pantalla le pasa las
- * entradas ya leidas.
+ * Pure logic (no game) so it can be tested: the screen passes in the entries already read.
  */
 public final class ReleaseNotesBuilder {
 
     private ReleaseNotesBuilder() {}
 
-    /** Una linea del historial: {@code action} = CREATE/EDIT/DELETE (nombre del enum de PendingChange). */
+    /** One history line: {@code action} = CREATE/EDIT/DELETE (PendingChange enum name). */
     public record Line(long timestamp, String action, String entryId) {}
 
-    /** Titulo legible de cada log de KveChangeLog.Log, en el orden en que salen las secciones. */
+    /** Readable title of each KveChangeLog.Log, in section order. */
     public static final Map<String, String> SECTION_TITLES = new LinkedHashMap<>();
     static {
         SECTION_TITLES.put("recipes", "Recetas");

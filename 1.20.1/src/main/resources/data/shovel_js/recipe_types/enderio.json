@@ -1,0 +1,449 @@
+[
+  {
+    "recipeSerializer": "enderio:alloy_smelting",
+    "displayName": "Ender IO - Alloy Smelter",
+    "modId": "enderio",
+    "stationItem": "enderio:alloy_smelter",
+    "extraFields": [
+      {
+        "key": "energy",
+        "type": "int",
+        "default": "2000",
+        "label": "Energía (µI)"
+      },
+      {
+        "key": "experience",
+        "type": "float",
+        "default": "0.3",
+        "label": "Experiencia"
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input_1",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true
+        },
+        {
+          "id": "input_2",
+          "role": "input",
+          "type": "item",
+          "x": 20,
+          "y": 0
+        },
+        {
+          "id": "input_3",
+          "role": "input",
+          "type": "item",
+          "x": 40,
+          "y": 0
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 96,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 68,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "inputs": "$inputs:sized_ingredient",
+      "result": "$slot:output:item_stack",
+      "energy": "$field:energy",
+      "experience": "$field:experience"
+    }
+  },
+  {
+    "recipeSerializer": "enderio:sag_milling",
+    "displayName": "Ender IO - SAG Mill",
+    "modId": "enderio",
+    "stationItem": "enderio:sag_mill",
+    "extraFields": [
+      {
+        "key": "energy",
+        "type": "int",
+        "default": "2400",
+        "label": "Energía (µI)"
+      },
+      {
+        "key": "bonus",
+        "type": "string",
+        "default": "",
+        "label": "Bola de molienda (vacío = la del mod)",
+        "options": [
+          "",
+          "none",
+          "multiply_output",
+          "chance_only"
+        ]
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "primary_output",
+          "role": "output",
+          "type": "item",
+          "x": 86,
+          "y": 0,
+          "required": true
+        },
+        {
+          "id": "extra_output",
+          "role": "output",
+          "type": "item",
+          "x": 106,
+          "y": 0,
+          "repeatable": true
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "input": "$slot:input:ingredient",
+      "outputs": "$outputs:fd_chance_result",
+      "energy": "$field:energy",
+      "bonus": "$field:bonus"
+    }
+  },
+  {
+    "recipeSerializer": "enderio:slicing",
+    "displayName": "Ender IO - Slice'N'Splice",
+    "modId": "enderio",
+    "stationItem": "enderio:slice_and_splice",
+    "extraFields": [
+      {
+        "key": "energy",
+        "type": "int",
+        "default": "20000",
+        "label": "Energía (µI)"
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input_1",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "input_2",
+          "role": "input",
+          "type": "item",
+          "x": 20,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "input_3",
+          "role": "input",
+          "type": "item",
+          "x": 40,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "input_4",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 20,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "input_5",
+          "role": "input",
+          "type": "item",
+          "x": 20,
+          "y": 20,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "input_6",
+          "role": "input",
+          "type": "item",
+          "x": 40,
+          "y": 20,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 96,
+          "y": 10,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 68,
+        "y": 13,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "inputs": [
+        "$slot:input_1:ingredient",
+        "$slot:input_2:ingredient",
+        "$slot:input_3:ingredient",
+        "$slot:input_4:ingredient",
+        "$slot:input_5:ingredient",
+        "$slot:input_6:ingredient"
+      ],
+      "output": "$slot:output:item_stack",
+      "energy": "$field:energy"
+    }
+  },
+  {
+    "recipeSerializer": "enderio:soul_binding",
+    "displayName": "Ender IO - Soul Binder",
+    "modId": "enderio",
+    "stationItem": "enderio:soul_binder",
+    "extraFields": [
+      {
+        "key": "energy",
+        "type": "int",
+        "default": "12800",
+        "label": "Energía (µI)"
+      },
+      {
+        "key": "experience",
+        "type": "int",
+        "default": "1",
+        "label": "Niveles de experiencia"
+      },
+      {
+        "key": "entity_type",
+        "type": "string",
+        "default": "",
+        "label": "Alma de este mob (opcional, ej. minecraft:zombie)"
+      },
+      {
+        "key": "mob_category",
+        "type": "string",
+        "default": "",
+        "label": "O de esta categoría (opcional)",
+        "options": [
+          "",
+          "monster",
+          "creature",
+          "ambient",
+          "water_creature",
+          "water_ambient",
+          "underground_water_creature",
+          "axolotls",
+          "misc"
+        ]
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 86,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "input": "$slot:input:ingredient",
+      "output": "$slot:output:item_stack",
+      "energy": "$field:energy",
+      "exp": "$field:experience",
+      "entity_type": "$field:entity_type",
+      "mob_category": "$field:mob_category"
+    }
+  },
+  {
+    "recipeSerializer": "enderio:painting",
+    "displayName": "Ender IO - Painting Machine",
+    "modId": "enderio",
+    "stationItem": "enderio:painting_machine",
+    "extraFields": [],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 86,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "input": "$slot:input:ingredient",
+      "output": "$slot:output:item_stack"
+    }
+  },
+  {
+    "recipeSerializer": "enderio:enchanting",
+    "displayName": "Ender IO - Enchanter",
+    "modId": "enderio",
+    "stationItem": "enderio:enchanter",
+    "extraFields": [
+      {
+        "key": "enchantment",
+        "type": "string",
+        "default": "minecraft:sharpness",
+        "label": "Encantamiento"
+      },
+      {
+        "key": "cost_multiplier",
+        "type": "int",
+        "default": "1",
+        "label": "Multiplicador de costo"
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "input": "$slot:input:sized_ingredient",
+      "enchantment": "$field:enchantment",
+      "cost_multiplier": "$field:cost_multiplier"
+    },
+    "noOutput": true
+  },
+  {
+    "recipeSerializer": "enderio:tank",
+    "displayName": "Ender IO - Fluid Tank",
+    "modId": "enderio",
+    "stationItem": "enderio:fluid_tank",
+    "extraFields": [
+      {
+        "key": "is_emptying",
+        "type": "boolean",
+        "default": "false",
+        "label": "Vacía el item (si no, lo llena)"
+      }
+    ],
+    "slotLayout": {
+      "unified": true,
+      "slots": [
+        {
+          "id": "input",
+          "role": "input",
+          "type": "item",
+          "x": 0,
+          "y": 0,
+          "required": true,
+          "maxCount": 1
+        },
+        {
+          "id": "fluid",
+          "role": "input",
+          "type": "fluid",
+          "x": 20,
+          "y": 0,
+          "required": true,
+          "label": "Fluido"
+        },
+        {
+          "id": "output",
+          "role": "output",
+          "type": "item",
+          "x": 86,
+          "y": 0,
+          "required": true
+        }
+      ],
+      "arrow": {
+        "x": 64,
+        "y": 3,
+        "direction": "right"
+      }
+    },
+    "rawJson": {
+      "input": "$slot:input:ingredient",
+      "output": "$slot:output:item_stack",
+      "fluid": "$slot:fluid:fluid_ingredient",
+      "is_emptying": "$field:is_emptying"
+    }
+  }
+]

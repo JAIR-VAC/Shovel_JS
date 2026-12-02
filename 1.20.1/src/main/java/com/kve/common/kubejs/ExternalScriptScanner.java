@@ -151,7 +151,7 @@ public class ExternalScriptScanner {
         }
     }
 
-    /** Runs {@link #scan()} on a background thread and hands the result back on the client thread via {@code onDone} - regexing every external script in a large modpack's kubejs folder is real I/O + CPU work that has no business blocking the render thread (see the Scan tab, the only caller of this today). Ignored (no-op) if a scan is already running. */
+    /** Runs {@link #scan()} on a background thread and hands the result back on the client thread via {@code onDone}: regexing every external script of a large modpack is real I/O + CPU work that must not block the render thread. No-op if a scan is already running. */
     private static volatile java.util.function.Supplier<java.util.concurrent.Executor> MAIN_THREAD = () -> Runnable::run;
 
     public static void setMainThreadExecutor(java.util.function.Supplier<java.util.concurrent.Executor> executor) {
@@ -373,10 +373,9 @@ public class ExternalScriptScanner {
     }
 
     /**
-     * Detects ServerEvents.tags(type, event => { event.add(...) / event.remove(...) })
-     * blocks in external scripts - the same shape TagExporter.writeScript()
-     * itself generates - so KVE's tag editor can show a conflict warning
-     * when someone hand-edits a tag that's also managed from the GUI.
+     * Detects ServerEvents.tags(type, event => { event.add(...) / event.remove(...) }) blocks in external
+     * scripts (the same shape TagExporter.writeScript() generates), so the tag editor can warn when someone
+     * hand-edits a tag that is also managed from the GUI.
      */
     private static List<Map.Entry<String, ExternalTagStats>> scanTagBlocks(String fileName, String content) {
         Map<String, ExternalTagStats> byKey = new LinkedHashMap<>();
@@ -508,12 +507,10 @@ public class ExternalScriptScanner {
     }
 
     /**
-     * True if the character at {@code idx} is preceded by an odd number of
-     * consecutive backslashes (i.e. it is escaped). A naive "is the previous
-     * char a backslash" check misidentifies strings like "a\\" (a literal
-     * backslash followed by the real closing quote) as still being open,
-     * which then swallows the rest of the file looking for a closing quote
-     * that was already there - corrupting the brace count that follows.
+     * True if the character at {@code idx} is preceded by an odd number of consecutive backslashes (it is
+     * escaped). Checking only the previous character misreads strings like "a\\" (a literal backslash
+     * followed by the real closing quote) as still open, which would swallow the rest of the file and break
+     * the brace count that follows.
      */
     private static boolean isEscaped(String content, int idx) {
         int backslashes = 0;
@@ -532,7 +529,7 @@ public class ExternalScriptScanner {
     public static int getMobHitCount()  { return MOB_RESULTS.size(); }
     public static int getTagHitCount()  { return TAG_RESULTS.size(); }
 
-    /** Every hit id/source-file pair found by the last {@link #scan()}, sorted, for a results list UI (the Scan tab) - one entry per item/mob/tag key, not the raw stat values (those are per-field lookups via {@link #getItemStats()}/{@link #getMobStats()}/{@link #getTagStats()}). */
+    /** Every hit id/source file pair from the last {@link #scan()}, sorted, for the Scan tab list: one entry per item/mob/tag key, not the raw stat values (those are per-field lookups via {@link #getItemStats()}/{@link #getMobStats()}/{@link #getTagStats()}). */
     public static List<Map.Entry<String, String>> getItemHits() { return hitList(ITEM_RESULTS, s -> s.sourceFile); }
     public static List<Map.Entry<String, String>> getMobHits()  { return hitList(MOB_RESULTS, s -> s.sourceFile); }
     public static List<Map.Entry<String, String>> getTagHits()  { return hitList(TAG_RESULTS, s -> s.sourceFile); }

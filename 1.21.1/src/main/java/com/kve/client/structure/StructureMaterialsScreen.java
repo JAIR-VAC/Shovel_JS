@@ -22,8 +22,8 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
- * Lista de materiales de la estructura del editor: cada bloque usado, con su cantidad, de mayor a menor.
- * Cada fila tiene "Reemplazar": elige otro bloque y cambia todas las celdas de ese bloque (se puede deshacer).
+ * Materials list of the editor's structure: every block used, with its count, highest first. Each row
+ * has "Replace": pick another block and change every cell of that block (undoable).
  */
 public class StructureMaterialsScreen extends Screen {
 
@@ -48,7 +48,7 @@ public class StructureMaterialsScreen extends Screen {
 
     @Override
     protected void init() {
-        // se vuelve a contar al abrir y al volver del selector: un reemplazo cambia la lista
+        // counted again on open and on return from the picker: a replacement changes the list
         rows = source.get();
         int sum = 0;
         for (Map.Entry<Block, Integer> e : rows) sum += e.getValue();

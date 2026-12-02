@@ -3,7 +3,7 @@ package com.kve.client.structure;
 import com.kve.common.Lang;
 import com.kve.client.gui.KveGuiStyle;
 import com.kve.client.gui.KvePlateButton;
-import com.kve.client.gui.MobPickerScreen;
+import com.kve.client.gui.mob.MobPickerScreen;
 import com.kve.common.structure.StructureSpawnCap;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;

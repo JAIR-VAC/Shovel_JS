@@ -29,25 +29,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The world-mutating
- * counterpart to {@link StructureNbtIO} (which only ever reads/writes a
- * grid to/from a local.nbt FILE, never a real {@code Level}). This class
- * is the only place in KVE that calls {@code ServerLevel#setBlock()} for
- * structure content, and it is ONLY ever invoked from server-side packet
- * handlers ({@code StructureWorldGenerateRequestPacket}/
- * {@code StructureWorldScanRequestPacket}) that have already verified the
- * sender is ADMIN (via {@code KvePermissionManager}) - this class itself
- * does no permission checking, same division of responsibility
- * {@code PermissionSetRolePacket} already uses (packet handler checks,
- * then delegates to a plain data-layer method that trusts its caller).
+ * World-mutating counterpart of {@link StructureNbtIO} (which only reads/writes a grid to/from a local .nbt
+ * file). The only place KVE calls {@code ServerLevel#setBlock()} for structure content, invoked ONLY from
+ * server-side packet handlers ({@code StructureWorldGenerateRequestPacket}/
+ * {@code StructureWorldScanRequestPacket}) that already checked the sender is ADMIN; this class does no
+ * permission checks itself.
  * <p>
- * {@link #place} and {@link #scan} both use the exact same
- * "size/palette/blocks/entities/DataVersion" tag shape {@link StructureNbtIO#toTag}
- * writes and {@link StructureNbtIO#fromScanTag} reads, so a structure can
- * round-trip grid -&gt; place -&gt; (player edits with a pickaxe) -&gt; scan -&gt;
- * grid without this class needing to know anything about
- * {@code StructureVoxelGrid} itself - it only ever touches the tag shape
- * and the world.
+ * {@link #place} and {@link #scan} use the same "size/palette/blocks/entities/DataVersion" tag shape that
+ * {@link StructureNbtIO#toTag} writes and {@link StructureNbtIO#fromScanTag} reads, so a structure can
+ * round-trip grid -&gt; place -&gt; (edited in the world) -&gt; scan -&gt; grid without this class knowing
+ * about {@code StructureVoxelGrid}.
  */
 public final class StructureWorldIO {
 
@@ -56,19 +47,14 @@ public final class StructureWorldIO {
     private static final String STATUE_MARKER_KEY = "shovel_js_structure_statue";
 
     /**
-     * Places every cell of {@code root} (a {@link StructureNbtIO#toTag}
-     * shaped tag) into {@code level} as real blocks, offset by
-     * {@code origin} - {@code root}'s "pos" entries are local (0-based,
-     * same convention {@link com.kve.common.structure.StructureVoxelGrid#normalizeOrigin()}
-     * guarantees), so the real world position of each cell is
-     * {@code origin + pos}. Any preserved block-entity nbt ("nbt" child of
-     * a block entry - chest contents, spawner config, sign text...) is
-     * reattached right after the block itself is set, same as
-     * {@code StructureNbtIO#fromTag} does for the in-memory grid.
+     * Places every cell of {@code root} (a {@link StructureNbtIO#toTag}-shaped tag) into {@code level} as real
+     * blocks, offset by {@code origin}: "pos" entries are local (0-based, as
+     * {@link com.kve.common.structure.StructureVoxelGrid#normalizeOrigin()} guarantees), so each cell goes to
+     * {@code origin + pos}. Preserved block-entity nbt (a block entry's "nbt" child: chest contents, spawner
+     * config, sign text...) is reattached right after the block is set.
      *
-     * @return how many cells were actually placed (skips a cell silently
-     * if its palette index is out of range - a malformed/truncated tag
-     * shouldn't half-crash a placement already in progress)
+     * @return how many cells were placed (a cell with an out-of-range palette index is skipped silently, so a
+     * malformed tag doesn't abort a placement in progress)
      */
     public static int place(ServerLevel level, BlockPos origin, CompoundTag root) {
         return place(level, origin, root, false);
@@ -78,14 +64,13 @@ public final class StructureWorldIO {
         return placeAndReport(level, origin, root, inPlace).placed();
     }
 
-    /** Cuantos bloques se colocaron y en que origin quedo la estructura de verdad. */
+    /** How many blocks were placed and the origin the structure actually ended up at. */
     public record PlaceResult(int placed, BlockPos origin) {}
 
     /**
-     * Igual que {@link #place(ServerLevel, BlockPos, CompoundTag, boolean)}, pero
- * devuelve tambien el origin final: con "Enterrar" (BURY) no es el, la
-     * estructura baja (o sube) hasta el terreno. El editor lo necesita para que
-     * su sesion y el fantasma queden donde quedaron los bloques.
+     * Like {@link #place(ServerLevel, BlockPos, CompoundTag, boolean)}, but also returns the final origin: with
+     * "Bury" (BURY) it isn't the requested one, the structure moves down (or up) to the terrain. The editor
+     * needs it so its session and ghost line up with the placed blocks.
      */
     public static PlaceResult placeAndReport(ServerLevel level, BlockPos origin, CompoundTag root, boolean inPlace) {
         ListTag paletteTag = root.getList("palette", 10 );
@@ -183,10 +168,8 @@ public final class StructureWorldIO {
             fillTerrainGaps(level, origin0, footprintBottomLocalY, terrainSample, adjustment, placedPositions, placedStates);
         }
 
-        // Segunda pasada: ahora que TODA la estructura (soporte incluido)
-        // ya esta en el mundo, recien avisar a los vecinos de cada celda -
-        // un bloque roto/modded que reviente aca nunca debe tirar abajo el
-        // resto de la actualizacion de la estructura ya colocada.
+        // Second pass: only now that the WHOLE structure (support included) is in the world are each cell's
+        // neighbors notified; a broken/modded block failing here must never stop the rest of the update.
         for (int i = 0; i < placedPositions.size(); i++) {
             try {
                 level.blockUpdated(placedPositions.get(i), placedStates.get(i).getBlock());
@@ -276,17 +259,11 @@ public final class StructureWorldIO {
     }
 
     /**
-     * Reads every non-air block in the inclusive world-space box
-     * {@code [origin, origin + (sizeX-1, sizeY-1, sizeZ-1)]} back out of
-     * {@code level}, trims to the tightest bounding box actually occupied
-     * (shrink-to-fit - a player who broke blocks near an edge since the
-     * last scan gets a smaller structure back, not a box padded with air
-     * from the old, larger bounds), and returns it in the same tag shape
-     * {@link StructureNbtIO#toTag} produces, re-based so the trimmed
-     * region's own minimum corner is local {@code (0,0,0)} - matching
-     * {@code StructureVoxelGrid#normalizeOrigin()}'s convention, since
-     * this tag is fed straight into {@link StructureNbtIO#fromScanTag}
-     * client-side, which expects exactly that.
+     * Reads every non-air block in the inclusive world box {@code [origin, origin + (sizeX-1, sizeY-1, sizeZ-1)]}
+     * from {@code level}, trims to the tightest occupied bounding box (blocks broken near an edge give a
+     * smaller structure, not one padded with air), and returns it in {@link StructureNbtIO#toTag}'s shape,
+     * rebased so the trimmed region's minimum corner is local {@code (0,0,0)}, as
+     * {@link StructureNbtIO#fromScanTag} expects on the client.
      */
     public static boolean isBorderSealed(ServerLevel level, BlockPos origin, int sizeX, int sizeY, int sizeZ) {
         int padSizeX = sizeX + 2, padSizeY = sizeY + 2, padSizeZ = sizeZ + 2;
@@ -485,19 +462,16 @@ public final class StructureWorldIO {
     private static final class TerrainSample {
         final Map<Long, Integer> groundTopWorldY = new HashMap<>();
         final Map<Long, BlockState> fillerState = new HashMap<>();
-        /** columna -> decoracion de superficie que habia justo arriba del terreno (pasto alto/flor/nieve) - solo se llena en BIOME_BLEND, para re-colocarla despues del relleno en vez de perderla. */
+        /** column -> surface decoration that was right above the terrain (tall grass/flower/snow); only filled in BIOME_BLEND, to put it back after the fill instead of losing it. */
         final Map<Long, BlockState> decorationState = new HashMap<>();
         final Set<Long> ringColumns = new HashSet<>();
     }
 
     /**
-     * Muestrea el mundo real UNA sola vez, antes de tocar nada. Para
-     * BURY esto le da a {@link #place} la altura de terreno bajo cada
-     * columna de la huella (para calcular cuanto bajar el origin). Para
-     * BEARD_ / ENCAPSULATE / BIOME_BLEND ademas guarda que bloque usar de
-     * relleno - en BIOME_BLEND ese relleno es el mas comun de una
-     * vecindad 3x3 (evita agarrar un bloque aislado raro como filler) y
-     * ademas guarda la decoracion de superficie para no perderla.
+     * Samples the real world ONCE, before touching anything. For BURY it gives {@link #place} the terrain
+     * height under each footprint column (to work out how far to lower the origin). For BEARD_ / ENCAPSULATE /
+     * BIOME_BLEND it also stores which block to fill with; in BIOME_BLEND that filler is the most common one
+     * in a 3x3 neighborhood (so an odd isolated block isn't picked), and the surface decoration is kept.
      */
     private static TerrainSample sampleTerrain(ServerLevel level, BlockPos origin, Map<Long, Integer> footprintBottomLocalY, StructureTerrainAdjustment adjustment) {
         TerrainSample sample = new TerrainSample();
@@ -553,11 +527,9 @@ public final class StructureWorldIO {
     }
 
     /**
-     * Rellena, columna por columna, el hueco entre la base de la
-     * estructura y el terreno real - solo huecos GENUINOS (nunca pisa un
-     * bloque que ya este ahi, ver {@link #fillColumn()}). Corre despues de
-     * colocar la estructura, usando alturas/bloques ya muestreados por
-     * {@link #sampleTerrain()} antes de que la estructura tocara el mundo.
+     * Fills, column by column, the gap between the structure's base and the real terrain; only GENUINE gaps
+     * (never overwrites an existing block, see {@link #fillColumn()}). Runs after placing the structure, using
+     * heights/blocks sampled by {@link #sampleTerrain()} before the structure touched the world.
      */
     private static void fillTerrainGaps(ServerLevel level, BlockPos origin0, Map<Long, Integer> footprintBottomLocalY,
                                          TerrainSample sample, StructureTerrainAdjustment adjustment,

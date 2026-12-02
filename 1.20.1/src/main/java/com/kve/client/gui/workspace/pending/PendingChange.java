@@ -37,9 +37,8 @@ public record PendingChange(
     }
 
     /**
-     * Copia con otro modo de aplicacion (ver {@link ApplyMode}): para los cambios
-     * que el mod aplica en vivo ({@link ApplyMode#LIVE}) o que en realidad
-     * necesitan volver a entrar al mundo aunque se hayan encolado como /reload.
+     * Copy with another apply mode (see {@link ApplyMode}): for changes the mod applies live
+     * ({@link ApplyMode#LIVE}) or that actually need re-entering the world even though queued as /reload.
      */
     public PendingChange withMode(ApplyMode newMode) {
         return new PendingChange(domain, entryId, action, newMode == ApplyMode.RESTART, queuedAt, onApply, onDiscard,

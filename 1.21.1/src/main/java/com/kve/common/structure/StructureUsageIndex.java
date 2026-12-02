@@ -49,24 +49,14 @@ public final class StructureUsageIndex {
     private static final AtomicBoolean LOADED = new AtomicBoolean(false);
     private static final AtomicBoolean BUILDING = new AtomicBoolean(false);
 
-    /**
-     * Single background thread for both the initial full rebuild and every
-     * incremental disk write below - same rationale as
-     * {@code CraftEditorState.SAVE_EXECUTOR}: only one thread ever touches
-     * {@link #CACHE_FILE}, so two writes can never interleave and corrupt it.
-     */
+    /** Single background thread for the initial rebuild and every incremental write below, like {@code CraftEditorState.SAVE_EXECUTOR}: only one thread touches {@link #CACHE_FILE}, so writes can't interleave and corrupt it. */
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "Shovel JS-StructureUsageIndex");
         t.setDaemon(true);
         return t;
     });
 
-    /**
-     * Loads the on-disk cache (if any) into memory the first time this is
-     * called, then kicks off a one-time background rebuild to catch drift.
-     * Safe and cheap to call from every {@link #search} - after the first
-     * call it's just an {@code AtomicBoolean} check.
-     */
+    /** Loads the on-disk cache (if any) the first time it's called, then starts a one-time background rebuild to catch drift. Cheap to call from every {@link #search}: after the first call it's an {@code AtomicBoolean} check. */
     public static void ensureLoaded() {
         if (LOADED.compareAndSet(false, true)) {
             loadCacheFromDisk();
@@ -74,7 +64,7 @@ public final class StructureUsageIndex {
         }
     }
 
-    /** True while the one-time background rebuild (or a later forced one) is still running - {@code IdUsageScreen} can use this to show a "still indexing structures..." hint instead of implying an empty result set is final. */
+    /** True while the background rebuild is running, so {@code IdUsageScreen} can show "still indexing structures..." instead of presenting an empty result as final. */
     public static boolean isBuilding() {
         return BUILDING.get();
     }
@@ -84,13 +74,7 @@ public final class StructureUsageIndex {
         rebuildAsync();
     }
 
-    /**
-     * Case-insensitive substring search across every structure this index
-     * currently knows about. Mirrors {@code IdUsageIndex.search}'s own
-     * "empty query -> no results" rule for the same reason (a screen that
-     * dumps everything before the player finishes typing is worse than
-     * showing nothing yet).
-     */
+    /** Case-insensitive substring search across every structure this index knows. Like {@code IdUsageIndex.search}, an empty query returns no results. */
     public static List<Hit> search(String rawNeedle) {
         ensureLoaded();
         String needle = normalize(rawNeedle);
@@ -105,14 +89,7 @@ public final class StructureUsageIndex {
         return hits;
     }
 
-    /**
-     * Incremental update for ONE structure, called by {@link StructureNbtIO#save}
-     * right after it finishes writing that structure's {@code .nbt} file.
-     * Takes the grid that was just saved directly (it's already fully in
-     * memory at that call site) instead of re-reading the file back off
-     * disk - cheaper, and avoids a save/index race against a concurrent
-     * read of the file we just wrote.
-     */
+    /** Incremental update for ONE structure, called by {@link StructureNbtIO#save} after writing its {@code .nbt}. Takes the saved grid directly instead of re-reading the file: cheaper, and no race against a read of the file just written. */
     public static void updateForStructure(ResourceLocation id, StructureVoxelGrid grid) {
         loadCacheQuietly();
         String key = id.toString();
@@ -122,7 +99,7 @@ public final class StructureUsageIndex {
         persistAsync();
     }
 
-    /** Drops one structure's entries entirely - called by {@link StructureNbtIO#restore} right after it deletes that structure's override file. */
+    /** Drops one structure's entries, called by {@link StructureNbtIO#restore} after it deletes that structure's override file. */
     public static void removeStructure(ResourceLocation id) {
         loadCacheQuietly();
         if (BY_STRUCTURE.remove(id.toString()) != null) persistAsync();
@@ -204,7 +181,7 @@ public final class StructureUsageIndex {
         return key == null ? null : normalize(key.toString());
     }
 
-    /** Loads {@link #CACHE_FILE} into {@link #BY_STRUCTURE} if present, without kicking off a rebuild - used from the incremental update paths, which must not recursively trigger {@link #ensureLoaded()}'s own rebuild. */
+    /** Loads {@link #CACHE_FILE} into {@link #BY_STRUCTURE} if present, without starting a rebuild: the incremental update paths must not recursively trigger {@link #ensureLoaded()}'s rebuild. */
     private static void loadCacheQuietly() {
         if (LOADED.compareAndSet(false, true)) {
             loadCacheFromDisk();
@@ -233,7 +210,7 @@ public final class StructureUsageIndex {
         EXECUTOR.execute(StructureUsageIndex::persist);
     }
 
-    /** Runs on {@link #EXECUTOR} only (either directly, from an incremental update, or as the tail of {@link #doRebuild()}) - never called from the render thread. */
+    /** Runs on {@link #EXECUTOR} only (from an incremental update, or at the end of {@link #doRebuild()}), never on the render thread. */
     private static void persist() {
         try {
             JsonObject root = new JsonObject();

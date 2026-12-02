@@ -10,7 +10,7 @@ displayName="Shovel JS"
 authors="Jairvac"
 logoFile="logo.png"
 displayURL="https://github.com/JAIR-VAC/shovel_js"
-# El editor es opcional en cada lado: no marcar el servidor como incompatible si falta.
+# The editor is optional on each side: don't mark the server incompatible if it's missing.
 displayTest="IGNORE_ALL_VERSION"
 description='''
 Shovel JS is an in-game visual studio for modpack makers on Forge 1.20.1.
@@ -26,7 +26,7 @@ everything you made keeps working with the runtime alone.
     modId="shovel_api"
     mandatory=true
     versionRange="[1.0.1,)"
-    # El runtime se construye antes (carga KVEConfig y el estado que el editor usa).
+    # The runtime is constructed first (it loads KVEConfig and the state the editor uses).
     ordering="AFTER"
     side="BOTH"
 

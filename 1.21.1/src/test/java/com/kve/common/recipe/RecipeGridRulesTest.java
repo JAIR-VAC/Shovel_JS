@@ -14,7 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Reglas de grilla/enrutado sacadas de CraftEditorScreen. */
+/** Grid/routing rules taken out of CraftEditorScreen. */
 class RecipeGridRulesTest {
 
     @BeforeAll

@@ -31,16 +31,14 @@ public final class KveTypingKeyGuard {
         for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
             if (mapping.matches(event.getKeyCode(), event.getScanCode())) {
                 while (mapping.consumeClick()) {
-                    // drena cualquier click ya contado para esta tecla -
-                    // ver Javadoc de la clase, por que no alcanza con
-                    // cancelar el evento.
+                    // drains any click already counted for this key - see the class Javadoc for why cancelling the
+                    // event is not enough.
                 }
             }
         }
-        // Sin event.setCanceled(true) a propósito: la pantalla de KVE tiene
-        // que seguir procesando la tecla con total normalidad (tipeo,
-        // cursor, sus propios atajos Ctrl+letra) - lo único que se
-        // neutraliza es la keybind AJENA que compartía esa tecla.
+        // No event.setCanceled(true) on purpose: the KVE screen must keep handling the key normally
+        // (typing, cursor, its own Ctrl+letter shortcuts); only the OTHER keybind sharing that key is
+        // neutralized.
     }
 
     private static boolean isKveScreen(Screen screen) {

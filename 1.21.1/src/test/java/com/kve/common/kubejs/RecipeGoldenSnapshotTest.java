@@ -89,9 +89,8 @@ class RecipeGoldenSnapshotTest {
         r.customTypeId = "create:filling";
         r.output = new ItemStack(Items.LAVA_BUCKET);
         r.shapelessIngredients.add(new ItemStack(Items.BUCKET));
-        // No customExtraJson set at all - {field:fluidId} has nothing to
-        // substitute, so the dedicated call must not fire (never emit a
-        // call with a missing argument).
+        // No customExtraJson at all: {field:fluidId} has nothing to substitute, so the dedicated call must not
+        // fire (never emit a call with a missing argument).
 
         String js = KubeJSExporter.previewRecipeJS(r);
 
@@ -102,12 +101,8 @@ class RecipeGoldenSnapshotTest {
 
     @Test
     void createHauntingAlwaysUsesRawJsonSinceKubeJSCreateHasNoBuilderForIt() {
-        // Regression guard: an earlier version of this descriptor
-        // (incorrectly) claimed a "event.recipes.create.haunting(...)"
-        // dedicated call existed. KubeJS Create's own supported-types list
-        // never included Haunting, so that call would have failed at
-        // script-load time in-game. Even with the addon flag on, this must
-        // always fall back to raw JSON.
+        // KubeJS Create has no Haunting builder ("event.recipes.create.haunting(...)" fails at script load), so
+        // even with the addon flag on this must use raw JSON.
         KveAddonFlags.setEnabled("kubejs-create", true);
 
         RecipeData r = new RecipeData();
@@ -225,10 +220,8 @@ class RecipeGoldenSnapshotTest {
 
     @Test
     void bloodMagicArcFallsBackToRawJsonWhenTheRequiredToolFieldIsBlank() {
-        // Hardening guard for the {field:KEY} substitution itself: "tool"
-        // is required, but the catalog's own UI-prefilled default for it
-        // is "" (blank) - a present-but-empty key must be treated the same
-        // as a missing one, or this would silently emit tool: ''.
+        // {field:KEY} substitution: "tool" is required, but the UI default for it is "" (blank); a present but
+        // empty key must be treated like a missing one, or this would emit tool: ''.
         KveAddonFlags.setEnabled("kubejs-blood-magic", true);
         RecipeTypeDescriptorRegistry.setModLoadedCheckForTests(m -> m.equals("bloodmagic"));
 
@@ -299,10 +292,8 @@ class RecipeGoldenSnapshotTest {
 
     @Test
     void mekanismWashingPutsEachFluidInItsOwnNativeKey() {
-        // Regression guard for the Nth-valid-fluid-slot ordinal: washing
-        // has TWO fluid inputs (clean fluid + dirty slurry) that must land
-        // in the right argument slot, not just "first valid slot" reused
-        // twice.
+        // Nth-valid-fluid-slot ordinal: washing has TWO fluid inputs (clean fluid + dirty slurry) that must land
+        // in the right argument, not the first valid slot reused twice.
         KveAddonFlags.setEnabled("kubejs-more-recipe-types", true);
         RecipeTypeDescriptorRegistry.setModLoadedCheckForTests(m -> m.equals("mekanism"));
 

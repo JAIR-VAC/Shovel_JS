@@ -11,10 +11,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
- * Icono y nombre de la estacion de crafteo de un tipo de receta (mesa de
- * crafteo, horno, "create:crusher"...). Salio de CraftEditorScreen
- * lo usan el editor y RecipeBrowserScreen, y no tiene nada
- * de pantalla. Cacheado - ver {@link #STATION_ICON_CACHE}.
+ * Icon and name of a recipe type's crafting station (crafting table, furnace, "create:crusher"...).
+ * Used by the editor and RecipeBrowserScreen. Cached - see {@link #STATION_ICON_CACHE}.
  */
 @OnlyIn(Dist.CLIENT)
 public final class StationResolver {
@@ -74,22 +72,14 @@ public final class StationResolver {
     }
 
     /**
-     * Real display name of the station a recipe type is crafted with -
-     * companion to {@link #resolveStationIcon()}, used by
-     * {@link RecipeBrowserScreen} to replace the generic "other" bucket
-     * label with the actual station (e.g. "Crushing Table" instead of the
-     * literal word "other"). Prefers the pack's own
-     * {@link com.kve.common.recipetype.RecipeTypeDescriptor#effectiveDisplayName()}
-     * when a descriptor is configured for this type (authoritative, not a
-     * guess); otherwise falls back to the hover name of whatever item
-     * {@link #resolveStationIcon()} resolved (still a real, existing item's
-     * real name - never the word "other").
+     * Display name of the station a recipe type is crafted with, companion to {@link #resolveStationIcon()}:
+     * {@link RecipeBrowserScreen} uses it instead of a generic "other" label. Prefers the pack's
+     * {@link com.kve.common.recipetype.RecipeTypeDescriptor#effectiveDisplayName()} when a descriptor
+     * exists; otherwise the hover name of the item {@link #resolveStationIcon()} resolved.
      */
     public static String resolveStationName(RecipeData.RecipeType type, String customTypeId) {
-        // Perf: ver STATION_ICON_CACHE. Ademas del escaneo de registry que
-        // ese cache ya evita, getHoverName().getString() construye y aplana
-        // un Component traducible - y esto corre por fila visible por frame
-        // en RecipeBrowserScreen.
+        // See STATION_ICON_CACHE: besides the registry scan, getHoverName().getString() builds and
+        // flattens a translatable Component, and this runs per visible row per frame in RecipeBrowserScreen.
         String current = null;
         try {
             var mc = Minecraft.getInstance();
@@ -154,11 +144,10 @@ public final class StationResolver {
     }
 
     /**
-     * {namespace, palabra clave} para buscar la estacion de un tipo de receta
-     * de mod: "create:crushing" -> {"create", "crush"}. Se quita la cola
-     * "_jei"/"_emi"/"_display"/... (serializers que solo existen para que el
-     * visor muestre la receta, ej. "trinity_starforge_jei") y el sufijo
-     * verbal ("ing"/"ery"/"er"/"s"), que nunca aparecen en el id del bloque.
+     * {namespace, keyword} to look up a modded recipe type's station: "create:crushing" -> {"create",
+     * "crush"}. Strips the "_jei"/"_emi"/"_display"/... tail (serializers that only exist so the viewer
+     * shows the recipe, e.g. "trinity_starforge_jei") and the verb suffix ("ing"/"ery"/"er"/"s"), which
+     * never appear in the block id.
      */
     public static String[] namespaceAndKeyword(String customTypeId) {
         int idx = customTypeId.indexOf(':');

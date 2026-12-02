@@ -10,26 +10,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Persiste los markers de {@link StructureSpawnCapRuntime} a disco (carpeta
- * de guardado del mundo, {@code data/kve_spawn_caps.dat} por dimension -
- * mismo mecanismo vanilla que usa un {@code MapItemSavedData} o cualquier
- * otro {@link SavedData}), para que sobrevivan un restart de server.
- * <p>
- * Sin esto, {@link StructureSpawnCapRuntime#ACTIVE} era puramente en
- * memoria: un marker registrado via {@code StructureWorldIO#place} dejaba
- * de spawnear apenas el server reiniciaba, hasta que alguien volviera a
- * apretar "Generar en el mundo" sobre esa misma estructura. Esta clase es
- * la mitad "elimina la limitacion" que SI se puede resolver con API
- * publica y estable (SavedData es API vanilla comun, sin mixins ni
- * reflection) - ver el javadoc de {@link StructureSpawnCapRuntime} para la
- * otra mitad (generacion vanilla real via structure_set/jigsaw), que
- * queda deliberadamente fuera de este archivo.
+ * Saves the {@link StructureSpawnCapRuntime} markers to disk (world save folder,
+ * {@code data/kve_spawn_caps.dat} per dimension, the same vanilla {@link SavedData} mechanism as
+ * {@code MapItemSavedData}) so they survive a server restart. Without it, a marker registered via
+ * {@code StructureWorldIO#place} would stop spawning after a restart until the structure was generated
+ * again.
  */
 public final class StructureSpawnCapSavedData extends SavedData {
 
     public static final String ID = "shovel_js_spawn_caps";
 
-    /** Un marker ya resuelto a coordenadas de mundo, listo para pasarle a {@link StructureSpawnCapRuntime#register}. */
+    /** A marker already resolved to world coordinates, ready for {@link StructureSpawnCapRuntime#register}. */
     public static final class PersistedMarker {
         public final BlockPos pos;
         public final StructureSpawnCap cap;
@@ -51,7 +42,7 @@ public final class StructureSpawnCapSavedData extends SavedData {
         return markers;
     }
 
-    /** Agrega y marca dirty para que el proximo autosave lo escriba - el caller (Runtime) ya deduplico antes de llamar esto. */
+    /** Adds and marks dirty so the next autosave writes it; the caller (Runtime) has already deduplicated. */
     public void add(BlockPos pos, StructureSpawnCap cap) {
         markers.add(new PersistedMarker(pos.immutable(), cap));
         setDirty();

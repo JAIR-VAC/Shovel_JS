@@ -82,14 +82,11 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
     private int currentPoolIdx = 0;
     private int entryScroll = 0;
 
-    // Columna SIDE (ver SIDE_W): que entrada del arbol se previsualiza/edita
-    // ahi. Se guarda por (pool, indice-dentro-del-pool) en vez de la
-    // referencia LootEntryData directamente porque addSideFn()/removeSideFn()
-    // mutan la lista de functions de esa entrada, y removePool/removeEntry
-    // en otro lado del arbol pueden correr indices - un indice + su pool se
-    // resuelve de nuevo en cada selectedEntry() en vez de arrastrar una
-    // referencia que podria quedar apuntando a un objeto ya sacado de
-    // draftPools. -1/-1 = nada seleccionado.
+    // SIDE column (see SIDE_W): which tree entry is previewed/edited there. Stored as (pool,
+    // index-in-pool) instead of the LootEntryData reference because addSideFn()/removeSideFn() mutate
+    // that entry's function list and removePool/removeEntry elsewhere can shift indices; selectedEntry()
+    // resolves it again each time instead of keeping a reference that could point to an object already
+    // removed from draftPools. -1/-1 = nothing selected.
     private int selectedPoolIdx = -1;
     private int selectedEntryIdx = -1;
 
@@ -108,11 +105,9 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
     private Screen returnScreen = null;
 
     private boolean hosted = false;
-    // Ultimo ancho que el shell le asigno a esta tab (el `w` del overload) -
-    // refresh() lo necesita para recalcular GUI_W exactamente igual que el
-    // overload lo hace, sin tener que volver a pedirselo al shell en cada
-    // refresco interno (Save, Duplicate, add/remove pool o entry, drag del
-    // ResizeHandle, etc.).
+    // Last width the shell assigned to this tab (the overload's `w`): refresh() needs it to recompute
+    // GUI_W exactly as the overload does, without asking the shell on every internal refresh (Save,
+    // Duplicate, add/remove pool or entry, ResizeHandle drag, etc.).
     private int hostedW = 0;
     private int hostedH = 0;
 
@@ -121,7 +116,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
         draftPools.add(new LootTableExporter.LootPoolData());
     }
 
-    /** Fluent setter so callers can send "Volver" back to a specific screen (defaults to KveStudioShell). */
+    /** Fluent setter so callers can send "Back" to a specific screen (defaults to KveStudioShell). */
     public LootTableEditorScreen withReturnScreen(Screen s) {
         this.returnScreen = s;
         return this;
@@ -129,14 +124,14 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
 
     private String pendingSelectTargetId = null;
 
-    /** Fluent setter: precarga el filtro de busqueda con targetId, para abrir esta pantalla ya filtrada a un mob/target especifico (ver MobEditorScreen#openLootTableForMob). */
+    /** Fluent setter: pre-fills the search filter with targetId, to open this screen already filtered to a mob/target (see MobEditorScreen#openLootTableForMob). */
     public LootTableEditorScreen withInitialTarget(String targetId) {
         this.searchFilter = targetId;
         this.pendingSelectTargetId = targetId;
         return this;
     }
 
-    /** Consume pendingSelectTargetId una sola vez - llamado al final de ambos init() (standalone y hosted), despues de buildWidgets(). Evita repisar un draft en edicion en refresh()s posteriores (add/remove pool, resize, etc. no vuelven a pasar por aca). */
+    /** Consumes pendingSelectTargetId once, at the end of both init() (standalone and hosted), after buildWidgets(). Later refresh()es (add/remove pool, resize, etc.) don't pass through here, so a draft being edited is never overwritten. */
     private void applyPendingSelectTarget() {
         if (pendingSelectTargetId == null) return;
         String id = pendingSelectTargetId;
@@ -146,12 +141,10 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     protected void init() {
-        // "retorno al shell" (regla 5.1, ver Javadoc de
-        // KveStudioShell#reclaimIfHosted()): si esto se esta reabriendo
-        // porque un picker interno (ItemPickerScreen, RecipeTypePickerScreen,
-        // etc.) hizo minecraft.setScreen(this) para "volver" y esta tab
-        // sigue siendo la tab activa de un KveStudioShell vivo, reabrir el
-        // shell en vez de reconstruirse standalone/centrada.
+        // If this reopens because an inner picker (ItemPickerScreen, RecipeTypePickerScreen, etc.) called
+        // minecraft.setScreen(this) to return and this tab is still the active tab of a live
+        // KveStudioShell, reopen the shell instead of rebuilding standalone (see
+        // KveStudioShell#reclaimIfHosted()).
         if (KveStudioShell.reclaimIfHosted(this, returnScreen)) return;
         hosted = false;
         if (listResize == null) {
@@ -179,12 +172,8 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
             listResize = new ResizeHandle("loot_editor.list", LIST_W_MIN, LIST_W_MAX, LIST_W_DEFAULT);
         }
         LIST_W = listResize.width();
-        // El shell puede ofrecer mas ancho que RIGHT_PANEL_W+LIST_W (panel
-        // derecho crece); nunca menos, GUI_W nunca baja del minimo que el
-        // formulario ya necesita (evita solapar los campos fijos de
-        // buildWidgets(), que siguen asumiendo el ancho de columna actual -
-        // ver 8.1 sobre por que el shell no aplasta contenido, avisa en vez
-        // de eso a nivel de shell, no de cada tab).
+        // The shell may offer more width than RIGHT_PANEL_W+LIST_W (the right panel grows), never less:
+        // GUI_W never drops below what the form needs, so buildWidgets()'s fixed fields don't overlap.
         GUI_W = Math.max(w, LIST_W + MID_W_MIN + SIDE_W);
         GUI_H = Math.max(200, h);
         L = x0;
@@ -198,9 +187,8 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
             listResize = new ResizeHandle("loot_editor.list", LIST_W_MIN, LIST_W_MAX, LIST_W_DEFAULT);
         }
         LIST_W = listResize.width();
-        // Mismo calculo que cada init() usa - hosted reusa el ultimo ancho
-        // y alto que el shell asigno (hostedW/hostedH) en vez de
-        // recentrarse standalone.
+        // Same math as each init(): hosted reuses the last width and height the shell assigned
+        // (hostedW/hostedH) instead of re-centering standalone.
         GUI_W = hosted ? Math.max(hostedW, LIST_W + MID_W_MIN + SIDE_W) : LIST_W + RIGHT_PANEL_W + SIDE_W;
         GUI_H = hosted ? Math.max(200, hostedH) : GUI_H_DEFAULT;
         buildWidgets();
@@ -251,9 +239,8 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
 
         addRenderableWidget(btn(Lang.get("gui.kve.loot.new"), ax, T + 2, 0, this::newEntry));
 
-        // Abajo: Guardar + Activo + "Mas opciones" (el resto detras del toggle).
-        // Se arma primero porque growUpward puede subir su borde superior, y la
-        // seccion del pool seleccionado se apila justo encima.
+        // Bottom: Save + Active + "More options" (the rest behind the toggle). Built first because
+        // growUpward can raise its top edge, and the selected pool section stacks right above it.
         int by = T + GUI_H - 20;
         String deleteL = Lang.get("gui.kve.btn.delete"), dupL = Lang.get("gui.kve.btn.duplicate"),
                 resetL = Lang.get("gui.kve.btn.reset"), previewL = Lang.get("gui.kve.btn.preview");
@@ -503,6 +490,54 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
         return Math.round(font.width(Lang.get(key)) * KveGuiStyle.uiTextScale()) + 4;
     }
 
+    /**
+     * With no entry selected, the side panel shows what the whole table drops: each item with the
+     * chance it drops at least once and how many on average (see LootOdds). "*" = only when the
+     * pool's condition is met (killed by a player, on fire...).
+     */
+    private void drawTableOdds(GuiGraphics g, int x, int y, int w, int yMax) {
+        var hint = KveGuiStyle.wrapTextSafe(font, Lang.get("gui.kve.loot.side_empty"), w);
+        int lineH = KveGuiStyle.rowHeight(10);
+        for (String line : hint) {
+            KveGuiStyle.drawTextSafe(g, line, x, y, w, KveGuiStyle.TEXT_MUTED);
+            y += lineH;
+        }
+        var rows = com.kve.common.kubejs.LootOdds.summarize(draftPools);
+        if (rows.isEmpty()) return;
+        y += 6;
+        y = KveGuiStyle.sectionHeader(g, x, y, w, Lang.get("gui.kve.loot.odds_title"));
+        int rowH = KveGuiStyle.rowHeight(12);
+        boolean anyConditional = false;
+        for (int i = 0; i < rows.size(); i++) {
+            var r = rows.get(i);
+            if (y + rowH * 2 > yMax) {
+                KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.recipe.materials_more", rows.size() - i), x + 12, y, w - 12, KveGuiStyle.TEXT_MUTED);
+                y += rowH;
+                break;
+            }
+            net.minecraft.world.item.Item item = com.kve.client.gui.MiniItemIcon.item(r.itemId());
+            String name = item != null ? new net.minecraft.world.item.ItemStack(item).getHoverName().getString() : r.itemId();
+            String pct = com.kve.common.kubejs.LootOdds.percent(r.chance()) + (r.conditional() ? "*" : "");
+            String range = r.min() == r.max() ? String.valueOf(r.max()) : r.min() + "-" + r.max();
+            int pctW = KveGuiStyle.textWidth(pct);
+            int rangeW = KveGuiStyle.textWidth(range);
+            com.kve.client.gui.MiniItemIcon.draw(g, x, y, 9, item);
+            KveGuiStyle.drawTextSafe(g, name, x + 12, y + 1, Math.max(10, w - 12 - pctW - rangeW - 12), KveGuiStyle.TEXT_PRIMARY);
+            KveGuiStyle.drawTextSafe(g, range, x + w - pctW - rangeW - 8, y + 1, rangeW + 1, KveGuiStyle.TEXT_MUTED);
+            int pctColor = r.chance() >= 0.5 ? KveGuiStyle.TEXT_OK : r.chance() >= 0.1 ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_WARN;
+            KveGuiStyle.drawTextSafe(g, pct, x + w - pctW, y + 1, pctW + 1, pctColor);
+            anyConditional |= r.conditional();
+            y += rowH;
+        }
+        if (anyConditional && y + lineH <= yMax) {
+            for (String line : KveGuiStyle.wrapTextSafe(font, Lang.get("gui.kve.loot.odds_conditional"), w)) {
+                if (y + lineH > yMax) break;
+                KveGuiStyle.drawTextSafe(g, line, x, y + 2, w, KveGuiStyle.TEXT_MUTED);
+                y += lineH;
+            }
+        }
+    }
+
     private void sectionHeader(GuiGraphics g, String text, int x, int y, int w) {
         KveGuiStyle.drawTextSafe(g, text, x, y, w, KveGuiStyle.ACCENT_GOLD);
         int tw = Math.min(w, Math.round(font.width(text) * KveGuiStyle.uiTextScale()));
@@ -531,12 +566,9 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * Resolves a loot entry's raw {@code itemId} to a real registered
-     * {@link Item} for the tree row's icon render - null (no icon drawn,
-     * name text only) for anything that doesn't resolve, same
-     * fail-quiet contract {@code resolveInlineItem} already uses in
-     * {@link KveGuiStyle}: a blank/malformed/still-being-typed id is a
-     * normal mid-edit state here, not something worth a warning.
+     * Resolves a loot entry's raw {@code itemId} to a registered {@link Item} for the tree row icon;
+     * null (no icon, name only) for anything that doesn't resolve. A blank, malformed or half-typed id
+     * is a normal mid-edit state here, not worth a warning.
      */
     private static Item resolveEntryIcon(String itemId) {
         if (itemId == null || itemId.isBlank()) return null;
@@ -776,7 +808,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
         refresh();
     }
 
-    /** Vuelca sWeight/sMin/sMax + los campos extra de la function actual del pager a la entrada seleccionada - mismo rol que LootEntryEditScreen#syncCurrentFn() pero tambien cubre weight/min/max (esa Screen los aplicaba solo en confirm(), aca no hay "confirmar" separado: se aplica en cada punto donde el resto del draft ya se sincroniza, ver syncFieldsToDraft()). No valida (min<=max, weight>=1) aca a proposito - la validacion "dura" (bloquear con flash) vive en save(), igual que el resto del draft; esto es solo "no perder lo tipeado". */
+    /** Writes sWeight/sMin/sMax and the current pager function's extra fields to the selected entry. Same role as LootEntryEditScreen#syncCurrentFn(), also covering weight/min/max: there is no separate "confirm" here, so it applies wherever the rest of the draft syncs (see syncFieldsToDraft()). It doesn't validate (min<=max, weight>=1): hard validation lives in save(); this only keeps what was typed. */
     private void syncSideFieldsToEntry() {
         LootTableExporter.LootEntryData sel = selectedEntry();
         if (sel == null) return;
@@ -809,16 +841,10 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * Shortcut del boton "..." de cada fila de entry en el arbol (ver
-     * comentario en mouseClicked()): selecciona esa entry en la columna
-     * SIDE y de una abre el picker de item para ella, en vez de forzar al
-     * jugador a clickear la fila primero y despues ir a buscar el boton de
-     * item ya dentro de SIDE. selectEntry() deja selectedPoolIdx/
-     * selectedEntryIdx apuntando exactamente a {@code entry} (via
-     * indexOf(), mismo mecanismo que el resto de esta pantalla usa para
-     * resolver la seleccion - ver el comentario de esos 2 campos), asi que
-     * reusar pickSideItem() tal cual (selectedEntry() ya resuelve a la
-     * entry correcta) evita duplicar la logica del picker/callback.
+     * Shortcut for the "..." button of each entry row in the tree: selects that entry in the SIDE column
+     * and opens the item picker for it right away. selectEntry() leaves selectedPoolIdx/selectedEntryIdx
+     * pointing at {@code entry}, so pickSideItem() resolves to the right entry without duplicating the
+     * picker logic.
      */
     private void quickPickEntryItem(int poolIdx, LootTableExporter.LootEntryData entry) {
         selectEntry(poolIdx, entry);
@@ -1137,7 +1163,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     /** ESC acts as "back to main menu" here instead of closing the whole GUI. */
@@ -1197,7 +1223,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
             boolean favd = CraftEditorState.isFavoriteLoot(e.key());
             boolean hovStar = KveGuiStyle.isHovered(mx, my, L + LIST_W - 18, ry, 12, 10);
             KveGuiStyle.drawTextSafe(g, favd ? "\u2605" : "\u2606", L + LIST_W - 18, ry + 2, 14,
-                    favd ? KveGuiStyle.th(0xFFE8C96A) : (hovStar ? 0xFFAAAA77 : KveGuiStyle.th(0xFF556677)));
+                    favd ? KveGuiStyle.th(0xFFE8C96A) : (hovStar ? KveGuiStyle.TEXT_MUTED : KveGuiStyle.th(0xFF556677)));
         }
         savedScrollBar.render(g, mx, my);
         if (savedList.isEmpty()) KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.loot.no_saved"), L + 4, T + 34, LIST_W - 8, KveGuiStyle.th(0xFF445566));
@@ -1235,18 +1261,18 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
                 boolean sel = row.poolIdx == currentPoolIdx;
                 boolean hasMinus = draftPools.size() > 1;
                 int textEndX = (hasMinus ? dotsBtn : xBtn) - 2;
-                g.fill(ax - 1, ry - 1, mr, ry + TREE_ROW_H - 1, sel ? KveGuiStyle.BORDER_FIELD : 0x40102030);
+                g.fill(ax - 1, ry - 1, mr, ry + TREE_ROW_H - 1, sel ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.withAlpha(KveGuiStyle.BORDER_FIELD, 0x40));
                 String headerText = Lang.get("gui.kve.loot.pool_header", row.poolIdx + 1, draftPools.size(),
                         p.rolls, p.condition.label(), p.entries.size())
                         + (LootTableExporter.hasCompetingEntries(p) ? " " + Lang.get("gui.kve.loot.competing_short") : "")
                         + (p.extraConditions != null && !p.extraConditions.isEmpty()
                             ? " [" + LootConditionText.shortText(p.extraConditions) + "]" : "");
-                KveGuiStyle.drawTextSafe(g, headerText, ax + 1, ry + 2, textEndX - ax - 1, sel ? 0xFFEEDD99 : 0xFFAACCEE);
+                KveGuiStyle.drawTextSafe(g, headerText, ax + 1, ry + 2, textEndX - ax - 1, sel ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_INFO);
                 boolean hovPlus = KveGuiStyle.isHovered(mx, my, xBtn, ry, 12, TREE_ROW_H - 1);
-                KveGuiStyle.drawTextSafe(g, "+", xBtn + 3, ry + 2, 12, hovPlus ? 0xFF99EE99 : 0xFF77BB77);
+                KveGuiStyle.drawTextSafe(g, "+", xBtn + 3, ry + 2, 12, hovPlus ? KveGuiStyle.TEXT_OK : KveGuiStyle.okSoft());
                 if (hasMinus) {
                     boolean hovMinus = KveGuiStyle.isHovered(mx, my, dotsBtn, ry, 12, TREE_ROW_H - 1);
-                    KveGuiStyle.drawTextSafe(g, "-", dotsBtn + 4, ry + 2, 12, hovMinus ? 0xFFFF8888 : 0xFFCC6666);
+                    KveGuiStyle.drawTextSafe(g, "-", dotsBtn + 4, ry + 2, 12, hovMinus ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.errorSoft());
                 }
             } else {
                 LootTableExporter.LootEntryData entry = row.entry;
@@ -1265,20 +1291,20 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
                 if (!blank && entry.conditions != null && !entry.conditions.isEmpty()) {
                     n = n + " [" + LootConditionText.shortText(entry.conditions) + "]";
                 }
-                KveGuiStyle.drawTextSafe(g, n, nameX, ry + 2, treeCountX() - 4 - nameX, blank ? KveGuiStyle.th(0xFF667788) : 0xFF99CC99);
+                KveGuiStyle.drawTextSafe(g, n, nameX, ry + 2, treeCountX() - 4 - nameX, blank ? KveGuiStyle.th(0xFF667788) : KveGuiStyle.okSoft());
                 KveGuiStyle.drawTextSafe(g, entry.minCount + "-" + entry.maxCount, treeCountX(), ry + 2, 30, labelColor);
                 KveGuiStyle.drawTextSafe(g, "w" + entry.weight, treeWeightX(), ry + 2, 28, labelColor);
                 boolean hovEllipsis = KveGuiStyle.isHovered(mx, my, dotsBtn, ry, 14, TREE_ROW_H - 1);
-                KveGuiStyle.drawTextSafe(g, "...", dotsBtn + 2, ry + 2, 14, hovEllipsis ? 0xFFEEEE99 : 0xFFAAAA77);
+                KveGuiStyle.drawTextSafe(g, "...", dotsBtn + 2, ry + 2, 14, hovEllipsis ? KveGuiStyle.ACCENT_GOLD : KveGuiStyle.TEXT_MUTED);
                 boolean hovX = KveGuiStyle.isHovered(mx, my, xBtn, ry, 12, TREE_ROW_H - 1);
-                KveGuiStyle.drawTextSafe(g, "x", xBtn + 3, ry + 2, 12, hovX ? 0xFFFF8888 : 0xFFCC6666);
+                KveGuiStyle.drawTextSafe(g, "x", xBtn + 3, ry + 2, 12, hovX ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.errorSoft());
             }
         }
         if (rows.size() > treeRowsVisible) {
             int trackH = treeRowsVisible * TREE_ROW_H - 2;
             int thumbH = Math.max(6, trackH * treeRowsVisible / rows.size());
             int thumbY = treeTop + (trackH - thumbH) * entryScroll / Math.max(1, rows.size() - treeRowsVisible);
-            g.fill(mr + 2, treeTop, mr + 4, treeTop + trackH, 0x40FFFFFF);
+            g.fill(mr + 2, treeTop, mr + 4, treeTop + trackH, KveGuiStyle.overlay(0x40));
             g.fill(mr + 2, thumbY, mr + 4, thumbY + thumbH, KveGuiStyle.BORDER_FIELD);
         }
 
@@ -1303,10 +1329,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
 
         LootTableExporter.LootEntryData sideEntry = selectedEntry();
         if (sideEntry == null) {
-            var hint = KveGuiStyle.wrapTextSafe(font, Lang.get("gui.kve.loot.side_empty"), scw);
-            for (int i = 0; i < hint.size(); i++) {
-                KveGuiStyle.drawTextSafe(g, hint.get(i), scx, T + 29 + i * 10, scw, KveGuiStyle.th(0xFF667788));
-            }
+            drawTableOdds(g, scx, T + 29, scw, T + GUI_H - 6);
         } else {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.loot.side_weight_label"), scx, sWeightY + 2, labelColor);
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.loot.side_min_label"), scx, sMinMaxY + 2, labelColor);
@@ -1328,7 +1351,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
             for (int i = 0; i < Math.min(n, SIDE_COND_ROWS); i++) {
                 com.google.gson.JsonElement c = sideEntry.conditions.get(i);
                 String text = c.isJsonObject() ? LootConditionText.one(c.getAsJsonObject()) : "?";
-                KveGuiStyle.drawTextSafe(g, text, scx, condY + i * 12 + 2, scw - 15, 0xFFE0C080);
+                KveGuiStyle.drawTextSafe(g, text, scx, condY + i * 12 + 2, scw - 15, KveGuiStyle.TEXT_LABEL);
             }
             if (n > SIDE_COND_ROWS) {
                 KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.loot.side_conditions_more", n - SIDE_COND_ROWS),
@@ -1344,7 +1367,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
                 + " | " + exportPool.entries.size() + "e";
         int codeY = T + GUI_H - 20;
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.loot.side_export_label"), scx, codeY, scw, KveGuiStyle.TEXT_LABEL);
-        KveGuiStyle.drawTextSafe(g, exportLine, scx, codeY + 9, scw, 0xFF9CBA88);
+        KveGuiStyle.drawTextSafe(g, exportLine, scx, codeY + 9, scw, KveGuiStyle.okSoft());
 
         listResize.render(g, mx, my);
 
@@ -1353,7 +1376,7 @@ public class LootTableEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (listResize.mouseClicked(mx, my)) return true;
         if (savedScrollBar.mouseClicked(mx, my, btn)) return true;

@@ -19,13 +19,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-/**
- * Biblioteca de plantillas compartida entre packs
- * ({@link TemplateLibrary}): guardar las plantillas de mobs y comercios de
- * este pack como un paquete, e importar paquetes guardados desde otro pack
- * (o recibidos de otra persona: es un JSON en la carpeta de la biblioteca).
- * Tambien las reglas de world gen del pack.
- */
+/** Template library shared between packs ({@link TemplateLibrary}): save this pack's mob and trade templates (and world gen rules) as a bundle, and import bundles saved from another pack or received from someone else (a JSON in the library folder). */
 @OnlyIn(Dist.CLIENT)
 public class TemplateLibraryScreen extends Screen {
 

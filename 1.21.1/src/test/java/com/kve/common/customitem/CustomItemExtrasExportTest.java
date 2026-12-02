@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Métodos de KubeJS 7 (kubejs-neoforge 2101.7.2): ArmorItemBuilder.material, HandheldItemBuilder, FoodBuilder.effect. */
+/** KubeJS 7 (kubejs-neoforge 2101.7.2) methods: ArmorItemBuilder.material, HandheldItemBuilder, FoodBuilder.effect. */
 class CustomItemExtrasExportTest {
 
     private static CustomItemDraft draft(String type) {

@@ -63,12 +63,9 @@ public final class MachineStationPreview {
     }
 
     /**
-     * Renders the hero preview for {@code descriptor} into the given GUI
-     * rectangle, or does nothing and returns {@code false} if this
-     * recipe type has no resolvable station block - the caller
-     * ({@code MachineRecipeEditScreen}) is expected to fall back to the
-     * old flat {@code g.renderItem()} icon in that case, so nothing
-     * regresses for types this hasn't been rolled out to yet.
+     * Renders the hero preview for {@code descriptor} into the given GUI rectangle, or does nothing and
+     * returns {@code false} if this recipe type has no resolvable station block; the caller
+     * ({@code MachineRecipeEditScreen}) then falls back to the flat item icon.
      */
     public static boolean render(GuiGraphics g, RecipeTypeDescriptor descriptor, int x, int y, int w, int h) {
         if (descriptor == null || w <= 0 || h <= 0) return false;
@@ -77,9 +74,8 @@ public final class MachineStationPreview {
         float[] fit = FRAMING_CACHE.computeIfAbsent(grid, MachineStationPreview::fitCamera);
         CAMERA.setTarget(new org.joml.Vector3f(fit[0], fit[1], fit[2]));
         CAMERA.setDistance(fit[3]);
-        // Giro lento (una vuelta cada 16 s) para que la estacion
-        // se lea como un bloque 3D y no como un icono; estructuras grandes
-        // (pedestales, basin + prensa) se entienden mejor al verlas girar.
+        // Slow spin (one turn every 16 s) so the station reads as a 3D block and not an icon; large
+        // structures (pedestals, basin + press) are easier to understand while they rotate.
         float turn = (float) ((System.currentTimeMillis() % 16_000L) / 16_000.0 * Math.PI * 2.0);
         CAMERA.setYawPitch(0.7f + turn, 0.5f);
         StructureSceneRenderer.render(x, y, w, h, grid, CAMERA, null, false);
@@ -196,7 +192,7 @@ public final class MachineStationPreview {
         return value.map(v -> state.setValue(prop, v)).orElse(state);
     }
 
-    /** Drops every cached grid - call if station block resolution ever needs to be forced fresh (e.g. after a recipe_types JSON reload). Mirrors {@link StructureSceneRenderer#resetCache()}'s role for the structure editor. */
+    /** Drops every cached grid; call to force station block resolution again (e.g. after a recipe_types JSON reload). Same role as {@link StructureSceneRenderer#resetCache()} for the structure editor. */
     public static void resetCache() {
         GRID_CACHE.clear();
         FRAMING_CACHE.clear();

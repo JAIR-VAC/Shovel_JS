@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 
 public class VirtualListWidget<T> {
 
-    /** Resolves the two strings this class ever looks at for a given row. */
+    /** Resolves the two strings this class looks at for a given row. */
     public interface Descriptor<T> {
         String id(T item);
         String displayName(T item);
@@ -40,9 +40,8 @@ public class VirtualListWidget<T> {
     }
 
     /**
-     * Replaces the backing list and rebuilds the word index. Call once per
-     * data refresh (e.g. RecipeBrowserScreen's buildRecipeList()), never per
-     * keystroke - that's the whole point.
+     * Replaces the backing list and rebuilds the word index. Call once per data refresh (e.g.
+     * RecipeBrowserScreen's buildRecipeList()), never per keystroke.
      */
     public void setItems(List<T> items) {
         all.clear();
@@ -60,15 +59,13 @@ public class VirtualListWidget<T> {
 
     public List<T> items() { return all; }
 
-    /** Result of the most recent {@link #filter} call. Same list instance every time - copy out if you need a snapshot. */
+    /** Result of the most recent {@link #filter} call. Same list instance every time - copy it if you need a snapshot. */
     public List<T> filtered() { return filtered; }
 
     /**
-     * Re-filters against the current index. {@code extraFilter} is applied
-     * as a separate pass on top of the text query (e.g. RecipeBrowserScreen's
-     * SourceFilter ALL/VANILLA/MODDED/KVE/REMOVED) - same two-independent-
-     * passes contract the old rebuildFilter() already had. Pass null for no
-     * extra filter.
+     * Re-filters against the current index. {@code extraFilter} is applied as a separate pass on top of
+     * the text query (e.g. RecipeBrowserScreen's SourceFilter ALL/VANILLA/MODDED/KVE/REMOVED). Pass null
+     * for no extra filter.
      */
     public void filter(String rawQuery, Predicate<T> extraFilter) {
         filtered.clear();

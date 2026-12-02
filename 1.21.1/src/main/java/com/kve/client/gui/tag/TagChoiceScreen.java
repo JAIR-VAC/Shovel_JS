@@ -18,10 +18,8 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Elegir un tag de items para un casillero de la receta: lista
- * los tags a los que pertenece el item del casillero ("usar cualquier
- * lingote de cobre" en vez de solo el de un mod). Buscador arriba; cada fila
- * muestra cuantos items tiene el tag.
+ * Pick an item tag for a recipe slot: lists the tags the slot's item belongs to ("any copper ingot"
+ * instead of one mod's). Search box on top; each row shows how many items the tag has.
  */
 @OnlyIn(Dist.CLIENT)
 public class TagChoiceScreen extends Screen {

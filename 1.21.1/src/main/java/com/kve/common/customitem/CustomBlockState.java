@@ -10,14 +10,11 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Equivalente de {@link CustomItemState} para {@link CustomBlockDraft} -
- * mismo load/loadIfNeeded()/persist shape (mtime check, atomic tmp+move
- * write, sin undo history). Archivo separado
- * ({@code kve_custom_blocks_state.json}) en vez de compartir
- * {@code kve_custom_items_state.json}: evita tocar el parser/schema de
- * items ya en uso y evita cualquier colision de "path" entre un item y un
- * bloque que casualmente elijan el mismo id (ambos son validos a la vez -
- * KubeJS los registra en registries distintos).
+ * Counterpart of {@link CustomItemState} for {@link CustomBlockDraft}: same load/loadIfNeeded()/persist
+ * shape (mtime check, atomic tmp+move write, no undo history). A separate file
+ * ({@code kve_custom_blocks_state.json}) keeps the items schema untouched and avoids path collisions
+ * between an item and a block with the same id (both are valid at once; KubeJS registers them in
+ * different registries).
  */
 public final class CustomBlockState {
 

@@ -22,16 +22,14 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Salida de {@link PackRules}:
+ * Output of {@link PackRules}:
  * <ul>
- *   <li>{@code server_scripts/kve/pack/rules.js} - compostables, spawns y
- *       gamerules via {@code ShovelAPI.*} (los aplica {@link PackRulesRuntime} en Java);</li>
- *   <li>{@code client_scripts/kve/pack/recipe_viewer_info.js} - paginas de
- *       informacion con {@code JEIEvents.information} / {@code REIEvents.information}
- *       (firmas verificadas en las fuentes de KubeJS 2001.6.5);</li>
- *   <li>{@code kubejs/assets/<mod>/lang/<idioma>.json} - nombres visibles. KubeJS
- *       carga esos archivos por encima de los de los mods; se usa el namespace
- *       del propio item para que la clave gane sobre la del mod.</li>
+ *   <li>{@code server_scripts/kve/pack/rules.js} - compostables, spawns and gamerules via
+ *       {@code ShovelAPI.*} (applied in Java by {@link PackRulesRuntime});</li>
+ *   <li>{@code client_scripts/kve/pack/recipe_viewer_info.js} - information pages with
+ *       {@code JEIEvents.information} / {@code REIEvents.information};</li>
+ *   <li>{@code kubejs/assets/<mod>/lang/<lang>.json} - display names. KubeJS loads these above the mods'
+ *       files; the item's own namespace is used so the key wins over the mod's.</li>
  * </ul>
  */
 public final class PackRulesExporter {

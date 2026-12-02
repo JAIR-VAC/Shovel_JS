@@ -6,7 +6,7 @@ pluginManagement {
 }
 
 plugins {
-    // Permite a Gradle bajar el JDK 21 solo si el toolchain configurado no esta disponible.
+    // Lets Gradle download JDK 21 only if the configured toolchain isn't available.
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 

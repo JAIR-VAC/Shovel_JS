@@ -2,7 +2,7 @@ package com.kve.common.structure;
 
 public enum StructureTerrainAdjustment {
     NONE,
-    /** Desplaza el origin.y para asentar el punto mas bajo de la estructura sobre el terreno real (evita flotar). */
+    /** Shifts origin.y so the structure's lowest point sits on the real terrain (doesn't float). */
     BURY,
     BEARD_THIN,
     BEARD_BOX,

@@ -29,7 +29,7 @@ public final class PackGuide {
 
     private PackGuide() {}
 
-    /** Archivo junto a las notas de version, en la carpeta del juego. */
+    /** File next to the release notes, in the game folder. */
     public static Path file(Path gameDir) { return gameDir.resolve("shovel_js_guia_del_pack.md"); }
 
     public static String build(String packName) {

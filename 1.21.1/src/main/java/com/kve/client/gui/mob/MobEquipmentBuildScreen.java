@@ -28,16 +28,11 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.util.function.Consumer;
 
 /**
- * Edits a single {@link EquipmentBuild}: its display name, relative weight
- * (used for weighted-random selection among a mob's builds at spawn time -
- * see KubeJSMobExporter#writeEquipment), and the same 6 equipment slots
- * MobEditorScreen's simple-mode equipment tab has, reusing ItemPickerScreen
- * for item selection exactly like that tab does - including its
- * allowNbtEdit hotspot and a dedicated per-slot enchant button, so a
- * build's items can carry enchantments the same way the simple-mode tab's
- * items can. Same self-contained dialog pattern as {@link MobModValueScreen}
- * (one object in, a Consumer callback out, "this" is the parent to return
- * to on close).
+ * Edits a single {@link EquipmentBuild}: its display name, relative weight (for weighted-random
+ * selection among a mob's builds at spawn, see KubeJSMobExporter#writeEquipment), and the same 6
+ * equipment slots as MobEditorScreen's simple equipment tab, reusing ItemPickerScreen like that tab
+ * (including the allowNbtEdit hotspot and a per-slot enchant button). Self-contained dialog like
+ * {@link MobModValueScreen}: one object in, a Consumer callback out.
  */
 @OnlyIn(Dist.CLIENT)
 public class MobEquipmentBuildScreen extends Screen {
@@ -68,16 +63,10 @@ public class MobEquipmentBuildScreen extends Screen {
     private final EditBox[] fSpawn     = new EditBox[EQUIP_SLOTS.length];
     private boolean draftLoaded = false;
 
-    // - hover tooltip de cada boton de item (mismo hueco que
-    // quedaba abierto en LootEntryEditScreen): a diferencia de las
-    // grillas de slots reales de CraftEditor/MachineRecipeEdit/Loot, acá
-    // el item nunca se ve (el boton solo muestra el id como texto) y no
-    // tenia forma de pasar el mouse por encima y ver el tooltip real del
-    // item (encantamientos/lore) antes de decidir si re-elegirlo. Guarda
-    // una referencia por slot (se recrean en cada init()) para poder
-    // hit-testear el mouse en render() - mismo patron ya usado por
-    // CraftEditorScreen#drawTooltips (super.render() primero, tooltips
-    // custom despues).
+    // Hover tooltip of each item button: the button only shows the id as text, so hovering is the way
+    // to see the item's real tooltip (enchantments/lore) before re-picking it. One reference per slot
+    // (recreated on every init()) to hit-test the mouse in render(), like CraftEditorScreen#drawTooltips
+    // (super.render() first, custom tooltips after).
     private final Button[] itemBtn = new Button[EQUIP_SLOTS.length];
 
     private int L, T;

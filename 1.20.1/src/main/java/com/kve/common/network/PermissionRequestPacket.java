@@ -8,10 +8,9 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /**
- * Client -> Server. Sent on login, and whenever the client wants to
- * re-check its permission (e.g. the player clicks a "Refresh permissions"
- * button after an admin changed kve_permissions.json without a relog).
- * Carries no payload; the server just looks up the sender.
+ * Client -> Server. Sent on login and whenever the client wants to re-check its permission (e.g. the
+ * "Refresh permissions" button after an admin edited kve_permissions.json). No payload; the server looks
+ * up the sender.
  */
 public class PermissionRequestPacket {
 

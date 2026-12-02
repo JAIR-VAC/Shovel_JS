@@ -126,7 +126,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         this.pendingPreloadKey = preloadKey;
     }
 
-    /** Fluent setter so callers can send "Volver" back to a specific screen (defaults to KveStudioShell). */
+    /** Fluent setter so callers can send "Back" to a specific screen (defaults to KveStudioShell). */
     public TagEditorScreen withReturnScreen(Screen s) {
         this.returnScreen = s;
         return this;
@@ -134,15 +134,11 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     protected void init() {
-        // "retorno al shell" (regla 5.1, ver Javadoc de
-        // KveStudioShell#reclaimIfHosted()): si esto se esta reabriendo
-        // porque un picker/dialogo interno hizo minecraft.setScreen(this)
-        // para "volver" y esta tab sigue siendo la tab activa de un
-        // KveStudioShell vivo, reabrir el shell en vez de reconstruirse
-        // standalone/centrada. El helper distingue esto de los refrescos
-        // internos de mas abajo (cycleType()/toggleEnabled()/drag del
-        // ResizeHandle, que tambien llaman init() sin argumentos estando
-        // ya hosteada) chequeando Minecraft#screen - ver su Javadoc.
+        // If this reopens because an inner picker/dialog called minecraft.setScreen(this) to return and
+        // this tab is still the active tab of a live KveStudioShell, reopen the shell instead of
+        // rebuilding standalone. The helper tells this apart from the internal refreshes below
+        // (cycleType()/toggleEnabled()/ResizeHandle drag, which also call init() without arguments while
+        // hosted) by checking Minecraft#screen - see KveStudioShell#reclaimIfHosted().
         if (KveStudioShell.reclaimIfHosted(this, returnScreen)) return;
         hosted = false;
         if (listResize == null) {
@@ -159,11 +155,9 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     public void init(int x0, int y0, int w, int h) {
-        // KveStudioShell nunca pasa esta tab por Minecraft#setScreen()
-        // mientras esta hosteada (mismo hueco #1 documentado arriba) - por
-        // lo tanto Screen#init(Minecraft,int,int), el unico lugar donde
-        // vanilla llena minecraft/font, nunca corre para esta instancia en
-        // su primera apertura hosteada. Sin este bootstrap buildWidgets()
+        // KveStudioShell never passes this tab through Minecraft#setScreen() while hosted, so
+        // Screen#init(Minecraft,int,int), the only place vanilla fills minecraft/font, never runs on its
+        // first hosted opening: fill them here before buildWidgets()
         if (this.minecraft == null) {
             this.minecraft = net.minecraft.client.Minecraft.getInstance();
             this.font = this.minecraft.font;
@@ -175,10 +169,8 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
             listResize = new ResizeHandle("tag_editor.list", LIST_W_MIN, LIST_W_MAX, LIST_W_DEFAULT);
         }
         LIST_W = listResize.width();
-        // Mismo criterio que Loot: el shell puede ofrecer mas ancho que el
-        // minimo (GUI_W crece), nunca menos (evita solapar los campos fijos
-        // de buildWidgets(), que siguen asumiendo el ancho de columna
-        // actual).
+        // Like Loot: the shell may offer more width than the minimum (GUI_W grows), never less, so
+        // buildWidgets()'s fixed fields don't overlap.
         LIST_W = fitListW(LIST_W, w);
         GUI_W = layoutWidth(LIST_W, w);
         GUI_H = h;
@@ -266,20 +258,31 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         KveGuiStyle.Layout ly = new KveGuiStyle.Layout(ax, T + 16, GAP);
         int ay = ly.row();
 
-        String typeLbl = Lang.get("gui.kve.tag.type_btn", typeLabel(draftType));
-        String modeLbl = draftReplace ? Lang.get("gui.kve.tag.mode_replace") : Lang.get("gui.kve.tag.mode_add_remove");
+        // type and mode: one choice out of a few each, so the chosen one is visible at a glance
+        TagExporter.RegistryType[] types = TagExporter.RegistryType.values();
+        List<String> typeLbls = new ArrayList<>();
+        for (TagExporter.RegistryType t : types) typeLbls.add(typeLabel(t));
+        com.kve.client.gui.KveSegmented typeSeg = new com.kve.client.gui.KveSegmented(ax, ay, 0, typeLbls, draftType.ordinal(),
+                i -> setType(types[i]));
+        typeSeg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.tag.type_seg_tip")));
+        addRenderableWidget(typeSeg);
         String commonLbl = Lang.get("gui.kve.tag.common_tags");
-        int typeW = KveGuiStyle.btnWidth(typeLbl);
-        int modeW = KveGuiStyle.btnWidth(modeLbl);
-        int commonW = KveGuiStyle.btnWidth(commonLbl);
-        int modeX = ax + typeW + KveGuiStyle.BTN_GAP;
-        int commonX = modeX + modeW + KveGuiStyle.BTN_GAP;
-        addRenderableWidget(btn(typeLbl, ax, ay, 0, this::cycleType));
-        addRenderableWidget(btn(modeLbl, modeX, ay, 0, this::toggleReplace));
+        int commonX = ax + typeSeg.getWidth() + KveGuiStyle.BTN_GAP;
         addRenderableWidget(btn(commonLbl, commonX, ay, 0, this::openCommonTags));
 
         ay = ly.row();
-        fTagId = new KveScaledEditBox(font, ax, ay, 200, 12, Lang.c("gui.kve.tag.id_narration"));
+        // the mode goes next to the id: on the type row it ran into the members panel
+        int centerRight = panelX() - 8;
+        List<String> modeLbls = List.of(Lang.get("gui.kve.tag.mode_add_remove_short"), Lang.get("gui.kve.tag.mode_replace_short"));
+        int modeNatural = com.kve.client.gui.KveSegmented.naturalWidth(modeLbls);
+        int idW = Math.max(120, Math.min(200, centerRight - ax - 6 - modeNatural));
+        int modeX = ax + idW + 6;
+        com.kve.client.gui.KveSegmented modeSeg = new com.kve.client.gui.KveSegmented(modeX, ay - 1,
+                Math.max(60, Math.min(modeNatural, centerRight - modeX)), modeLbls,
+                draftReplace ? 1 : 0, i -> { if ((i == 1) != draftReplace) toggleReplace(); });
+        modeSeg.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.tag.mode_seg_tip")));
+        addRenderableWidget(modeSeg);
+        fTagId = new KveScaledEditBox(font, ax, ay, idW, 12, Lang.c("gui.kve.tag.id_narration"));
         fTagId.setMaxLength(96);
         fTagId.setValue(draftTagId);
         fTagId.setHint(Lang.c("gui.kve.tag.id_hint"));
@@ -295,7 +298,8 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         fCategory.setHint(Lang.c("gui.kve.common.category_hint"));
         fCategory.setResponder(s -> draftCategory = s);
         addRenderableWidget(fCategory);
-        addRenderableWidget(btn(draftEnabled ? Lang.get("gui.kve.status.enabled") : Lang.get("gui.kve.status.disabled"), ax + 144, ay, 0, this::toggleEnabled));
+        addRenderableWidget(com.kve.client.gui.KveToggle.of(ax + 146, ay - 1,
+                com.kve.client.gui.KveToggle.labelOf(Lang.get("gui.kve.status.enabled")), draftEnabled, v -> toggleEnabled()));
         ly.gap(12);
         ay = ly.y();
 
@@ -335,17 +339,9 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
 
         int by = actionTopY;
         int bx = L + LIST_W + 12;
-        // orden unificado Save/Delete/Duplicate/Reset/
-        // Preview/[Undo] - mismo orden que CraftEditorScreen ya establecio
-        // (ver su comentario). Solo se inserta Duplicate (nuevo) despues de
-        // Delete, corriendo el resto +45px; el toggle Enabled de esta
-        // pantalla ya vive arriba (linea ~254, junto a Category) y se deja
-        // ahi a proposito - reubicarlo aca arriesgaba romper el layout del
-        // resto del formulario sin necesidad, solo pide que TODAS
-        // las pantallas *tengan* Duplicate en la fila de acciones, no que
-        // el toggle Enabled ocupe una posicion fija en ella.
-        // sec.4: offsets absolutos
-        // reemplazados por cursor acumulado con btnWidth(label)+BTN_GAP.
+        // Unified order Save/Delete/Duplicate/Reset/Preview/[Undo], same as CraftEditorScreen. The Enabled
+        // toggle of this screen lives above, next to Category. Positions come from an accumulated cursor
+        // with btnWidth(label)+BTN_GAP.
         String saveL = Lang.get("gui.kve.btn.save"), deleteL = Lang.get("gui.kve.btn.delete"),
                 dupL = Lang.get("gui.kve.btn.duplicate"), resetL = Lang.get("gui.kve.btn.reset"),
                 previewL = Lang.get("gui.kve.btn.preview");
@@ -355,7 +351,9 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         bar.button(Lang.get("gui.kve.btn.preview"), b -> preview());
         bar.button(Lang.get("gui.kve.btn.duplicate"), b -> duplicateTag());
         bar.history(Lang.get("gui.kve.btn.undo"), () -> undo(), !currentKey.isEmpty() && TagExporter.canUndo(currentKey))
-                .history(Lang.get("gui.kve.btn.reset"), () -> resetDraft());
+                .history(Lang.get("gui.kve.btn.reset"), () -> resetDraft())
+                .more(Lang.get("gui.kve.tag.where_used"), () -> minecraft.setScreen(
+                        new com.kve.client.gui.pack.IdUsageScreen(this, "#" + draftTagId.trim())), !draftTagId.isBlank());
         bar.end(() -> delete());
         buildPanel();
     }
@@ -367,6 +365,19 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
             case ENTITY_TYPE -> Lang.get("gui.kve.common.type.entity");
             case FLUID -> Lang.get("gui.kve.common.type.fluid");
         };
+    }
+
+    private void setType(TagExporter.RegistryType t) {
+        if (t == draftType) return;
+        draftType = t;
+        if (!currentKey.isEmpty() || !draftAdded.isEmpty() || !draftRemoved.isEmpty()) {
+            currentKey = "";
+            draftAdded.clear();
+            draftRemoved.clear();
+            addedScroll = 0; removedScroll = 0;
+            flash(Lang.get("gui.kve.tag.type_changed_hint"));
+        }
+        refresh();
     }
 
     private void cycleType() {
@@ -631,7 +642,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         bar.end(null);
     }
 
-    /** Filas visibles de las listas del formulario: lo que entre hasta el aviso y la fila de acciones. */
+    /** Visible rows of the form lists: whatever fits above the notice and the action row. */
     private int editRows() {
         return Math.max(1, (actionTopY - 14 - rowListsTop) / TAG_ITEM_ROW_H);
     }
@@ -640,9 +651,9 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         return Math.max(1, (GUI_H - 36) / SAVED_ROW_H);
     }
 
-    /** Lineas que necesita la fila de acciones del modo tag en el ancho del formulario. */
+    /** Lines the tag mode action row needs at the form width. */
     private int tagActionRows() {
-        // a la vista solo Guardar, "Mas" y Eliminar (con su separacion de 10 px), igual que el resto de editores
+        // only Save, "More" and Delete in view (with their 10 px gap), like the other editors
         List<String> labels = List.of(Lang.get("gui.kve.btn.save"), Lang.get("gui.kve.actions.more"), Lang.get("gui.kve.btn.delete"));
         int w = 10 - KveGuiStyle.BTN_GAP;
         for (String l : labels) w += KveGuiStyle.btnWidth(l) + KveGuiStyle.BTN_GAP;
@@ -650,7 +661,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
     }
 
     private int fitListW(int listW, int avail) {
-        // La columna de guardados se achica (hasta su minimo) antes que dejar el formulario fuera de pantalla.
+        // The saved column shrinks (down to its minimum) before the form is pushed off screen.
         return Math.max(LIST_W_MIN, Math.min(listW, avail - RIGHT_PANEL_W));
     }
 
@@ -888,10 +899,10 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         String summary = objId.isBlank() ? Lang.get("gui.kve.tag.obj.hint")
                 : minecraft.level == null ? Lang.get("gui.kve.tag.preview_need_world")
                 : Lang.get("gui.kve.tag.obj.summary", objName(), tags.size(), objChanges.size());
-        KveGuiStyle.drawTextSafe(g, summary, ax, rowTagIdY + 15, cw, 0xFF6688AA);
+        KveGuiStyle.drawTextSafe(g, summary, ax, rowTagIdY + 15, cw, KveGuiStyle.TEXT_INFO);
         String header = Lang.get("gui.kve.tag.obj.changes", objChanges.size());
         if (!panelShown) header = Lang.get("gui.kve.tag.obj.in_tags", panelItems().size()) + "   " + header;
-        KveGuiStyle.drawTextSafe(g, header, ax, rowListsHeaderY, cw, 0xFFE8C96A);
+        KveGuiStyle.drawTextSafe(g, header, ax, rowListsHeaderY, cw, KveGuiStyle.ACCENT_GOLD);
 
         int rows = editRows();
         List<String[]> middle = objectMiddleRows();
@@ -908,8 +919,8 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
                 default -> "#" + row[1];
             };
             int color = switch (row[0]) {
-                case "add" -> 0xFFAADDAA;
-                case "remove" -> 0xFFDDAAAA;
+                case "add" -> KveGuiStyle.okSoft();
+                case "remove" -> KveGuiStyle.errorSoft();
                 default -> KveGuiStyle.TEXT_LABEL;
             };
             if (row[0].equals("in") && mx >= ax && mx < ax + cw - 18 && my >= ry && my < ry + TAG_ITEM_ROW_H) {
@@ -938,8 +949,8 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
 
     private void drawRowX(GuiGraphics g, int x, int ry, int mx, int my) {
         boolean hov = mx >= x && mx < x + 12 && my >= ry && my < ry + TAG_ITEM_ROW_H - 1;
-        g.fill(x, ry + 1, x + 12, ry + TAG_ITEM_ROW_H - 1, hov ? 0xFF6A2A2A : 0xFF2A1A1A);
-        KveGuiStyle.drawTextSafe(g, "x", x + 4, ry + 2, 8, hov ? 0xFFFFAAAA : 0xFFCC8888);
+        g.fill(x, ry + 1, x + 12, ry + TAG_ITEM_ROW_H - 1, hov ? KveGuiStyle.dangerBgHover() : KveGuiStyle.dangerBg());
+        KveGuiStyle.drawTextSafe(g, "x", x + 4, ry + 2, 8, hov ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.errorSoft());
     }
 
     private boolean objectRowsClicked(double mx, double my) {
@@ -1038,7 +1049,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
         List<String> items = panelItems();
         String header = objectMode ? Lang.get("gui.kve.tag.obj.in_tags", items.size())
                 : Lang.get("gui.kve.tag.panel.members", items.size());
-        KveGuiStyle.drawTextSafe(g, header, px, T + 18, pw, 0xFF88CC88);
+        KveGuiStyle.drawTextSafe(g, header, px, T + 18, pw, KveGuiStyle.TEXT_OK);
 
         int top = panelListTop(), rows = panelRows();
         String empty = panelEmptyText(items);
@@ -1054,18 +1065,18 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
             if (hov || sel) g.fill(px, ry, px + rw - 14, ry + TAG_ITEM_ROW_H - 1, KveGuiStyle.BORDER_FIELD);
             int textX = px + 2;
             if (!objectMode) {
-                KveGuiStyle.drawTextSafe(g, sel ? "☑" : "☐", px + 1, ry + 2, 10, sel ? 0xFF88CC88 : KveGuiStyle.th(0xFF556677));
+                KveGuiStyle.drawTextSafe(g, sel ? "☑" : "☐", px + 1, ry + 2, 10, sel ? KveGuiStyle.TEXT_OK : KveGuiStyle.th(0xFF556677));
                 drawTagItemFrame(g, px + 11, ry, id);
                 textX = px + 11 + TAG_ITEM_ICON + 3;
             }
-            KveGuiStyle.drawTextSafe(g, objectMode ? "#" + id : id, textX, ry + 2, px + rw - 16 - textX, sel ? 0xFFAADDAA : KveGuiStyle.TEXT_LABEL);
+            KveGuiStyle.drawTextSafe(g, objectMode ? "#" + id : id, textX, ry + 2, px + rw - 16 - textX, sel ? KveGuiStyle.okSoft() : KveGuiStyle.TEXT_LABEL);
             drawRowX(g, px + rw - 13, ry, mx, my);
             g.fill(px, ry + TAG_ITEM_ROW_H - 1, px + rw - 1, ry + TAG_ITEM_ROW_H, KveGuiStyle.BORDER_SUBTLE);
         }
         panelScrollBar.render(g, mx, my);
     }
 
-    /** Por que el panel esta vacio, o null si tiene filas. */
+    /** Why the panel is empty, or null if it has rows. */
     private String panelEmptyText(List<String> items) {
         if (!items.isEmpty()) return null;
         if (objectMode) {
@@ -1332,7 +1343,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     /** ESC acts as "back to main menu" here instead of closing the whole GUI. */
@@ -1345,7 +1356,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
             if (!SearchFilter.matches(e.tagId, searchFilter)) continue;
             savedList.add(e);
         }
-        // favoritos arriba, como en el editor de loot
+        // favorites on top, as in the loot editor
         savedList.sort((a, b) -> {
             boolean fa = CraftEditorState.isFavoriteTag(a.key()), fb = CraftEditorState.isFavoriteTag(b.key());
             return fa == fb ? 0 : fa ? -1 : 1;
@@ -1364,12 +1375,9 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * mismo resolveIcon() que
-     * {@code TagMembersScreen} (icono null para ENTITY_TYPE o ids que no
-     * resuelven - el marco se dibuja igual, vacio), adaptado a
-     * {@link #draftType} en vez de un campo {@code regType} propio porque
-     * esta pantalla es la que TODAVIA no confirmo el tag (borrador), no
-     * hay un tag real cuyos miembros consultar como hace TagMembersScreen.
+     * Same resolveIcon() as {@code TagMembersScreen} (null icon for ENTITY_TYPE or ids that don't
+     * resolve; the frame is still drawn empty), using {@link #draftType} because this screen works on a
+     * draft tag, not a real one whose members could be queried.
      */
     private Item resolveIcon(String id) {
         if (draftType == TagExporter.RegistryType.ENTITY_TYPE) return null;
@@ -1401,7 +1409,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
             boolean hov = !sel && mx >= L + 2 && mx < L + LIST_W - 10 && my >= ry && my < ry + rowH - 2;
             g.fill(L + 2, ry, L + LIST_W - 10, ry + rowH - 2,
                     sel ? KveGuiStyle.BORDER_FIELD : hov ? KveGuiStyle.BORDER_SUBTLE : KveGuiStyle.BG_FIELD);
-            // mini vista del tag a la izquierda: va mostrando sus items de a uno, despacio
+            // mini view of the tag on the left: shows its items one by one, slowly
             MiniItemIcon.draw(g, L + 5, ry + (rowH - 2 - 16) / 2, 16, TagPreview.current(e));
             int tx = L + 26, tw = LIST_W - 48;
             String line1 = (e.replace ? "[R] " : "") + e.tagId;
@@ -1412,7 +1420,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
             boolean favd = CraftEditorState.isFavoriteTag(e.key());
             boolean hovStar = KveGuiStyle.isHovered(mx, my, L + LIST_W - 22, ry, 12, 10);
             KveGuiStyle.drawTextSafe(g, favd ? "\u2605" : "\u2606", L + LIST_W - 22, ry + 2, 14,
-                    favd ? KveGuiStyle.th(0xFFE8C96A) : (hovStar ? 0xFFAAAA77 : KveGuiStyle.th(0xFF556677)));
+                    favd ? KveGuiStyle.th(0xFFE8C96A) : (hovStar ? KveGuiStyle.TEXT_MUTED : KveGuiStyle.th(0xFF556677)));
         }
         savedScrollBar.render(g, mx, my);
         if (savedList.isEmpty()) {
@@ -1443,15 +1451,15 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
                 : (draftReplace
                         ? Lang.get("gui.kve.tag.summary_line_replace", draftTagId, live, draftAdded.size())
                         : Lang.get("gui.kve.tag.summary_line", draftTagId, live, draftAdded.size(), draftRemoved.size()));
-        int summaryMaxW = L + LIST_W + RIGHT_PANEL_W - 4 - ax; // hasta el borde del formulario (a la derecha va el panel)
-        KveGuiStyle.drawTextSafe(g, summaryLine, ax, rowTagIdY + 13, summaryMaxW, 0xFF6688AA);
+        int summaryMaxW = L + LIST_W + RIGHT_PANEL_W - 4 - ax; // up to the form edge (the panel goes on the right)
+        KveGuiStyle.drawTextSafe(g, summaryLine, ax, rowTagIdY + 13, summaryMaxW, KveGuiStyle.TEXT_INFO);
 
         KveGuiStyle.drawTextSafe(g, draftReplace
                         ? Lang.get("gui.kve.tag.values_header", draftAdded.size())
                         : Lang.get("gui.kve.tag.add_header", draftAdded.size()),
-                addedX, rowListsHeaderY, colW, 0xFF88CC88);
+                addedX, rowListsHeaderY, colW, KveGuiStyle.TEXT_OK);
         if (!draftReplace) {
-            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.tag.remove_header", draftRemoved.size()), removedX, rowListsHeaderY, colW, 0xFFCC8888);
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.tag.remove_header", draftRemoved.size()), removedX, rowListsHeaderY, colW, KveGuiStyle.errorSoft());
         }
 
         int addedRowsShown = Math.min(editRows(), Math.max(0, draftAdded.size() - addedScroll));
@@ -1459,7 +1467,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
             String id = draftAdded.get(i + addedScroll);
             int ry = rowListsTop + i * TAG_ITEM_ROW_H;
             drawTagItemFrame(g, addedX, ry, id);
-            KveGuiStyle.drawTextSafe(g, id, addedX + TAG_ITEM_ICON + 3, ry + 2, colW - 6 - (TAG_ITEM_ICON + 3), 0xFFAADDAA);
+            KveGuiStyle.drawTextSafe(g, id, addedX + TAG_ITEM_ICON + 3, ry + 2, colW - 6 - (TAG_ITEM_ICON + 3), KveGuiStyle.okSoft());
             g.fill(addedX, ry + TAG_ITEM_ROW_H - 1, addedX + colW - 6, ry + TAG_ITEM_ROW_H, KveGuiStyle.BORDER_SUBTLE);
         }
         if (!draftReplace) {
@@ -1468,19 +1476,16 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
                 String id = draftRemoved.get(i + removedScroll);
                 int ry = rowListsTop + i * TAG_ITEM_ROW_H;
                 drawTagItemFrame(g, removedX, ry, id);
-                KveGuiStyle.drawTextSafe(g, id, removedX + TAG_ITEM_ICON + 3, ry + 2, colW - 6 - (TAG_ITEM_ICON + 3), 0xFFDDAAAA);
+                KveGuiStyle.drawTextSafe(g, id, removedX + TAG_ITEM_ICON + 3, ry + 2, colW - 6 - (TAG_ITEM_ICON + 3), KveGuiStyle.errorSoft());
                 g.fill(removedX, ry + TAG_ITEM_ROW_H - 1, removedX + colW - 6, ry + TAG_ITEM_ROW_H, KveGuiStyle.BORDER_SUBTLE);
             }
         }
     }
 
     /**
-     * Sentinel returned by {@link #liveMemberCount()} when the live count
-     * genuinely can't be resolved (no id typed yet, id not in
-     * "namespace:path" form, or no world loaded - tags are server-synced
-     * data, same caveat {@link #previewText()} already documented). Not
-     * -1, because -1 already means something different downstream in the
-     * raw registry lookup below (tag not found -> 0 live, see the
+     * Returned by {@link #liveMemberCount()} when the live count can't be resolved (no id typed yet, an
+     * id not in "namespace:path" form, or no world loaded: tags are server-synced data). Not -1, because
+     * -1 already means something else in the registry lookup below (tag not found -> 0 live, see the
      * {@code Math.max(0, count)} clamp).
      */
     private static final int LIVE_UNAVAILABLE = Integer.MIN_VALUE;
@@ -1543,7 +1548,7 @@ public class TagEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (listResize.mouseClicked(mx, my)) return true;
         if (savedScrollBar.mouseClicked(mx, my, btn)) return true;

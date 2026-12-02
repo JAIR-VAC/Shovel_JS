@@ -16,10 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lectura de las recetas cargadas en el cliente, por id de receta o por item
- * de salida. La usa la pestana "Quitar": {@code event.remove({id})} necesita
- * el id REAL de la receta, que casi nunca coincide con el del item
- * (minecraft:birch_slab sí, pero minecraft:dried_kelp_from_smelting no).
+ * Reads the recipes loaded on the client, by recipe id or output item. Used by the "Remove" tab:
+ * {@code event.remove({id})} needs the REAL recipe id, which rarely matches the item's
+ * (minecraft:birch_slab does, minecraft:dried_kelp_from_smelting doesn't).
  */
 @OnlyIn(Dist.CLIENT)
 public final class RecipeOutputLookup {
@@ -98,7 +97,7 @@ public final class RecipeOutputLookup {
         ResourceLocation key = BuiltInRegistries.ITEM.getKey(item);
         if (recipeId == null || key == null) return;
         String value = key.toString();
-        if (value.equals(memory().put(recipeId, value))) return; // ya lo sabia: no tocar disco
+        if (value.equals(memory().put(recipeId, value))) return; // already known: don't touch disk
         try {
             com.google.gson.JsonObject o = new com.google.gson.JsonObject();
             memory().forEach(o::addProperty);
@@ -108,7 +107,7 @@ public final class RecipeOutputLookup {
         }
     }
 
-    /** Tipo de la receta ("minecraft:smelting"...), o "" si no esta cargada. */
+    /** Type of the recipe ("minecraft:smelting"...), or "" if it isn't loaded. */
     public static String typeOf(String recipeId) {
         Recipe<?> r = byId(recipeId);
         if (r == null) return "";
@@ -116,7 +115,7 @@ public final class RecipeOutputLookup {
         return key == null ? "" : key.toString();
     }
 
-    /** Ids de todas las recetas cargadas cuya salida es {@code item}, ordenados. */
+    /** Ids of every loaded recipe whose output is {@code item}, sorted. */
     public static List<String> idsProducing(Item item) {
         List<String> out = new ArrayList<>();
         RecipeManager rm = manager();

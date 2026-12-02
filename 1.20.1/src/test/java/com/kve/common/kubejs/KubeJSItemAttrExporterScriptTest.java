@@ -6,12 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Forma del script que emite {@link KubeJSItemAttrExporter#previewItemJS()}
- * (mismo appendItemEntry que writeScript): editar un atributo que el item ya
- * tiene tiene que REEMPLAZAR (remove antes del add), no acumular - KubeJS
- * addAttribute() es un Multimap#put (ItemKJS, rama 2001).
- */
+/** Shape of the script {@link KubeJSItemAttrExporter#previewItemJS()} emits (same appendItemEntry as writeScript): editing an attribute the item already has must REPLACE it (remove before add), not accumulate, since KubeJS addAttribute() is a Multimap#put (ItemKJS, 2001 branch). */
 class KubeJSItemAttrExporterScriptTest {
 
     private static final String RM_ARMOR =
@@ -124,9 +119,8 @@ class KubeJSItemAttrExporterScriptTest {
         assertEquals(1, e.removedAttributes.size());
     }
 
-    // --- "Ocultar de visores": KubeJS 6 (1.20.1) tira "'onEvent()' is no
-    // longer supported!" en cada llamada a onEvent() (LegacyCodeHandler), asi
-    // que el script viejo fallaba en su primera linea y nunca oculto nada.
+    // --- "Hide from viewers": KubeJS 6 (1.20.1) rejects every onEvent() call with "'onEvent()' is no
+    // longer supported!" (LegacyCodeHandler), so the script must use the event-group API.
 
     @Test
     void hideViewersScriptUsesTheRealKubeJs6Api() {

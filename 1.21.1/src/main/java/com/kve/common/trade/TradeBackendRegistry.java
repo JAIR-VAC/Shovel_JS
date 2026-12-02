@@ -8,10 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * §5.2. Registered at
- * bootstrap.
- */
+/** Registered at bootstrap. */
 public final class TradeBackendRegistry {
 
     private TradeBackendRegistry() {}
@@ -43,11 +40,7 @@ public final class TradeBackendRegistry {
         return Optional.empty();
     }
 
-    /**
-     * Registers the backend set: {@code kve_native} (applies trades in Java,
-     * no addon needed), then {@code kve_comment_stub} (fallback, never
-     * auto-resolved - see {@link #resolve}). Idempotent.
-     */
+    /** Registers the backend set: {@code kve_native} (applies trades in Java, no addon needed), then {@code kve_comment_stub} (fallback, never auto-resolved - see {@link #resolve}). Idempotent. */
     public static synchronized void registerDefaults() {
         if (defaultsRegistered) return;
         defaultsRegistered = true;
@@ -55,7 +48,7 @@ public final class TradeBackendRegistry {
         register(new KveCommentStubTradeBackend());
     }
 
-    /** Test-only: clears everything registered, including whether defaults were registered, so a test can start from a clean registry. */
+    /** Tests only: clears everything registered, including whether defaults were registered, so a test can start from a clean registry. */
     public static void resetForTests() {
         BACKENDS.clear();
         defaultsRegistered = false;

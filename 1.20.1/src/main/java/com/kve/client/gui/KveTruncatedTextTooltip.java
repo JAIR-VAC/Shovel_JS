@@ -8,10 +8,8 @@ import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * cualquier texto que {@link KveGuiStyle#drawTextSafe} recorta
- * con "..." (nombres largos en listas, ids, titulos) muestra el texto completo
- * como tooltip al dejar el mouse encima medio segundo. Global: no hace falta
- * tocar ninguna pantalla.
+ * Any text {@link KveGuiStyle#drawTextSafe} truncates with "..." (long names in lists, ids, titles)
+ * shows the full text as a tooltip after hovering half a second. Global: no screen needs changes.
  */
 @OnlyIn(Dist.CLIENT)
 public final class KveTruncatedTextTooltip {

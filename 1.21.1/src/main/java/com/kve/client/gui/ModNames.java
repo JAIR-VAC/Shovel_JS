@@ -3,7 +3,7 @@ package com.kve.client.gui;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** UX nombre visible de un mod a partir de su namespace ("create" -> "Create"), cacheado. */
+/** Display name of a mod from its namespace ("create" -> "Create"), cached. */
 public final class ModNames {
     private ModNames() {}
 

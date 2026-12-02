@@ -23,15 +23,15 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Icono que va rotando para un tag de la lista del editor de tags: los items que quedan en el tag
- * (los del juego, mas los agregados, menos los quitados). Bloques con su item, fluidos con su cubo
- * y entidades con su huevo. Las listas se guardan unos segundos; no se rearman en cada fotograma.
+ * Rotating icon for a tag in the tag editor list: the items left in the tag (the game's, plus added,
+ * minus removed). Blocks show their item, fluids their bucket and entities their egg. Lists are kept a
+ * few seconds; they aren't rebuilt every frame.
  */
 public final class TagPreview {
 
     private TagPreview() {}
 
-    /** Cada cuanto cambia el icono: lento, para que se alcance a ver cada uno. */
+    /** How often the icon changes: slowly, so each one can be seen. */
     private static final long CYCLE_MS = 1500L;
     private static final long CACHE_MS = 5000L;
     private static final int MAX_ITEMS = 64;
@@ -39,7 +39,7 @@ public final class TagPreview {
     private static final Map<String, List<Item>> CACHE = new HashMap<>();
     private static long cacheAt;
 
-    /** Item a dibujar ahora para {@code e}, o null si el tag no tiene nada que mostrar. */
+    /** Item to draw now for {@code e}, or null if the tag has nothing to show. */
     public static Item current(TagExporter.TagEntry e) {
         List<Item> items = items(e);
         if (items.isEmpty()) return null;
@@ -65,7 +65,7 @@ public final class TagPreview {
         return list.size() > MAX_ITEMS ? new ArrayList<>(list.subList(0, MAX_ITEMS)) : list;
     }
 
-    /** Agrega el item de {@code id}, o los de todo el tag si empieza con '#'. */
+    /** Adds the item of {@code id}, or those of the whole tag if it starts with '#'. */
     private static void add(Set<Item> out, TagExporter.RegistryType type, String id) {
         if (id == null || id.isBlank()) return;
         boolean tag = id.startsWith("#");
@@ -94,7 +94,7 @@ public final class TagPreview {
                 reg.getOptional(rl).map(toItem).filter(it -> it != Items.AIR).ifPresent(out::add);
             }
         } catch (RuntimeException ignored) {
-            // un id raro de un mod no debe romper el dibujo de la lista
+            // an odd id from a mod must not break drawing the list
         }
     }
 }

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Una barra de scroll sin contenido de sobra no captura el raton (la logica de visibilidad). */
+/** A scrollbar without overflowing content doesn't capture the mouse (visibility logic). */
 class ScrollBarVisibilityTest {
 
     @Test

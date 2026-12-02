@@ -9,14 +9,12 @@ import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * Holds the key mapping definitions and registers them via
- * RegisterKeyMappingsEvent, which fires on the MOD event bus.
+ * Holds the key mapping definitions and registers them via RegisterKeyMappingsEvent, which fires on
+ * the MOD event bus.
  *
- * IMPORTANT: this class must ONLY contain mod-bus (IModBusEvent) listeners.
- * The per-tick "was a key just pressed" polling logic lives in
- * {@link KeyTickHandler} instead, since TickEvent fires on the Forge bus -
- * mixing both event kinds in one class registered on a single bus makes
- * Forge reject the whole class at load time.
+ * This class must ONLY contain mod-bus (IModBusEvent) listeners. The per-tick polling lives in
+ * {@link KeyTickHandler}, since TickEvent fires on the Forge bus: mixing both event kinds in one class
+ * registered on a single bus makes Forge reject the whole class at load time.
  */
 @OnlyIn(Dist.CLIENT)
 public class KeyBindings {
@@ -30,7 +28,7 @@ public class KeyBindings {
     public static KeyMapping openItems;
     public static KeyMapping openTags;
     public static KeyMapping openLoot;
-    /** Anchors the armed ghost at whatever block the player is currently looking at. Only does anything while {@link com.kve.client.structure.StructureGhostPreview} is armed - see {@link KeyTickHandler}. */
+    /** Anchors the armed ghost at the block the player is looking at. Only does anything while {@link com.kve.client.structure.StructureGhostPreview} is armed - see {@link KeyTickHandler}. */
     public static KeyMapping structureGhostAnchor;
     public static KeyMapping openCode;
     public static KeyMapping openEvents;

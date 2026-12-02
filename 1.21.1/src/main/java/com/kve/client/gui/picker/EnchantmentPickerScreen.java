@@ -27,9 +27,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Searchable list of every registered enchantment (vanilla and modded),
- * used by {@link NbtEditorScreen} to add an enchantment to an ItemStack's
- * NBT without needing to know its exact resource id by heart.
+ * Searchable list of every registered enchantment (vanilla and modded), used by
+ * {@link NbtEditorScreen} to add an enchantment to an ItemStack without knowing its exact id.
  */
 @OnlyIn(Dist.CLIENT)
 public class EnchantmentPickerScreen extends Screen {
@@ -150,10 +149,10 @@ public class EnchantmentPickerScreen extends Screen {
             hov = hov || nav.isCursor(idx);
             g.fill(L + 4, ry, L + GUI_W - 12, ry + ROW_H - 1, hov ? KveGuiStyle.BORDER_FIELD : KveGuiStyle.BG_FIELD);
 
-            int nsColor = e.namespace.equals("minecraft") ? 0xFF7DE0B0 : 0xFFE0B07D;
+            int nsColor = e.namespace.equals("minecraft") ? KveGuiStyle.TEXT_OK : KveGuiStyle.ACCENT_GOLD;
             KveGuiStyle.drawTextSafe(g, e.namespace + ":", L + 8, ry + 3, GUI_W - 20, nsColor);
             int nameX = L + 8 + font.width(e.namespace + ": ");
-            KveGuiStyle.drawTextSafe(g, e.displayName, nameX, ry + 3, (L + GUI_W - 12) - nameX, 0xFFFFFFFF);
+            KveGuiStyle.drawTextSafe(g, e.displayName, nameX, ry + 3, (L + GUI_W - 12) - nameX, KveGuiStyle.TEXT_STRONG);
         }
         scrollBar.render(g);
 

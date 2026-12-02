@@ -44,11 +44,9 @@ Some features require KubeJS (and its addons) - run /reload after applying chang
     modId="kubejs"
     mandatory=false
     versionRange="[2001,)"
-    # AFTER (not NONE): when KubeJS IS present we want it fully constructed
-    # before KVE's own mod-init runs, since our optional integration
-    # (com.kve.integration.kubejs) assumes KubeJS's classes are safe to
-    # touch once ModList.get().isLoaded("kubejs") is true. Harmless either
-    # way when KubeJS is absent.
+    # AFTER: when KubeJS is present it must be fully constructed before KVE's
+    # mod init, since com.kve.integration.kubejs touches KubeJS classes once
+    # ModList.get().isLoaded("kubejs") is true.
     ordering="AFTER"
     side="BOTH"
 
@@ -56,13 +54,9 @@ Some features require KubeJS (and its addons) - run /reload after applying chang
     modId="jade"
     mandatory=false
     versionRange="[11,)"
-    # Jade discovers plugins itself via its own @WailaPlugin annotation
-    # scan (see KveJadePlugin's class doc) rather than anything Forge's
-    # mod-loading order controls, so AFTER/BEFORE/NONE make no functional
-    # difference here - AFTER kept only for consistency with the kubejs
-    # entry above. side=BOTH because Jade itself supports being installed
-    # on just the client (tooltips are a client-only feature), but KVE's
-    # own compat needs BOTH present when the requirement was declared on a
-    # dedicated server - see BlockToolRuleSyncPacket's class doc.
+    # Jade finds plugins through its @WailaPlugin scan, so the ordering makes no
+    # difference (AFTER matches the kubejs entry). side=BOTH: Jade can be
+    # client-only, but KVE's compat needs it on both sides when the requirement
+    # is declared on a dedicated server - see BlockToolRuleSyncPacket.
     ordering="AFTER"
     side="BOTH"

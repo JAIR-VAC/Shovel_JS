@@ -15,24 +15,14 @@ import org.lwjgl.glfw.GLFW;
 import java.util.function.Consumer;
 
 /**
- * "Preview" window (point 5 of the interactivity pass): shows the exact
- * KubeJS script line(s) {@link com.kve.common.kubejs.KubeJSExporter} (or the
- * relevant per-entry exporter) would write for whatever's currently being
- * edited, without touching disk. Reuses {@link RawNbtTextArea} as the text
- * display/editor - it already handles wrapping-free line rendering,
- * scrolling (mouse wheel, click-drag, and now a real ScrollBar handle), and
- * in-place editing.
+ * Preview window: shows the exact KubeJS script lines {@link com.kve.common.kubejs.KubeJSExporter} (or
+ * the relevant exporter) would write for what is being edited, without touching disk. Uses
+ * {@link RawNbtTextArea} for display (line rendering, scrolling with wheel, drag and a ScrollBar).
  * <p>
- * Read-only by default (every existing call site: recipes, tags, items,
- * blocks, loot tables, events, id-usage jumps) - just pass the 3-arg
- * constructor. MobEditorScreen's "Editar script" ask got folded
- * into this SAME screen/button instead of a separate one, to avoid two
- * near-identical "look at this mob's script" entry points - passing the
- * 5-arg constructor switches the textArea to editable and adds
- * Guardar/Restaurar generado buttons; {@code onSave} receives the edited
- * text on Guardar (it does not write to disk or close the screen itself -
- * same draft-field contract as everything else on the caller's screen), and
- * "Restaurar generado" resets the box back to {@code generatedDefault}.
+ * Read-only with the 3-arg constructor. The 5-arg constructor makes the text editable and adds
+ * Save/Restore generated buttons: {@code onSave} receives the edited text on Save (it neither
+ * writes to disk nor closes the screen; the caller keeps it as a draft field), and "Restore
+ * generated" resets the box to {@code generatedDefault}.
  */
 @OnlyIn(Dist.CLIENT)
 public class RecipePreviewScreen extends Screen {
@@ -57,11 +47,9 @@ public class RecipePreviewScreen extends Screen {
     }
 
     /**
-     * Editable variant - see class javadoc. {@code generatedDefault} is
-     * required (non-null) whenever {@code onSave} is non-null; it's what
-     * auto-generation currently produces, used both by "Restaurar generado"
-     * and to decide whether Guardar should actually record an override at
-     * all (see {@link #doSave()}).
+     * Editable variant - see the class Javadoc. {@code generatedDefault} is required whenever
+     * {@code onSave} is non-null: it is what auto-generation produces, used by "Restore generated" and to
+     * decide whether Save records an override at all (see {@link #doSave()}).
      */
     public RecipePreviewScreen(Screen parent, String recipeId, String script,
                                 String generatedDefault, Consumer<String> onSave) {
@@ -140,7 +128,7 @@ public class RecipePreviewScreen extends Screen {
 
         if (!flashMsg.isEmpty() && System.currentTimeMillis() - flashAt < 3000) {
             int fx = editable ? L + 268 : L + 102;
-            KveGuiStyle.drawTextSafe(g, flashMsg, fx, T + GUI_H - 20, L + GUI_W - 70 - fx, 0xFF66FF99);
+            KveGuiStyle.drawTextSafe(g, flashMsg, fx, T + GUI_H - 20, L + GUI_W - 70 - fx, KveGuiStyle.TEXT_OK);
         }
     }
 

@@ -20,7 +20,7 @@ public class KvePropertyFormScreen extends Screen {
 
     public enum Kind { TEXT, CYCLE }
 
-    /** Una fila. {@code options}/{@code optionLabels()} solo para CYCLE; {@code validator} (texto -> error o null) solo para TEXT. */
+    /** A row. {@code options}/{@code optionLabels()} only for CYCLE; {@code validator} (text -> error or null) only for TEXT. */
     public record Field(String key, String label, String desc, Kind kind, String value,
                         List<String> options, List<String> optionLabels, Function<String, String> validator) {
         public static Field text(String key, String label, String desc, String value, Function<String, String> validator) {
@@ -29,7 +29,7 @@ public class KvePropertyFormScreen extends Screen {
         public static Field cycle(String key, String label, String desc, String value, List<String> options, List<String> labels) {
             return new Field(key, label, desc, Kind.CYCLE, value == null ? options.get(0) : value, options, labels, null);
         }
-        /** Toggle de 3 estados: "" = sin cambio, "true", "false". */
+        /** Three-state toggle: "" = no change, "true", "false". */
         public static Field toggle(String key, String label, String desc, String value) {
             return cycle(key, label, desc, value == null ? "" : value, List.of("", "true", "false"),
                     List.of(Lang.get("gui.kve.form.unchanged"), Lang.get("gui.kve.form.yes"), Lang.get("gui.kve.form.no")));
@@ -125,7 +125,7 @@ public class KvePropertyFormScreen extends Screen {
         KveGuiStyle.drawWindow(g, cx, cy, W, h, getTitle().getString());
         int hy = cy + KveGuiStyle.TITLEBAR_H + 4;
         for (String line : hintLines) {
-            KveGuiStyle.drawTextSafe(g, line, cx + KveGuiStyle.PAD, hy, W - KveGuiStyle.PAD * 2, 0xFF8899AA);
+            KveGuiStyle.drawTextSafe(g, line, cx + KveGuiStyle.PAD, hy, W - KveGuiStyle.PAD * 2, KveGuiStyle.TEXT_LABEL);
             hy += 10;
         }
         String hover = null;
@@ -133,7 +133,7 @@ public class KvePropertyFormScreen extends Screen {
         for (Field f : fields) {
             boolean hov = mx >= cx + KveGuiStyle.PAD && mx < cx + KveGuiStyle.PAD + LABEL_W && my >= y && my < y + ROW_H;
             KveGuiStyle.drawTextSafe(g, f.label() + (f.desc() == null || f.desc().isBlank() ? "" : " (?)"),
-                    cx + KveGuiStyle.PAD, y + 5, LABEL_W - 4, hov ? 0xFFFFFFFF : KveGuiStyle.th(0xFF7BC8E0));
+                    cx + KveGuiStyle.PAD, y + 5, LABEL_W - 4, hov ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.th(0xFF7BC8E0));
             if (hov && f.desc() != null && !f.desc().isBlank()) hover = f.desc();
             y += ROW_H;
         }
@@ -146,7 +146,7 @@ public class KvePropertyFormScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    /** Numero decimal en [min,max], o mensaje de error. */
+    /** Decimal number in [min,max], or an error message. */
     public static Function<String, String> decimal(double min, double max) {
         return s -> {
             try {
@@ -157,7 +157,7 @@ public class KvePropertyFormScreen extends Screen {
         };
     }
 
-    /** Entero en [min,max], o mensaje de error. */
+    /** Integer in [min,max], or an error message. */
     public static Function<String, String> integer(int min, int max) {
         return s -> {
             try {

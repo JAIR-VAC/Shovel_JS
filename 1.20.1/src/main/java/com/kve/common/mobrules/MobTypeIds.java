@@ -11,12 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Optimizacion todos los enforcers de mobrules hacian
- * {@code BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()} en cada
- * evento - algunos en CADA tick de CADA mob - creando un String nuevo cada
- * vez solo para buscarlo en un mapa. Los EntityType no cambian en runtime,
- * asi que el id se calcula una vez por tipo y se reusa (el hash del String
- * queda cacheado tambien).
+ * Cached entity type ids for the mobrules enforcers, some of which look them up on every tick of every
+ * mob. EntityTypes don't change at runtime, so the id string is computed once per type and reused (its
+ * hash stays cached too).
  */
 public final class MobTypeIds {
     private MobTypeIds() {}
@@ -24,7 +21,7 @@ public final class MobTypeIds {
     private static final ConcurrentHashMap<EntityType<?>, String> IDS = new ConcurrentHashMap<>();
     private static final String NONE = "";
 
-    /** Id "namespace:path" del tipo, o null si no esta registrado. */
+    /** "namespace:path" id of the type, or null if it isn't registered. */
     public static String idOf(EntityType<?> type) {
         String id = IDS.computeIfAbsent(type, t -> {
             ResourceLocation rl = BuiltInRegistries.ENTITY_TYPE.getKey(t);
@@ -37,7 +34,7 @@ public final class MobTypeIds {
         return entity == null ? null : idOf(entity.getType());
     }
 
-    /** MobEntry habilitado del Mob Editor para esta entidad (nunca jugadores), o null. */
+    /** The enabled Mob Editor MobEntry for this entity (never players), or null. */
     public static KubeJSMobExporter.MobEntry entryFor(Entity entity) {
         if (!KubeJSMobExporter.hasAppliedEntries()) return null;
         if (!(entity instanceof LivingEntity) || entity instanceof Player) return null;

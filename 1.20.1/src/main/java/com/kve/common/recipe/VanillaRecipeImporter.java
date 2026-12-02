@@ -15,20 +15,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * "Pegar receta": convierte el JSON de una receta vanilla de
- * datapack (formato 1.20.1: {@code key}/{@code ingredients} con
- * {@code {"item"}}/{@code {"tag"}}, {@code result} objeto o string) en un
- * borrador del editor. Sirve para copiar recetas de una wiki, de otro
- * datapack o de un jar y ajustarlas. Tipos: crafting_shaped,
- * crafting_shapeless, smelting/blasting/smoking/campfire_cooking y
- * stonecutting. Un tag entra como ingrediente-tag (ver {@link TagIngredient}).
+ * "Paste recipe": turns a vanilla datapack recipe JSON ({@code key}/{@code ingredients} with
+ * {@code {"item"}}/{@code {"tag"}}, {@code result} as object or string) into an editor draft, to copy
+ * recipes from a wiki, another datapack or a jar and tweak them. Types: crafting_shaped,
+ * crafting_shapeless, smelting/blasting/smoking/campfire_cooking and stonecutting. A tag becomes a tag
+ * ingredient (see {@link TagIngredient}).
  */
 public final class VanillaRecipeImporter {
     private VanillaRecipeImporter() {}
 
     public record Result(RecipeData recipe, List<String> warnings) {}
 
-    /** @throws IllegalArgumentException con un mensaje legible si el JSON no sirve */
+    /** @throws IllegalArgumentException with a readable message if the JSON can't be used */
     public static Result parse(String json) {
         JsonObject o;
         try {

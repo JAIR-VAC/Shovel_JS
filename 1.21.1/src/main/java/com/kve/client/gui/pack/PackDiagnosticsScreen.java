@@ -130,7 +130,7 @@ public class PackDiagnosticsScreen extends Screen {
         for (int i = 0; i < ROWS && i + scroll < problems.size(); i++) {
             PackDiagnostics.Problem p = problems.get(i + scroll);
             int ry = ly + i * ROW_H;
-            if (i + scroll == hover) g.fill(x - 2, ry, x + w, ry + ROW_H, 0x22FFFFFF);
+            if (i + scroll == hover) g.fill(x - 2, ry, x + w, ry + ROW_H, KveGuiStyle.hoverOverlay());
             KveGuiStyle.drawTextSafe(g, line(p), x, ry + 2, w - 2, p.modMissing() ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_ERROR);
         }
         if (problems.size() > ROWS) {

@@ -17,12 +17,10 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * (separacion en 2 jars): el jar del runtime ({@code kve}) tiene
- * que funcionar SIN el jar del editor ({@code kve_editor}). Si una clase del
- * runtime referencia una del editor, un modpack que quita el editor crashea
- * con NoClassDefFoundError en cuanto se ejecuta ese camino. Este test lee las
- * clases compiladas del runtime y falla si alguna nombra un paquete del
- * editor (misma lista que EDITOR_PACKAGES en build.gradle).
+ * The runtime jar ({@code kve}) must work WITHOUT the editor jar ({@code kve_editor}). If a runtime class
+ * references an editor class, a modpack without the editor fails with NoClassDefFoundError as soon as that
+ * path runs. This test reads the compiled runtime classes and fails if any names an editor package (same
+ * list as EDITOR_PACKAGES in build.gradle).
  */
 class RuntimeEditorSplitTest {
 

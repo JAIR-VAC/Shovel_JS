@@ -63,7 +63,7 @@ public final class TradeExporter {
 
         public boolean isEdit() { return editInputAId != null && !editInputAId.isBlank(); }
 
-        /** Nivel real en que se desbloquea con un nivel base dado (1..5). */
+        /** Actual level at which it unlocks for a given base level (1..5). */
         public int effectiveLevel(int baseLevel) { return Math.max(1, Math.min(5, baseLevel + Math.max(0, unlockOffset))); }
 
         public TradeOffer copy() {
@@ -81,7 +81,7 @@ public final class TradeExporter {
     }
 
     public static class TradeEntry {
-        /** Stable KVE key, e.g. "kve:armorer_level2_core" - IS the {@code ENTRIES} map key directly, not a derived composite like loot's. */
+        /** Stable KVE key, e.g. "kve:armorer_level2_core"; it IS the {@code ENTRIES} map key, not a derived composite like loot's. */
         public String id = "";
         public boolean enabled = true;
         public String category = "";
@@ -92,7 +92,7 @@ public final class TradeExporter {
         /** "minecraft:wandering_trader" | "mod:merchant" - required for WANDERING_TRADER/ENTITY. */
         public String entityTypeId = "";
 
-        /** 1..5. v1: 0/ANY not supported for VILLAGER (D4). */
+        /** 1..5. 0/ANY is not supported for VILLAGER. */
         public int level = 1;
         public TradeEditMode mode = TradeEditMode.REPLACE_LEVEL;
         public List<TradeOffer> offers = new ArrayList<>();
@@ -113,13 +113,7 @@ public final class TradeExporter {
         }
     }
 
-    /**
-     * No dedicated {@code TradeValidator} class on purpose -
-     * same convention as {@code LootTableExporter.validateLootTable}/
-     * {@code KubeJSItemAttrExporter.validateItem}: a static method living
-     * directly on the exporter, reusing {@link SemanticValidator} for
-     * anything id-shaped rather than reinventing format checks.
-     */
+    /** Validation lives here as a static method, like {@code LootTableExporter.validateLootTable}/{@code KubeJSItemAttrExporter.validateItem}, reusing {@link SemanticValidator} for anything id-shaped. */
     public static List<String> validateTrade(TradeEntry e) {
         List<String> errors = new ArrayList<>();
         if (e == null) { errors.add("Trade entry is null."); return errors; }
@@ -225,11 +219,9 @@ public final class TradeExporter {
         if (id == null || id.isBlank()) { errors.add(label + " vacio."); return errors; }
         errors.addAll(isTag ? SemanticValidator.validateTagId(id, label) : SemanticValidator.validateItemId(id, label));
         if (count < 1) errors.add(label + ": count debe ser >= 1.");
-        // Un count por encima del stack maximo del item nunca se puede
-        // cumplir como input (el slot de comercio no acepta mas) ni
-        // entregar bien como output - vanilla no lo rechaza, simplemente
-        // deja una oferta muerta. Solo si el id ya es valido (sin ruido
-        // duplicado) y el registry de items esta listo.
+        // A count above the item's max stack can never be met as an input (the trade slot won't hold more) nor
+        // delivered properly as an output; vanilla doesn't reject it, it just leaves a dead offer. Only checked
+        // when the id is already valid (no duplicate noise) and the item registry is ready.
         if (errors.isEmpty() && !isTag && count > 1) {
             int max = maxStackSizeOf(id);
             if (max > 0 && count > max) {
@@ -239,7 +231,7 @@ public final class TradeExporter {
         return errors;
     }
 
-    /** Stack maximo real del item, o -1 si no se puede saber (registry no listo, id desconocido/AIR) - -1 significa "no validar", nunca "invalido". */
+    /** The item's real max stack size, or -1 if it can't be known (registry not ready, unknown id/AIR). -1 means "don't validate", never "invalid". */
     private static int maxStackSizeOf(String id) {
         if (!SemanticValidator.itemRegistryReady()) return -1;
         try {
@@ -267,20 +259,20 @@ public final class TradeExporter {
         return ids;
     }
 
-    /** True si el destino tiene niveles de aldeano (VILLAGER, o ENTITY que usa la tabla de profesiones vanilla). */
+    /** True if the target has villager levels (VILLAGER, or an ENTITY that uses the vanilla profession table). */
     public static boolean hasLevels(TradeEntry e) {
         if (e == null) return false;
         return e.targetKind == TradeTargetKind.VILLAGER
                 || com.kve.common.trade.KveNativeTradeBackend.usesProfessionTable(e);
     }
 
-    /** Resolves whatever backend would handle this entry today - "" backendId means auto (first available match). Pure, no I/O. */
+    /** Resolves the backend that would handle this entry now; "" backendId means auto (first available match). Pure, no I/O. */
     public static TradeBackend resolveBackend(TradeEntry e) {
         if (e == null) return null;
         return TradeBackendRegistry.resolve(e).orElse(null);
     }
 
-    /** True if the backend that would handle this entry only takes effect after a restart. False (safe default) if no backend resolves - {@code validateTrade()} is what actually blocks that case. */
+    /** True if the backend that would handle this entry only takes effect after a restart. False if no backend resolves; {@code validateTrade()} is what blocks that case. */
     public static boolean requiresRestartFor(TradeEntry e) {
         TradeBackend b = resolveBackend(e);
         return b != null && b.requiresRestart();
@@ -298,10 +290,10 @@ public final class TradeExporter {
     public static Collection<TradeEntry> getEntries() { return Collections.unmodifiableCollection(ENTRIES.values()); }
     public static TradeEntry             getEntry(String id) { return ENTRIES.get(id); }
 
-    /** ENTRIES.clear() + HISTORY.clear() - tests, same contract as every sibling exporter's clearAll(). */
+    /** ENTRIES.clear() + HISTORY.clear(), for tests; same contract as the other exporters' clearAll(). */
     public static void clearAll() { ENTRIES.clear(); HISTORY.clear(); }
 
-    /** ENTRIES.put(e.id, e) - loads from disk (state file bootstrap). */
+    /** ENTRIES.put(e.id, e), used when loading the state file. */
     public static void loadEntry(TradeEntry e) { ENTRIES.put(e.id, e); }
 
     public static void stageTrade(TradeEntry entry) {
@@ -384,13 +376,13 @@ public final class TradeExporter {
         } catch (IOException ignored) {}
     }
 
-    /** Public boot-time entry point for {@code CraftEditorMod#commonSetup} - same cleanup as {@link #deleteLegacyTradesScript()}, reachable before any Trade Editor Save this session. */
+    /** Boot-time entry point for {@code CraftEditorMod#commonSetup}: same cleanup as {@link #deleteLegacyTradesScript()}, reachable before any Trade Editor Save this session. */
     public static void deleteLegacyTradesScriptOnBoot() { deleteLegacyTradesScript(); }
 
-    /** kubejs/server_scripts/kve/trades.js (§4.1, §9). */
+    /** kubejs/server_scripts/kve/trades.js */
     public static Path scriptPath() { return KveScriptPaths.tradesFile(); }
 
-    /** kubejs/config/kve_trades_state.json - misma convención que CustomItemState (§4.1, §9). */
+    /** kubejs/config/kve_trades_state.json - same convention as CustomItemState. */
     public static Path statePath() { return Paths.get("kubejs", "config", "shovel_js_trades_state.json"); }
 
     private static final List<String> LAST_WRITE_WARNINGS = new ArrayList<>();
@@ -457,12 +449,7 @@ public final class TradeExporter {
         Files.move(tmp, scriptPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
-    /**
-     * Read-only preview of what one entry would emit, for the editor's
-     * Preview button and {@code PendingChange.withDiff} - pure, no I/O, no
-     * ENTRIES/backendsUsed grouping (§4.1: "usado por Diff (withDiff) y
-     * por el panel Preview").
-     */
+    /** Read-only preview of what one entry would emit, for the editor's Preview button and {@code PendingChange.withDiff}. Pure, no I/O, no ENTRIES/backendsUsed grouping. */
     public static String previewTradeJS(TradeEntry e) {
         if (e == null) return "// (sin datos de trade)";
         try {
@@ -542,9 +529,8 @@ public final class TradeExporter {
                     CraftEditorMod.LOGGER.warn("[Shovel JS] Trade '{}' no se re-aplica al arrancar: sin backend disponible.", e.id);
                     continue;
                 }
-                // catch Throwable (no solo Exception) a proposito: en un
-                // servidor dedicado un Error de clase-cliente que se colara
-                // desde validacion no debe tumbar el arranque del server.
+                // Catches Throwable (not just Exception) on purpose: on a dedicated server a client-class Error that
+                // slips through validation must not stop the server from starting.
                 List<String> problems = validateTrade(e);
                 if (!problems.isEmpty()) {
                     CraftEditorMod.LOGGER.warn("[Shovel JS] Trade '{}' omitido al arrancar: {}", e.id, String.join("; ", problems));
@@ -646,7 +632,7 @@ public final class TradeExporter {
         return e;
     }
 
-    /** Lo que el editor tenia abierto: la entrada en edicion + estado de la UI. */
+    /** What the editor had open: the entry being edited + UI state. */
     public record EditorDraft(TradeEntry entry, String currentId, int selectedOffer, String search) {}
 
     private static EditorDraft sessionDraft = null;
@@ -664,13 +650,13 @@ public final class TradeExporter {
 
     public static EditorDraft draftFromJson(JsonObject o) {
         TradeEntry e = entryFromJson(o.getAsJsonObject("entry"));
-        // entryFromJson() cae a REPLACE_LEVEL sin "mode" (compat de archivos
-        // viejos); el borrador siempre lo escribe, asi que no aplica aca.
+        // entryFromJson() falls back to REPLACE_LEVEL without "mode" (old files); the draft always writes it,
+        // so that doesn't apply here.
         return new EditorDraft(e, str(o, "currentId", ""),
                 o.has("selectedOffer") ? o.get("selectedOffer").getAsInt() : -1, str(o, "search", ""));
     }
 
-    /** Guarda el borrador en memoria y en {@link #draftPath()}. Nunca tira. */
+    /** Saves the draft in memory and to {@link #draftPath()}. Never throws. */
     public static void saveEditorDraft(EditorDraft d) {
         if (d == null || d.entry() == null) return;
         sessionDraft = d;
@@ -681,7 +667,7 @@ public final class TradeExporter {
         }
     }
 
-    /** Ultimo borrador (memoria primero, despues disco); null si no hay. */
+    /** Latest draft (memory first, then disk); null if there is none. */
     public static EditorDraft loadEditorDraft() {
         if (sessionDraft != null) return sessionDraft;
         Path p = draftPath();
@@ -694,7 +680,7 @@ public final class TradeExporter {
         return sessionDraft;
     }
 
-    /** Campos (desbloqueo/edicion) - solo se escriben si no son default, asi el JSON de entries viejas no cambia. Compartido con TradeOfferTemplates. */
+    /** Unlock/edit fields: only written when not default, so the JSON of existing entries doesn't change. Shared with TradeOfferTemplates. */
     public static void writeOfferExtras(JsonObject oo, TradeOffer of) {
         if (of.unlockOffset != 0) oo.addProperty("unlockOffset", of.unlockOffset);
         if (of.isEdit()) {

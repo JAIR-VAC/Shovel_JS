@@ -4,7 +4,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '1.0.1'
+version = '1.0.2'
 group = 'com.kve'
 archivesBaseName = 'shovel_api'
 
@@ -48,10 +48,10 @@ neoForge {
 repositories {
     mavenCentral() // needed to resolve the JUnit test dependencies below
 
-    // KubeJS/Rhino - OFFICIAL maven (confirmed live at kubejs.com/downloads/dev-builds),
-    // needed ONLY at compile time so KveKubeJSPlugin.java (com.kve.integration.kubejs)
-    // resolves against the real KubeJS classes. Nothing here ships in the final jar
-    // or is required at runtime - see the compileOnly deps below.
+    // KubeJS/Rhino official maven (kubejs.com/downloads/dev-builds), needed ONLY at
+    // compile time so com.kve.integration.kubejs resolves against the real KubeJS
+    // classes. Nothing here ships in the jar or is required at runtime - see the
+    // compileOnly deps below.
     maven {
         url = "https://maven.latvian.dev/releases"
         content { includeGroup "dev.latvian.mods" }
@@ -72,8 +72,8 @@ repositories {
         content { includeGroup "maven.modrinth" }
     }
 
-    // JEI / EMI: boton "abrir en el editor" junto a cada receta - solo la
-    // API, solo compile time (mismo patron que en 1.20.1).
+    // JEI / EMI: "open in the editor" button next to each recipe - API only,
+    // compile time only.
     maven {
         url = "https://maven.blamejared.com"
         content { includeGroup "mezz.jei" }
@@ -104,7 +104,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    // ArchitectureRulesTest lee src/main/java: con unitTest el cwd es build/minecraft-junit.
+    // ArchitectureRulesTest reads src/main/java: with unitTest the cwd is build/minecraft-junit.
     systemProperty 'kve.projectDir', projectDir.absolutePath
 }
 
@@ -129,8 +129,8 @@ jar {
     archiveVersion = "${MC_VERSION_TAG}-${project.version}"
     from(rootProject.file('../LICENSE'))
     exclude EDITOR_PACKAGES
-    // Solo los de src/main/resources (el mods.toml de dev declara los dos mods);
-    // un exclude por patron tambien sacaria el de src/packaging/runtime.
+    // Only the src/main/resources ones (the dev mods.toml declares both mods);
+    // a pattern exclude would also drop the one from src/packaging/runtime.
     def mainResources = file("$buildDir/resources/main").toPath()
     exclude { el -> el.file.toPath().startsWith(mainResources) && (el.path == 'META-INF/neoforge.mods.toml' || el.path == 'shovel_js.mixins.json') }
     from('src/packaging/runtime')

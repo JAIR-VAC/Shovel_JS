@@ -16,12 +16,10 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.util.function.Consumer;
 
 /**
- * Dialogo minimo "nombre de plantilla", usado por MobEditorScreen#saveAsTemplate().
- * Mismo look (drawWindow()/KvePlateButton) que KveConfirmScreen, pero con un
- * EditBox de texto en vez de un mensaje fijo. Si el nombre ya existe, delega
- * en KveConfirmScreen para confirmar el sobreescribir antes de llamar al
- * callback - el callback en si nunca decide eso, solo recibe un nombre ya
- * aprobado para guardar.
+ * Minimal "template name" dialog used by MobEditorScreen#saveAsTemplate(). Same look as
+ * KveConfirmScreen with a text EditBox instead of a fixed message. If the name exists, it asks
+ * KveConfirmScreen to confirm the overwrite before calling the callback, which only ever receives an
+ * approved name.
  */
 @OnlyIn(Dist.CLIENT)
 public class MobTemplateNameScreen extends Screen {

@@ -1,10 +1,6 @@
 package com.kve.common.permission;
 
-/**
- * Access level a player has for the KVE editor on a given server.
- * Ordinal order matters: {@link #atLeast(KvePermissionRole)} relies on it,
- * so don't reorder these without checking every call site.
- */
+/** Access level a player has for the KVE editor on a server. Ordinal order matters ({@link #atLeast(KvePermissionRole)} relies on it): don't reorder without checking every call site. */
 public enum KvePermissionRole {
     NONE,
     VIEW,

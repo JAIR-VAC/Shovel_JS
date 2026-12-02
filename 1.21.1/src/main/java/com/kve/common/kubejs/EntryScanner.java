@@ -11,11 +11,11 @@ public final class EntryScanner {
     private EntryScanner() {}
 
     public static class DomainResult {
-        /** Corto y en ingles a proposito, mismo patron que ya usa el flash de "Rescan Scripts" (ExternalScriptScanner) - no traducido. */
+        /** Short and in English on purpose, like the "Rescan Scripts" flash (ExternalScriptScanner); not translated. */
         public final String label;
         public int total;
         public int problems;
-        /** Hasta 5 muestras "id: primer error" por dominio, para no acumular una lista sin limite. */
+        /** Up to 5 "id: first error" samples per domain, so the list doesn't grow without bound. */
         public final List<String> sampleMessages = new ArrayList<>();
         DomainResult(String label) { this.label = label; }
     }
@@ -34,7 +34,7 @@ public final class EntryScanner {
         LAST_SCAN_AT = 0;
     }
 
-    /** Corre el escaneo completo y guarda el resultado (consultable via {@link #lastResults()} sin tener que repetir el escaneo). */
+    /** Runs the full scan and keeps the result (readable via {@link #lastResults()} without scanning again). */
     public static List<DomainResult> scan() {
         List<DomainResult> results = new ArrayList<>();
 

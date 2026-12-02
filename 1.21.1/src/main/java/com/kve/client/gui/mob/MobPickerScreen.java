@@ -84,7 +84,7 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
         listIndex.setTagMatcher(LIST_TAG_MATCHER);
     }
 
-    /** Fluent setter - ver {@link #onDockClose}. */
+    /** Fluent setter - see {@link #onDockClose}. */
     public MobPickerScreen withDockClose(Runnable r) {
         this.onDockClose = r;
         return this;
@@ -105,7 +105,7 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
         buildContents();
     }
 
-    /** §9: overload de {@link KveStudioTab}, mismo criterio que {@code ItemPickerScreen#init(int,int,int,int)} (tamaño fijo, solo se reposiciona). */
+    /** {@link KveStudioTab} overload, same as {@code ItemPickerScreen#init(int,int,int,int)} (fixed size, only repositioned). */
     @Override
     public void init(int x, int y, int w, int h) {
         if (this.minecraft == null) {
@@ -181,7 +181,7 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
         return null;
     }
 
-    /** Same formula as MobEditorScreen#calcScale(), so a mob looks the same size here as it will in that screen's own preview. */
+    /** Same formula as MobEditorScreen#calcScale(), so a mob looks the same size here as in that screen's preview. */
     private float calcScale(EntityType<?> et) {
         var bb = et.getDimensions();
         float max = Math.max(bb.width(), bb.height());
@@ -229,9 +229,9 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
                     if (ns.length() > 8) ns = ns.substring(0, 7) + ".";
                     nsReserved = font.width(ns) + 8;
                 }
-                KveGuiStyle.drawTextSafe(g, name, cx + 4, cy + 4, CELL_W - nsReserved - 4, (hov || kb) ? 0xFFFFFFFF : KveGuiStyle.TEXT_PRIMARY);
+                KveGuiStyle.drawTextSafe(g, name, cx + 4, cy + 4, CELL_W - nsReserved - 4, (hov || kb) ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.TEXT_PRIMARY);
                 if (ns != null) {
-                    KveGuiStyle.drawTextSafe(g, ns, cx + CELL_W - font.width(ns) - 3, cy + 4, nsReserved, 0xFF556688);
+                    KveGuiStyle.drawTextSafe(g, ns, cx + CELL_W - font.width(ns) - 3, cy + 4, nsReserved, KveGuiStyle.TEXT_MUTED);
                 }
             }
         }
@@ -254,7 +254,7 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
         int pw = PREVIEW_W - 1;
         int ph = GUI_H - 2;
         g.vLine(px, guiTop, guiTop + GUI_H - 1, KveGuiStyle.th(0xFF2A4A6A));
-        g.fill(px + 1, py, px + pw, py + ph, 0xFF0A0A18);
+        g.fill(px + 1, py, px + pw, py + ph, KveGuiStyle.canvasBg());
 
         if (hoveredType == null) {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.pick.mob.hover_hint"),
@@ -271,7 +271,7 @@ public class MobPickerScreen extends Screen implements KveStudioTab {
                 float offY = (float) (cy - 50 - my);
                 KveGuiStyle.renderEntityAt(g, cx, cy, (int) calcScale(hoveredType), offX, offY, preview);
             } catch (Exception ignored) {
-                KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.mob.render_error"), cx, cy, 0xFF664444);
+                KveGuiStyle.drawCenteredTextSafe(g, Lang.get("gui.kve.mob.render_error"), cx, cy, KveGuiStyle.errorSoft());
             }
         } else {
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.no_preview"),

@@ -67,16 +67,11 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     private static final int GUI_W  = 500;
     private static final int GUI_H  = 384;
-    // 1.4 "Paneles redimensionables con layout
-    // persistente": LIST_W (divisor entre la grilla de items y la columna
-    // de atributos) es ahora un valor vivo de listResize. Rango angosto
-    // (140-190, contra 100-220 en las demas pantallas) porque a diferencia
-    // de esas, aca GUI_W NO crece con el drag - es "columna vecina se
-    // achica" entre DOS bordes fijos: la grilla de items a la izquierda
-    // (COLS*SLOT=126px, ancho fijo de grilla de iconos, no texto) y el
-    // panel INFO_W a la derecha. Si LIST_W crece demasiado, la columna de
-    // campos (ax = L+LIST_W+100) invade INFO_W; si se achica demasiado,
-    // el divisor queda mas a la izquierda que la propia grilla.
+    // LIST_W (the divider between the item grid and the attributes column) is a live value of
+    // listResize. Its range is narrow (140-190) because GUI_W does not grow with the drag here: the
+    // neighbor column shrinks between TWO fixed edges, the item grid on the left (COLS*SLOT=126px) and
+    // the INFO_W panel on the right. Too wide and the fields column (ax = L+LIST_W+100) invades
+    // INFO_W; too narrow and the divider ends up left of the grid itself.
     private static final int LIST_W_MIN     = 140;
     private static final int LIST_W_MAX     = 190;
     private static final int LIST_W_DEFAULT = 150;
@@ -164,11 +159,9 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     private final java.util.Map<String, KubeJSItemAttrExporter.AttrMod> draftAttributes = new java.util.LinkedHashMap<>();
     /**
-     * Ids de atributos POR DEFECTO del item (los sembrados desde
-     * {@link #vanillaExtraAttributes}) que el jugador borro con la "X" - ver
-     * {@link KubeJSItemAttrExporter.ItemEntry#removedAttributes}. Sin esto
-     * borrar una fila vanilla no exportaba nada (el modifier seguia en el
-     * juego) y la fila reaparecia al reabrir el item.
+     * Ids of the item's DEFAULT attributes (seeded from {@link #vanillaExtraAttributes}) the player
+     * deleted with the "X" - see {@link KubeJSItemAttrExporter.ItemEntry#removedAttributes}. They
+     * are exported as removals, and the row doesn't come back when the item is reopened.
      */
     private final java.util.Set<String> draftRemovedAttrs = new java.util.LinkedHashSet<>();
     private boolean selectedSupportsAttrs = true;
@@ -204,17 +197,13 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
     private int hostedW = 0;
     private int hostedH = 0;
 
-    // geometria del
-    // panel derecho (render + label + botones reubicados), calculada UNA
-    // vez por buildAll() y reusada por drawInfoPanel()/mouseClicked() -
-    // mismo motivo que TradeEditorScreen's tradeHintY/etc. en de
-    // botones (§11): evita 2 formulas independientes (una para construir
-    // los widgets, otra para dibujar/hit-test) que se puedan desincronizar.
+    // Right panel geometry (render, label and relocated buttons), computed once per buildAll() and
+    // reused by drawInfoPanel()/mouseClicked(), so building and drawing/hit-testing can't drift apart.
     private int infoIconSize = 32;
     private int infoButtonsTopY = 0;
     private int infoButtonsBottomY = 0;
 
-    /** Suelta, la ventana se achica a la pantalla: la escala Auto solo garantiza 340 de alto. */
+    /** Standalone, the window shrinks to the screen: Auto scale only guarantees 340 of height. */
     private int effH() { return hosted ? Math.max(200, hostedH) : Math.min(GUI_H, Math.max(200, height - 8)); }
 
     private int effW() { return hosted ? Math.max(400, hostedW) : GUI_W; }
@@ -225,7 +214,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     private Screen ownerTab = null;
 
-    /** Fluent setter - ver {@link #ownerTab}. Llamado por {@code PropertiesTabScreen} en cada {@code layout()}. */
+    /** Fluent setter - see {@link #ownerTab}. Called by {@code PropertiesTabScreen} on every {@code layout()}. */
     public ItemAttributeScreen withOwnerTab(Screen s) {
         this.ownerTab = s;
         return this;
@@ -272,8 +261,8 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
     }
 
     private final String initialId;
-    /** True once the {@link #initialId} auto-select has run - init() re-runs on every draft edit
-     *  (toggle buttons etc.) and must NOT re-select (and so reset the in-progress draft) each time. */
+    /** True once the {@link #initialId} auto-select has run: init() reruns on every draft edit
+     *  (toggle buttons etc.) and must NOT reselect (and so reset the draft in progress) each time. */
     private boolean initialIdApplied = false;
 
     public ItemAttributeScreen() {
@@ -293,19 +282,12 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     @Override
     protected void init() {
-        // ("Properties" tab - mismo patron que
-        // CraftEditorScreen/TagEditorScreen, ver KveStudioShell#reclaimIfHosted()
-        // Javadoc): si esto se esta reabriendo porque un picker interno
-        // (ItemPicker/AttributePicker/ItemFoodScreen/TagEditorScreen/
-        // IdUsageScreen, etc.) hizo minecraft.setScreen(this) para "volver"
-        // y esta tab sigue siendo la tab activa de un KveStudioShell vivo,
-        // reabrir el shell en vez de reconstruirse standalone/centrada.
-        // Overload owner-aware (ver #ownerTab): mientras embebida dentro de
-        // PropertiesTabScreen, la instancia registrada como screenRef del
-        // shell es esa (ownerTab), no this - sin este 3er argumento, el
-        // check de "tab activa" comparaba this contra screenRef y siempre
-        // fallaba, tirando el shell entero cada vez que un picker interno
-        // volvia.
+        // If this reopens because an inner picker (ItemPicker/AttributePicker/ItemFoodScreen/
+        // TagEditorScreen/IdUsageScreen, etc.) called minecraft.setScreen(this) to return and this tab is
+        // still the active tab of a live KveStudioShell, reopen the shell instead of rebuilding
+        // standalone (see KveStudioShell#reclaimIfHosted()). Owner-aware overload (see #ownerTab): while
+        // embedded in PropertiesTabScreen, the shell's screenRef is that instance (ownerTab), not this,
+        // so the "active tab" check needs it to recognize itself.
         if (KveStudioShell.reclaimIfHosted(this, ownerTab != null ? ownerTab : this, returnScreen)) return;
         hosted = false;
         L = (width  - GUI_W) / 2;
@@ -315,11 +297,9 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     @Override
     public void init(int x0, int y0, int w, int h) {
-        // KveStudioShell nunca pasa esta tab por Minecraft#setScreen()
-        // mientras esta hosteada (ver KveStudioShell#reclaimIfHosted()
-        // Javadoc, hueco #1) - por lo tanto Screen#init(Minecraft, int,
-        // int), el unico lugar donde vanilla llena minecraft/font, nunca
-        // corre para esta instancia. Sin este bootstrap, buildAll()
+        // KveStudioShell never passes this tab through Minecraft#setScreen() while it is hosted, so
+        // Screen#init(Minecraft, int, int), the only place vanilla fills minecraft/font, never runs for
+        // this instance: fill them here before buildAll()
         if (this.minecraft == null) {
             this.minecraft = Minecraft.getInstance();
             this.font = this.minecraft.font;
@@ -358,6 +338,8 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
             }
         }
 
+        String onlyModLbl = Lang.get("gui.kve.item.only_modified");
+        int onlyModW = com.kve.client.gui.KveToggle.widthFor(onlyModLbl);
         searchBox = new KveScaledEditBox(font, L + 2, T + 16, LIST_W - 4, 11,
                 Component.literal(Lang.get("gui.kve.search.item")));
         searchBox.setMaxLength(48);
@@ -370,6 +352,20 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
             nav.reset();
         });
         addRenderableWidget(searchBox);
+        {
+            // under the grid, next to the page counter: always room there
+            com.kve.client.gui.KveToggle onlyMod = com.kve.client.gui.KveToggle.of(L + LIST_W - 4 - onlyModW,
+                    T + 30 + ROWS * SLOT + 1,
+                    onlyModLbl, onlyModified, v -> {
+                        onlyModified = v;
+                        rebuildFilter();
+                        itemScrollBar.setTotals((int) Math.ceil(filtered.size() / (double) COLS), ROWS);
+                        itemScrollBar.setScroll(0);
+                        nav.reset();
+                    });
+            onlyMod.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.item.only_modified_tooltip")));
+            addRenderableWidget(onlyMod);
+        }
 
         int barX = L + 2 + COLS * SLOT + 2;
         if (itemScrollBar == null) {
@@ -392,12 +388,15 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
         fMaxStack   = field(ly.x(), ly.row());
         fBurnTime   = field(ly.x(), ly.row());
 
-        String rarLabel = draftRarityIdx > 0 ? RARITIES[draftRarityIdx] : Lang.get("gui.kve.item.no_change");
-        addRenderableWidget(btn(Lang.get("gui.kve.item.rarity") + " " + rarLabel, ly.x(), ly.row(), FW + 10, this::cycleRarity));
+        // The label on the left already names the row: the control only shows the value.
+        String rarLabel = draftRarityIdx > 0
+                ? Lang.get("gui.kve.item.rarity." + RARITIES[draftRarityIdx].toLowerCase(java.util.Locale.ROOT))
+                : Lang.get("gui.kve.item.no_change");
+        Button rarBtn = addRenderableWidget(btn(rarLabel + "  \u25B8", ly.x(), ly.row(), FW + 10, this::cycleRarity));
+        rarBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Lang.c("gui.kve.item.rarity_tooltip")));
 
-        addRenderableWidget(btn(Lang.get("gui.kve.item.fire_resistant") + " "
-                + Lang.get(draftFire ? "gui.kve.item.fire_yes" : "gui.kve.item.fire_no"),
-                ly.x(), ly.row(), FW + 10, this::toggleFire));
+        addRenderableWidget(new com.kve.client.gui.KveToggle(ly.x(), ly.row(), FW + 10,
+                Lang.c(draftFire ? "gui.kve.toggle.on" : "gui.kve.toggle.off"), draftFire, v -> toggleFire()));
 
         ly.gap(4);
         fAtkDmg     = field(ly.x(), ly.row());
@@ -440,7 +439,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
             discardPendBtn.active = pendCount > 0;
         }
 
-        // a la vista: Guardar, "Mas" y Eliminar; debajo, los editores de contenido con su nombre y su cuenta
+        // in view: Save, "More" and Delete; below them, the content editors with their name and count
         KveGuiStyle.ActionBar bar = new KveGuiStyle.ActionBar(relocated, this::addRenderableWidget);
         bar.primary(Lang.get("gui.kve.btn.save"), b -> saveItem());
         bar.button(Lang.get("gui.kve.btn.preview"), b -> previewItem());
@@ -480,7 +479,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
         }
 
         infoButtonsBottomY = relocated.bottomY();
-        // la lista de modificados baja hasta el pie del panel; se rehace porque su alto depende de los botones de arriba
+        // the modified list reaches the bottom of the panel; rebuilt because its height depends on the buttons above
         int keepSavedScroll = savedScrollBar != null ? savedScrollBar.getScroll() : 0;
         savedScrollBar = new ScrollBar(L + effW() - 10, infoButtonsBottomY + 19, savedRowsVisible() * 14, savedList.size(), savedRowsVisible());
         savedScrollBar.setScroll(keepSavedScroll);
@@ -519,19 +518,28 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     private String filteredForQuery = null;
     private int filteredForFavEpoch = -1;
+    /** Grid shows only items that already have saved changes. Survives reopening the screen. */
+    private static boolean onlyModified = false;
+    private Boolean filteredForOnlyModified = null;
 
     private void rebuildFilter() {
         if (searchFilter.equals(filteredForQuery)
-                && filteredForFavEpoch == CraftEditorState.favoritesEpoch()) {
+                && filteredForFavEpoch == CraftEditorState.favoritesEpoch()
+                && Boolean.valueOf(onlyModified).equals(filteredForOnlyModified)) {
             return;
         }
         filteredForQuery = searchFilter;
         filteredForFavEpoch = CraftEditorState.favoritesEpoch();
+        filteredForOnlyModified = onlyModified;
 
+        java.util.Set<String> modified = new java.util.HashSet<>();
+        if (onlyModified) for (KubeJSItemAttrExporter.ItemEntry e : KubeJSItemAttrExporter.getEntries()) modified.add(e.itemId);
         filtered.clear();
         SearchFilter.Query q = SearchFilter.compile(searchFilter);
         for (Item item : allItems) {
-            if (q.matches(RegistryIndex.id(item), RegistryIndex.name(item)))
+            String id = RegistryIndex.id(item);
+            if (onlyModified && !modified.contains(id)) continue;
+            if (q.matches(id, RegistryIndex.name(item)))
                 filtered.add(item);
         }
         filtered.sort((a, b) -> {
@@ -609,7 +617,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
         draftAddMode.clear();
         draftAddMode.addAll(e.addModeAttributes);
         for (var entry : vanillaExtraAttributes.entrySet()) {
-            // Los que el jugador borro a proposito NO se vuelven a sembrar.
+            // Ones the player deleted on purpose are NOT seeded again.
             if (draftRemovedAttrs.contains(entry.getKey())) continue;
             draftAttributes.putIfAbsent(entry.getKey(), entry.getValue().copy());
         }
@@ -663,15 +671,14 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                 fp.effects.add(new KubeJSItemAttrExporter.FoodEffect(
                         ek.toString(), inst.getDuration(), inst.getAmplifier(), pe.probability()));
             }
-            // vanillaFoodBaseline queda como snapshot para que
-            // buildDraftItemEntry() pueda comparar mas tarde y no
-            // re-exportar la comida real del item si nunca se toco.
+            // vanillaFoodBaseline stays as a snapshot so buildDraftItemEntry() can compare later and not
+            // re-export the item's real food values if they were never touched.
             vanillaFoodBaseline = fp;
             draftFood = fp.copy();
         }
     }
 
-    /** True si dos FoodProps representan el mismo valor (mismos campos + misma lista de efectos en el mismo orden) - usado para no re-exportar la comida vanilla del item si el jugador nunca la toco. */
+    /** True if two FoodProps hold the same value (same fields and the same effect list in the same order): used to avoid re-exporting the item's vanilla food if the player never touched it. */
     private static boolean foodEquals(KubeJSItemAttrExporter.FoodProps a, KubeJSItemAttrExporter.FoodProps b) {
         if (a == null || b == null) return a == b;
         if (a.nutrition != b.nutrition || a.saturationMod != b.saturationMod
@@ -829,12 +836,10 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * True si el valor del draft (ya leido del campo de texto) NO cambio
-     * respecto al baseline vanilla: misma Op Y mismo valor salvo el
-     * redondeo del propio campo (ver {@link ItemAttrMath#sameAsBaseline()}).
-     * Reemplaza el {@code eqD(...) && op == op} crudo, que marcaba como
-     * "editada" cualquier velocidad de ataque float vanilla (-2.4F...) en
-     * CADA guardado.
+     * True if the draft value (already read from the text field) did NOT change from the vanilla
+     * baseline: same Op and the same value up to the field's own rounding (see
+     * {@link ItemAttrMath#sameAsBaseline()}). A plain equality check would flag float vanilla attack
+     * speeds (-2.4F...) as edited on every save.
      */
     private static boolean sameCore(double draft, double vanilla,
             KubeJSItemAttrExporter.Op draftOp, KubeJSItemAttrExporter.Op vanillaOp, double base) {
@@ -1095,14 +1100,10 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
         minecraft.setScreen(new RecipePreviewScreen(this, e.itemId, script));
     }
 
-    // Mismo UUID fijo vanilla que KubeJSItemAttrExporter#addAttr ya usa
-    // (Item.BASE_ATTACK_DAMAGE_UUID/BASE_ATTACK_SPEED_UUID) - ver el
-    // Javadoc de ese metodo para el porque: sin este UUID exacto, el
-    // tooltip real de Minecraft NO fusiona el modifier con el stat base
-    // (queda como un "extra" con signo/color, en vez de un numero final
-    // sin signo) - la vista previa de aca abajo tiene que reproducir
-    // exactamente la MISMA regla para no mentirle al jugador sobre como
-    // se va a ver el item exportado de verdad.
+    // Same fixed vanilla UUID KubeJSItemAttrExporter#addAttr uses (Item.BASE_ATTACK_DAMAGE_UUID/
+    // BASE_ATTACK_SPEED_UUID): without that exact UUID the real Minecraft tooltip does not merge the
+    // modifier into the base stat (it shows as a signed, colored extra instead of a final number). The
+    // preview below must follow the same rule to show the exported item as it will really look.
     private static final String PREVIEW_ATTACK_DAMAGE_UUID = "CB3F55D3-645C-4F38-A497-9C13A33DB5CF";
     private static final String PREVIEW_ATTACK_SPEED_UUID  = "FA233E1C-4180-4865-B01B-BCCE9785ACA3";
 
@@ -1308,7 +1309,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     private void goBack()  {
         if (KveStudioShell.exitIfHosted(this, ownerTab != null ? ownerTab : this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     private void pickFromHand() {
@@ -1369,15 +1370,11 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
     }
 
     /**
-     * §5/§2.3 de las notas: mismo camino que editar la receta a mano en
-     * CraftEditorScreen (stageRecipe() + PendingChange EDIT + withDiff()), solo
-     * que la mutación es automática en vez de venir de la UI del editor.
-     * Únicamente toca los campos que {@link ItemUsageResolver} realmente
-     * resuelve (ingredients/shapelessIngredients/combinationPedestals/
-     * output/machineInputs/machineOutputs) - combinationCenter y
-     * secondaryOutput quedan afuera porque el resolver tampoco los mira.
-     * Receta vacía tras la remoción: NO se auto-borra - deja
-     * huecos y la validación existente avisa recién en Apply.
+     * Same path as editing the recipe by hand in CraftEditorScreen (stageRecipe() + PendingChange EDIT
+     * + withDiff()), except the mutation is automatic. Only touches the fields {@link ItemUsageResolver}
+     * resolves (ingredients/shapelessIngredients/combinationPedestals/output/machineInputs/
+     * machineOutputs); combinationCenter and secondaryOutput are not resolved either. A recipe left
+     * empty is NOT deleted: it keeps the gaps and the existing validation warns on Apply.
      */
     private void queueRecipeItemRemoval(String recipeId, String itemId) {
         RecipeData current = KubeJSExporter.getAddedRecipes().stream()
@@ -1563,6 +1560,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     private void flash(String m) { flashMsg = m; flashAt = System.currentTimeMillis(); }
     private void refreshSaved() {
+        if (onlyModified) filteredForOnlyModified = null;
         savedList.clear();
         savedList.addAll(KubeJSItemAttrExporter.getEntries());
         savedList.sort((a, b) -> Boolean.compare(CraftEditorState.isFavoriteItem(b.itemId), CraftEditorState.isFavoriteItem(a.itemId)));
@@ -1585,7 +1583,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
         drawGridTooltip(g, mx, my);
         drawLiveTooltipPreview(g, mx, my);
         if (flashAt > 0 && System.currentTimeMillis() - flashAt < 5000)
-            KveGuiStyle.drawCenteredTextSafe(g, flashMsg, L + effW() / 2, T + effH() - 9, 0xFF66FF99);
+            KveGuiStyle.drawCenteredTextSafe(g, flashMsg, L + effW() / 2, T + effH() - 9, KveGuiStyle.TEXT_OK);
     }
 
     private void drawFrame(GuiGraphics g) {
@@ -1599,7 +1597,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                     : (selectedItem != null && !selectedSupportsAttrs)
                     ? Lang.get("gui.kve.item.attr_unsupported") : Lang.get("gui.kve.item.restart_hint");
             int bottomColor = curioOnly ? KveGuiStyle.ACCENT_GOLD
-                    : (selectedItem != null && !selectedSupportsAttrs) ? 0xFFE06060 : 0xFFB8883A;
+                    : (selectedItem != null && !selectedSupportsAttrs) ? KveGuiStyle.TEXT_ERROR : KveGuiStyle.textHint();
             KveGuiStyle.drawTextSafe(g, bottom, L + LIST_W + 6, T + effH() - 9, effW() - LIST_W - INFO_W - 10, bottomColor);
         }
     }
@@ -1628,25 +1626,22 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                 if (isFavorite(item)) {
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 300);
-                    KveGuiStyle.drawTextSafe(g, "\u2605", sx + 10, sy - 1, 8, 0xFFFFD966);
+                    KveGuiStyle.drawTextSafe(g, "\u2605", sx + 10, sy - 1, 8, KveGuiStyle.ACCENT_GOLD);
                     g.pose().popPose();
                 }
             }
         }
         itemScrollBar.render(g);
         int totalRows = (int) Math.ceil(Math.max(1, filtered.size()) / (double) COLS);
-        KveGuiStyle.drawTextSafe(g, (scroll + 1) + "/" + totalRows, L + 2, T + 30 + ROWS * SLOT + 2, LIST_W - 4, KveGuiStyle.th(0xFF556677));
+        KveGuiStyle.drawTextSafe(g, (scroll + 1) + "/" + totalRows, L + 2, T + 30 + ROWS * SLOT + 2, LIST_W - 10 - com.kve.client.gui.KveToggle.widthFor(Lang.get("gui.kve.item.only_modified")), KveGuiStyle.th(0xFF556677));
     }
 
     /**
-     * Mismo criterio de merge que {@link KubeJSItemAttrExporter#addAttr}
-     * ya usa (ver su Javadoc): SOLO estos 2 attrId exactos terminan con el
-     * UUID fijo vanilla (Item.BASE_ATTACK_DAMAGE_UUID/BASE_ATTACK_SPEED_UUID)
-     * y por lo tanto fusionan con el stat base sin signo - cualquier otro
-     * atributo (core o custom) usa UUID random y se muestra como modifier
-     * extra, con signo. Compartido por {@link #buildPreviewStack()} (que
-     * stack construir) y {@link #drawAttrLabels()} (que badge/tooltip
-     * mostrar) para que los dos SIEMPRE coincidan.
+     * Same merge rule as {@link KubeJSItemAttrExporter#addAttr}: ONLY these two exact attrIds get the
+     * fixed vanilla UUID (Item.BASE_ATTACK_DAMAGE_UUID/BASE_ATTACK_SPEED_UUID) and so merge into the
+     * unsigned base stat; any other attribute (core or custom) uses a random UUID and shows as an extra,
+     * signed modifier. Shared by {@link #buildPreviewStack()} and {@link #drawAttrLabels()} so both
+     * always agree.
      */
     private static boolean isFixedVanillaUuidAttr(String attrId) {
         return "minecraft:generic.attack_damage".equals(attrId) || "minecraft:generic.attack_speed".equals(attrId);
@@ -1654,19 +1649,23 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     private void drawAttrLabelWithMode(GuiGraphics g, int mx, int my, String label, int x, int y, int width, int labelColor, String attrId) {
         int symW = 9;
-        String shown = KveGuiStyle.truncate(font, label, Math.max(10, width - symW - 3));
-        KveGuiStyle.drawTextSafe(g, shown, x, y, width - symW - 3, labelColor);
-        int symX = x + Math.min(font.width(shown), width - symW - 3) + 3;
-        drawModeToggle(g, mx, my, symX, y, attrId);
+        // label wraps to two lines instead of being cut; the +/= box sits in a fixed column by the field
+        KveGuiStyle.fieldLabel(g, label, x, y - 4, Math.max(10, width - symW - 5), 14, labelColor);
+        drawModeToggle(g, mx, my, x + width - symW, y, attrId);
+    }
+
+    /** X where the value fields start (same formula as buildAll()). */
+    private int fieldColumnX() {
+        return Math.min(L + LIST_W + 100, L + effW() - INFO_W - FW - 14);
     }
 
     private void drawModeToggle(GuiGraphics g, int mx, int my, int x, int y, String attrId) {
         boolean add = draftAddMode.contains(attrId);
         int bx = x - 1, by = y - 2, bw = 9, bh = 11;
         boolean hov = mx >= bx && mx < bx + bw && my >= by && my < by + bh;
-        g.fill(bx, by, bx + bw, by + bh, hov ? 0x40FFFFFF : 0x20FFFFFF);
-        g.renderOutline(bx, by, bw, bh, add ? 0xFFE0A03A : 0xFF7DE0B0);
-        KveGuiStyle.drawTextSafe(g, add ? "+" : "=", bx + 2, y, 7, add ? 0xFFE0A03A : 0xFF7DE0B0);
+        g.fill(bx, by, bx + bw, by + bh, hov ? KveGuiStyle.overlay(0x40) : KveGuiStyle.overlay(0x20));
+        g.renderOutline(bx, by, bw, bh, add ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_OK);
+        KveGuiStyle.drawTextSafe(g, add ? "+" : "=", bx + 2, y, 7, add ? KveGuiStyle.TEXT_WARN : KveGuiStyle.TEXT_OK);
         modeHitboxes.add(java.util.Map.entry(attrId, new int[]{bx, by, bw, bh}));
         if (hov) {
             String tip = Lang.get(add ? "gui.kve.item.attr_mode_add_hint" : "gui.kve.item.attr_mode_replace_hint");
@@ -1678,33 +1677,28 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
         modeHitboxes.clear();
         int lx = L + LIST_W + 6;
         KveGuiStyle.Layout ly = new KveGuiStyle.Layout(lx, T + 18, GAP);
-        int c1 = KveGuiStyle.th(0xFF7BC8E0), c2 = 0xFF7DE0B0;
+        int c1 = KveGuiStyle.th(0xFF7BC8E0), c2 = KveGuiStyle.TEXT_OK;
 
         if (!externalSourceNote.isEmpty()) {
             String note = Lang.get("gui.kve.item.external_detected") + ": " + externalSourceNote;
-            KveGuiStyle.drawTextSafe(g, note, lx, T + 6, 230, 0xFFE8A03A);
+            KveGuiStyle.drawTextSafe(g, note, lx, T + 6, 230, KveGuiStyle.TEXT_WARN);
         }
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.max_damage"),     lx, ly.row() + 2, 90, c1);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.max_stack"),      lx, ly.row() + 2, 90, c1);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.fuel"),           lx, ly.row() + 2, 90, c1);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.rarity"),         lx, ly.row() + 2, 90, c1);
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.fire_resistant"), lx, ly.row() + 2, 90, c1); ly.gap(4);
-        // Revertido: estas 5 filas vuelven a ser texto
-        // estatico de nuevo (los botones de Op +/-% que las reemplazaban se
-        // sacaron en init(), ver comentario espejo ahi).
-        // cada label de estos
-        // 5 stats ahora lleva un simbolo - "\u2248" verde si ese stat
-        // FUSIONA con el numero base del item (mismo UUID fijo vanilla que
-        // usa KubeJSItemAttrExporter#addAttr para attack_damage/attack_speed,
-        // ver su Javadoc), "+" naranja si se va a mostrar como modifier
-        // EXTRA aparte (con signo) - mismo criterio de merge que ya usa
-        // buildPreviewStack() para la vista previa de tooltip. Hover sobre
-        // el label explica cual es cual (ver drawAttrLabelWithMode()).
-        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.atk_damage"),   lx, ly.row() + 2, 90, c1, ATK_DMG_ID);
-        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.atk_speed"),    lx, ly.row() + 2, 90, c1, ATK_SPD_ID);
-        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.armor"),       lx, ly.row() + 2, 90, c1, ARMOR_ID);
-        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.armor_tough"), lx, ly.row() + 2, 90, c1, ARMOR_TOUGH_ID);
-        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.move_speed"),  lx, ly.row() + 2, 90, c1, MOVE_SPD_ID); ly.gap(4);
+        int labelW = Math.max(40, fieldColumnX() - lx - 4);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.item.max_damage"),     lx, ly.row() - 2, labelW, 14, c1);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.item.max_stack"),      lx, ly.row() - 2, labelW, 14, c1);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.item.fuel"),           lx, ly.row() - 2, labelW, 14, c1);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.item.rarity"),         lx, ly.row() - 2, labelW, 14, c1);
+        KveGuiStyle.fieldLabel(g, Lang.get("gui.kve.item.fire_resistant"), lx, ly.row() - 2, labelW, 14, c1); ly.gap(4);
+        // Each of these 5 stat labels carries a symbol: a green "\u2248" if the stat MERGES into the item's
+        // base number (same fixed vanilla UUID KubeJSItemAttrExporter#addAttr uses for
+        // attack_damage/attack_speed), an orange "+" if it shows as a separate signed modifier. Same merge
+        // rule as buildPreviewStack(); hovering the label explains which is which (see
+        // drawAttrLabelWithMode()).
+        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.atk_damage"), lx, ly.row() + 2, labelW, c1, ATK_DMG_ID);
+        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.atk_speed"), lx, ly.row() + 2, labelW, c1, ATK_SPD_ID);
+        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.armor"), lx, ly.row() + 2, labelW, c1, ARMOR_ID);
+        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.armor_tough"), lx, ly.row() + 2, labelW, c1, ARMOR_TOUGH_ID);
+        drawAttrLabelWithMode(g, mx, my, Lang.get("gui.kve.item.move_speed"), lx, ly.row() + 2, labelW, c1, MOVE_SPD_ID); ly.gap(4);
 
         ly.gap(GAP);
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.custom_attrs") + " (" + draftAttributes.size() + "):", lx, ly.y() + 2, 230, KveGuiStyle.th(0xFFE8C96A));
@@ -1731,10 +1725,9 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                 case MULTIPLY_BASE -> " (%base)";
                 case MULTIPLY_TOTAL -> " (%total)";
             };
-            // Mismo edge case real que addAttr() ya documenta: un atributo
-            // custom con attrId literal "minecraft:generic.attack_damage"/
-            // "attack_speed" TAMBIEN fusiona (UUID fijo vanilla) - no es
-            // exclusivo de los 2 campos core de arriba.
+            // As addAttr() documents, a custom attribute whose attrId is literally
+            // "minecraft:generic.attack_damage"/"attack_speed" ALSO merges (fixed vanilla UUID); it is not
+            // exclusive to the two core fields above.
             String label = m.attrId + " = " + fmt(m.value) + opSuffix;
             int rowW = customEditX() - lx - 4;
             int textW = rowW - 13;
@@ -1781,10 +1774,10 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                 !Double.isNaN(vanillaMoveSpd) ? fmt(toEffectiveSpeed(vanillaMoveSpd, vanillaMoveSpdOp, MOVEMENT_SPEED_BASE)) : null, hintX, ly.row(), maxWidth);
     }
 
-    /** Filas de la lista de modificados: las que entran en el alto libre del panel derecho. */
+    /** Rows of the modified list: as many as fit in the free height of the right panel. */
     private int savedRowsVisible() {
         int top = infoButtonsBottomY + 19, bottom = T + effH() - 14;
-        // nunca mas filas de las que entran: con un minimo fijo la lista se salia del Studio
+        // never more rows than fit: the list must stay inside the Studio
         return Math.max(1, (bottom - top) / 14);
     }
 
@@ -1814,9 +1807,9 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                 KveGuiStyle.drawTextSafe(g, k.getNamespace() + ":" + k.getPath(), labelX, ry + 10, labelW, KveGuiStyle.th(0xFF5A8AAA));
             }
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.dur_base") + " "
-                    + new ItemStack(selectedItem).getMaxDamage(), labelX, ry + 20, labelW, 0xFF4A6677);
+                    + new ItemStack(selectedItem).getMaxDamage(), labelX, ry + 20, labelW, KveGuiStyle.TEXT_MUTED);
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.item.stack_base") + " "
-                    + new ItemStack(selectedItem).getMaxStackSize(), labelX, ry + 30, labelW, 0xFF4A6677);
+                    + new ItemStack(selectedItem).getMaxStackSize(), labelX, ry + 30, labelW, KveGuiStyle.TEXT_MUTED);
         }
 
         int sy = infoButtonsBottomY + 6;
@@ -1846,21 +1839,21 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
                 boolean exists = rowItem != null;
 
                 g.fill(rx, iy, rx + INFO_W - 10, iy + 13,
-                        isSel ? KveGuiStyle.BORDER_FIELD : exists ? KveGuiStyle.BG_FIELD : 0xFF2A1500);
+                        isSel ? KveGuiStyle.BORDER_FIELD : exists ? KveGuiStyle.BG_FIELD : KveGuiStyle.dangerBg());
 
                 if (exists) {
                     com.kve.client.gui.SafeItemRender.render(g, RegistryIndex.stack(rowItem), rx, iy - 1);
                 } else {
 
-                    g.fill(rx + 2, iy + 1, rx + 14, iy + 13, 0xFF442200);
-                    KveGuiStyle.drawTextSafe(g, "?", rx + 5, iy + 2, 8, 0xFFFF8844);
+                    g.fill(rx + 2, iy + 1, rx + 14, iy + 13, KveGuiStyle.dangerBg());
+                    KveGuiStyle.drawTextSafe(g, "?", rx + 5, iy + 2, 8, KveGuiStyle.TEXT_WARN);
                 }
 
                 String n = entry.itemId.contains(":") ? entry.itemId.split(":")[1] : entry.itemId;
                 if (CraftEditorState.isFavoriteItem(entry.itemId)) n = "★" + n;
                 int nameCol = !entry.enabled ? KveGuiStyle.th(0xFF667788)
-                            : !exists        ? 0xFFFF8844
-                            : isSel          ? 0xFFFFEE88
+                            : !exists        ? KveGuiStyle.TEXT_WARN
+                            : isSel          ? KveGuiStyle.ACCENT_GOLD
                                              : KveGuiStyle.TEXT_LABEL;
                 KveGuiStyle.drawTextSafe(g, n, rx + 18, iy + 3, INFO_W - 38, nameCol);
                 if (!entry.enabled) KveGuiStyle.drawTextSafe(g, "\u26A0", rx + INFO_W - 20, iy + 3, 12, KveGuiStyle.th(0xFF667788));
@@ -1900,7 +1893,7 @@ public class ItemAttributeScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         Screen creator = activeItemCreator();
         if (creator != null) return creator.mouseClicked(mx, my, btn);

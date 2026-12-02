@@ -17,11 +17,9 @@ public final class KvePathGuard {
             "^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\\..*)?$", Pattern.CASE_INSENSITIVE);
 
     /**
-     * true si {@code s} sirve como UN solo componente de ruta: no vacio, ni
-     * "." ni "..", sin separadores ('/' o '\\'), sin ':' (unidad/ADS de
-     * NTFS), sin NUL/control, sin espacio o punto al final (Windows los
-     * descarta en silencio, y "a." == "a" ya cruza la validacion de
-     * "a..") y sin nombre reservado de dispositivo.
+     * true if {@code s} works as ONE path component: not empty, not "." or "..", no separators ('/' or
+     * '\\'), no ':' (NTFS drive/ADS), no NUL/control chars, no trailing space or dot (Windows drops them
+     * silently, so "a." == "a") and not a reserved device name.
      */
     public static boolean isSafeSegment(String s) {
         if (s == null || s.isEmpty()) return false;
@@ -45,7 +43,7 @@ public final class KvePathGuard {
         return true;
     }
 
-    /** Un id {@code namespace:path} (ya separado) es seguro si el namespace es UN segmento seguro y el path es una ruta relativa segura. */
+    /** A {@code namespace:path} id (already split) is safe if the namespace is ONE safe segment and the path is a safe relative path. */
     public static boolean isSafeResourceId(String namespace, String path) {
         return isSafeSegment(namespace) && isSafeRelativePath(path);
     }
@@ -90,17 +88,14 @@ public final class KvePathGuard {
     }
 
     /**
-     * true si {@code candidate} esta dentro de {@code root} (o es
-     * {@code root}). Dos capas:
+     * true if {@code candidate} is inside {@code root} (or is {@code root}). Two layers:
      * <ol>
-     *   <li><b>Lexica</b>: ambas rutas a absoluto + normalize; el candidato
-     *       debe {@code startsWith(root)}. Frena "..", rutas absolutas, etc.</li>
-     *   <li><b>Fisica</b> (symlinks): el ancestro MAS PROFUNDO del candidato
-     *       que ya exista en disco se resuelve con {@code toRealPath()} y
-     *       debe seguir dentro del {@code toRealPath()} de root. Frena un
-     *       enlace simbolico/junction dentro de kubejs/ que apunte afuera.
-     *       Si {@code root} todavia no existe, esta capa se omite (no hay
-     *       nada dentro que pueda apuntar afuera).</li>
+     *   <li><b>Lexical</b>: both paths made absolute + normalized; the candidate must
+     *       {@code startsWith(root)}. Stops "..", absolute paths, etc.</li>
+     *   <li><b>Physical</b> (symlinks): the DEEPEST existing ancestor of the candidate is resolved with
+     *       {@code toRealPath()} and must stay inside root's {@code toRealPath()}. Stops a symlink/junction
+     *       inside kubejs/ that points outside. Skipped if {@code root} doesn't exist yet (nothing inside it
+     *       can point out).</li>
      * </ol>
      */
     public static boolean isContained(Path root, Path candidate) {
@@ -125,16 +120,12 @@ public final class KvePathGuard {
     }
 
     /**
-     * Borra {@code recordedPath} SOLO si, una vez resuelto contra el cwd del
-     * juego, cae dentro de {@code root} y es un archivo regular (nunca un
-     * directorio, nunca un symlink a otro lado). Reemplaza al viejo
-     * {@code Files.deleteIfExists(Paths.get(old))} de los cuatro
-     * exportadores basados en manifest.
+     * Deletes {@code recordedPath} ONLY if, resolved against the game's cwd, it falls inside {@code root} and
+     * is a regular file (never a directory, never a symlink elsewhere). Used by the manifest-based exporters.
      *
-     * @return true si se borro algo; false si la ruta fue rechazada, no
-     *         existia o no era un archivo regular. Un rechazo NO lanza
-     *         excepcion: un manifest hostil no debe romper el Aplicar del
-     *         resto de entradas (se loguea desde el llamador si quiere).
+     * @return true if something was deleted; false if the path was rejected, didn't exist or wasn't a
+     *         regular file. A rejection does NOT throw: a hostile manifest must not break Apply for the
+     *         other entries (the caller may log it).
      */
     public static boolean deleteRecordedFile(Path root, String recordedPath) throws IOException {
         if (recordedPath == null || recordedPath.isBlank()) return false;
@@ -150,7 +141,7 @@ public final class KvePathGuard {
         return Files.deleteIfExists(abs);
     }
 
-    /** Extension en minusculas sin el punto ("" si no hay). Util para listas blancas de extension. */
+    /** Lowercase extension without the dot ("" if none). For extension allowlists. */
     public static String extensionOf(String fileName) {
         if (fileName == null) return "";
         int dot = fileName.lastIndexOf('.');

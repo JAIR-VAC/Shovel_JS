@@ -33,9 +33,8 @@ public final class RegistryIndex {
     private static int blocksBuiltForSize = -1;
 
     /**
-     * Todos los items menos {@code AIR}, vanilla primero. Lista inmutable
-     * y COMPARTIDA: los llamadores la recorren, nunca la ordenan ni la
-     * modifican (para eso copian a su propia {@code filtered}).
+     * Every item except {@code AIR}, vanilla first. Immutable and SHARED: callers iterate it, never sort
+     * or modify it (they copy into their own {@code filtered} for that).
      */
     public static List<Item> items() {
         int size = BuiltInRegistries.ITEM.size();
@@ -56,7 +55,7 @@ public final class RegistryIndex {
         return items;
     }
 
-    /** Todos los bloques menos {@code AIR}, vanilla primero. Mismo contrato que {@link #items()}. */
+    /** Every block except {@code AIR}, vanilla first. Same contract as {@link #items()}. */
     public static List<Block> blocks() {
         int size = BuiltInRegistries.BLOCK.size();
         if (blocks == null || blocksBuiltForSize != size) {
@@ -103,7 +102,7 @@ public final class RegistryIndex {
     private static final Map<Block, String>         BLOCK_IDS = new IdentityHashMap<>();
     private static final Map<EntityType<?>, String> MOB_IDS   = new IdentityHashMap<>();
 
-    /** {@code "namespace:path"} del item, resuelto una sola vez. Cadena vacia si el item no esta registrado. */
+    /** {@code "namespace:path"} of the item, resolved once. Empty string if the item isn't registered. */
     public static String id(Item item) {
         if (item == null) return "";
         String cached = ITEM_IDS.get(item);
@@ -114,7 +113,7 @@ public final class RegistryIndex {
         return v;
     }
 
-    /** {@code "namespace:path"} del bloque, resuelto una sola vez. */
+    /** {@code "namespace:path"} of the block, resolved once. */
     public static String id(Block block) {
         if (block == null) return "";
         String cached = BLOCK_IDS.get(block);
@@ -125,7 +124,7 @@ public final class RegistryIndex {
         return v;
     }
 
-    /** {@code "namespace:path"} del tipo de entidad, resuelto una sola vez. */
+    /** {@code "namespace:path"} of the entity type, resolved once. */
     public static String id(EntityType<?> type) {
         if (type == null) return "";
         String cached = MOB_IDS.get(type);
@@ -143,10 +142,9 @@ public final class RegistryIndex {
     private static String namesLanguage = null;
 
     /**
-     * Tira los nombres cacheados si el jugador cambio de idioma desde la
-     * ultima vez. Es un getter + un {@code equals} (igual que
-     * {@link com.kve.common.Lang#get(String)}), no re-resuelve nada, asi
-     * que llamarlo por entrada no reintroduce el costo que esto evita.
+     * Drops the cached names if the player changed language since last time. It is a getter plus an
+     * {@code equals} (like {@link com.kve.common.Lang#get(String)}) and resolves nothing, so calling it per
+     * entry doesn't bring back the cost this avoids.
      */
     private static void checkLanguage() {
         String current;
@@ -165,7 +163,7 @@ public final class RegistryIndex {
         }
     }
 
-    /** Nombre visible traducido del item. Esta es LA llamada cara que se cachea ({@code getDescription().getString()} aplana un Component entero). */
+    /** Translated display name of the item. THIS is the expensive call being cached ({@code getDescription().getString()} flattens a whole Component). */
     public static String name(Item item) {
         if (item == null) return "";
         checkLanguage();
@@ -177,7 +175,7 @@ public final class RegistryIndex {
         return v;
     }
 
-    /** Nombre visible traducido del bloque. */
+    /** Translated display name of the block. */
     public static String name(Block block) {
         if (block == null) return "";
         checkLanguage();
@@ -189,7 +187,7 @@ public final class RegistryIndex {
         return v;
     }
 
-    /** Nombre visible traducido del tipo de entidad. */
+    /** Translated display name of the entity type. */
     public static String name(EntityType<?> type) {
         if (type == null) return "";
         checkLanguage();
@@ -205,9 +203,8 @@ public final class RegistryIndex {
     private static final Map<Block, ItemStack> BLOCK_ICONS = new IdentityHashMap<>();
 
     /**
-     * Stack de 1 unidad COMPARTIDO para dibujar este item en una grilla.
-     * Solo lectura - ver el javadoc de la clase antes de usarlo para algo
-     * que no sea render/tooltip.
+     * SHARED one-count stack to draw this item in a grid. Read-only - see the class Javadoc before using it
+     * for anything other than render/tooltip.
      */
     public static ItemStack stack(Item item) {
         if (item == null) return ItemStack.EMPTY;

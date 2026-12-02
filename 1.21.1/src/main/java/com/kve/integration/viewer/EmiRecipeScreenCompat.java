@@ -10,17 +10,16 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 /**
- * Boton "abrir en Shovel JS" en la pantalla de recetas de EMI.
+ * "Open in Shovel JS" button on EMI's recipe screen.
  * <p>
- * No usa {@code EmiRecipeDecorator}: EMI solo dibuja decoradores con la opcion
- * {@code show-recipe-decorators}, que por defecto vale "entorno de desarrollo",
- * o sea apagada para cualquier jugador. En su lugar se leen por reflexion las
- * recetas visibles de {@code RecipeScreen} (sus coordenadas son absolutas) y el
- * boton se dibuja al lado de cada una; el clic y el tooltip los atiende
- * {@link KveViewerOverlay} con los mismos eventos de pantalla que JEI.
+ * Doesn't use {@code EmiRecipeDecorator}: EMI only draws decorators with the {@code show-recipe-decorators}
+ * option, which defaults to "development environment", i.e. off for players. Instead the visible recipes
+ * of {@code RecipeScreen} are read via reflection (their coordinates are absolute) and the button is
+ * drawn next to each; click and tooltip are handled by {@link KveViewerOverlay} with the same screen
+ * events as JEI.
  * <p>
- * Si otra version de EMI cambia estos nombres internos, el boton simplemente
- * deja de aparecer (se avisa una vez en el log) en vez de romper la pantalla.
+ * If another EMI version renames these internals, the button just stops showing (logged once) instead of
+ * breaking the screen.
  */
 final class EmiRecipeScreenCompat {
 

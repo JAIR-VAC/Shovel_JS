@@ -30,8 +30,8 @@ public final class RecipeReplacementExporter {
     public enum Kind { INPUT, OUTPUT, UNIFY }
 
     /**
-     * @param modFilter() "" = todas las recetas; "create" = solo las de ese mod; "!create" = todas menos las de ese mod.
-     * @param extraItems() UNIFY: los demas miembros del tag (se aceptan como el tag en ingredientes y, si {@code hideOthers()}, se ocultan).
+     * @param modFilter() "" = every recipe; "create" = only that mod's; "!create" = all except that mod's.
+     * @param extraItems() UNIFY: the other tag members (accepted like the tag in ingredients and, if {@code hideOthers()}, hidden).
      */
     public record Rule(String id, Kind kind, String match, String replacement, String modFilter,
                        List<String> extraItems, boolean hideOthers) {
@@ -58,7 +58,7 @@ public final class RecipeReplacementExporter {
 
     public static boolean isTagRef(String s) { return s != null && s.startsWith("#") && ITEM_ID.matcher(s.substring(1)).matches(); }
 
-    /** Lista de problemas (vacia = regla valida). Mensajes cortos, se muestran tal cual en el editor. */
+    /** List of problems (empty = valid rule). Short messages, shown as is in the editor. */
     public static List<String> validate(Rule r) {
         List<String> errors = new ArrayList<>();
         if (r == null) { errors.add("regla vacia"); return errors; }
@@ -82,7 +82,7 @@ public final class RecipeReplacementExporter {
         return errors;
     }
 
-    /** Descripcion en una linea para listas, historial y notas de version. */
+    /** One-line description for lists, history and release notes. */
     public static String describe(Rule r) {
         String scope = r.modFilter().isEmpty() ? "" : r.modFilter().startsWith("!")
                 ? " (salvo recetas de " + r.modFilter().substring(1) + ")"
@@ -100,7 +100,7 @@ public final class RecipeReplacementExporter {
         return List.copyOf(RULES);
     }
 
-    /** Reemplaza TODAS las reglas, las guarda y reescribe los dos scripts. Llamado desde el onApply del cambio pendiente. */
+    /** Replaces ALL rules, saves them and rewrites both scripts. Called from the pending change's onApply. */
     public static synchronized void commit(List<Rule> newRules) {
         ensureLoaded();
         RULES.clear();
@@ -211,7 +211,7 @@ public final class RecipeReplacementExporter {
         return sb.toString();
     }
 
-    /** Items a ocultar por las reglas UNIFY con hideOthers() (nunca el preferido), en el mismo formato de script ya probado por KubeJSItemAttrExporter. */
+    /** Items hidden by UNIFY rules with hideOthers() (never the preferred one), in the same script format as KubeJSItemAttrExporter. */
     public static String buildClientHideScript(List<Rule> rules) {
         LinkedHashSet<String> hide = new LinkedHashSet<>();
         for (Rule r : rules) {
@@ -223,7 +223,7 @@ public final class RecipeReplacementExporter {
                         "// Shovel JS - Unificacion: miembros no preferidos ocultos de JEI/REI (AUTO-GENERATED)");
     }
 
-    /** Id corto y unico para una regla nueva. */
+    /** Short unique id for a new rule. */
     public static String newRuleId(List<Rule> existing) {
         int n = existing.size() + 1;
         LinkedHashSet<String> used = new LinkedHashSet<>();

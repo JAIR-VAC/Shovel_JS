@@ -32,10 +32,9 @@ public class ResizeHandle {
     public int width() { return width; }
 
     /**
-     * Call once per init(), after L/T are known - positions the grip at
-     * {@code x = left + width()} spanning {@code [top, bottom)}. Must be
-     * called even while a drag is in progress (a resize normally re-runs
-     * init(), see class doc) so the hit-box tracks the live width.
+     * Call once per init(), after L/T are known: places the grip at {@code x = left + width()} spanning
+     * {@code [top, bottom)}. Must be called even during a drag (a resize normally reruns init()) so the
+     * hit box tracks the live width.
      */
     public void reposition(int left, int top, int bottom) {
         this.screenX = left + width;
@@ -59,7 +58,7 @@ public class ResizeHandle {
         }
     }
 
-    /** @return true if the click landed on the grip (caller should treat the event as consumed and not fall through to anything else). */
+    /** @return true if the click landed on the grip (the caller treats the event as consumed). */
     public boolean mouseClicked(double mx, double my) {
         if (!isHovered(mx, my)) return false;
         dragging = true;
@@ -69,10 +68,8 @@ public class ResizeHandle {
     }
 
     /**
-     * @return true if a drag is in progress and the width changed - the
-     * caller should re-run its init()/layout so every widget positioned
-     * off the old width moves to match (same "resize re-lays-out"
-     * pattern the screen already uses for window resizes).
+     * @return true if a drag is in progress and the width changed: the caller reruns its init()/layout so
+     * every widget positioned from the old width moves to match.
      */
     public boolean mouseDragged(double mx) {
         if (!dragging) return false;
@@ -83,7 +80,7 @@ public class ResizeHandle {
         return true;
     }
 
-    /** Ends the drag (no-op if none was in progress) and persists the final width - one disk write per drag, not per frame. */
+    /** Ends the drag (no-op if none was in progress) and persists the final width: one disk write per drag, not per frame. */
     public void mouseReleased() {
         if (!dragging) return;
         dragging = false;

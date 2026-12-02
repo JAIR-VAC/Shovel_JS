@@ -32,21 +32,17 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Atributos de items puestos en un slot de Curios o Accessories
- * (anillos, collares, amuletos...). Mismo criterio que
- * {@link ItemAttributeEnforcer}: se aplican en runtime leyendo
- * {@link KubeJSItemAttrExporter#getEntry()} - cubre tanto el componente
- * {@code curios:attribute_modifiers}/{@code accessories:attributes} como los
- * modifiers que el mod arma por codigo.
+ * Attributes of items worn in a Curios or Accessories slot (rings, necklaces, amulets...). Like
+ * {@link ItemAttributeEnforcer}, applied at runtime from {@link KubeJSItemAttrExporter#getEntry()}; covers
+ * both the {@code curios:attribute_modifiers}/{@code accessories:attributes} component and modifiers the
+ * mod builds in code.
  * <p>
- * Ninguno de los dos mods es dependencia de compilacion, asi que los ganchos
- * se registran por reflexion y solo si el mod esta cargado (formatos y firmas
- * verificados contra curios-neoforge 9.5.1+1.21.1 y accessories-neoforge
+ * Neither mod is a compile dependency, so the hooks are registered via reflection and only if the mod is
+ * loaded (formats and signatures from curios-neoforge 9.5.1+1.21.1 and accessories-neoforge
  * 1.1.0-beta.53+1.21.1):
  * <ul>
- *   <li>Curios: {@code CurioAttributeModifierEvent} en el bus de NeoForge
- *       ({@code getSlotContext().identifier()}, {@code removeAttribute},
- *       {@code addModifier}).</li>
+ *   <li>Curios: {@code CurioAttributeModifierEvent} on the NeoForge bus
+ *       ({@code getSlotContext().identifier()}, {@code removeAttribute}, {@code addModifier}).</li>
  *   <li>Accessories: {@code AdjustAttributeModifierCallback.EVENT}
  *       ({@code slotReference.slotName()}, {@code AccessoryAttributeBuilder}).</li>
  * </ul>
@@ -58,7 +54,7 @@ public final class CurioAttributeEnforcer {
     public static final String CURIOS_COMPONENT = "curios:attribute_modifiers";
     public static final String ACCESSORIES_COMPONENT = "accessories:attributes";
 
-    /** True si hay Curios o Accessories cargado - la UI solo ofrece el editor en ese caso. */
+    /** True if Curios or Accessories is loaded; the UI only offers the editor then. */
     public static boolean available() {
         try {
             ModList ml = ModList.get();
@@ -69,10 +65,9 @@ public final class CurioAttributeEnforcer {
     }
 
     /**
-     * True si {@code item} se puede poner en algun slot de Curios (anillo,
-     * collar...). La usa el editor de items para mostrar "Atributos de
-     * Curios" a la vista en vez de dentro de "Mas opciones". Por reflexion,
-     * como el resto de esta clase; false si Curios no esta o algo falla.
+     * True if {@code item} fits some Curios slot (ring, necklace...). The item editor uses it to show
+     * "Curios attributes" in view instead of inside "More options". Through reflection like the rest of
+     * this class; false if Curios is missing or something fails.
      */
     @SuppressWarnings("unchecked")
     public static boolean isCurio(Item item) {
@@ -87,7 +82,7 @@ public final class CurioAttributeEnforcer {
         }
     }
 
-    /** Registra los ganchos de los mods presentes. Llamar una vez al iniciar el mod. */
+    /** Registers the hooks of the mods present. Call once at mod startup. */
     public static void register() {
         ModList ml = ModList.get();
         if (ml == null) return;
@@ -101,7 +96,7 @@ public final class CurioAttributeEnforcer {
         }
     }
 
-    /** Modifiers de la entry que aplican a {@code slotId} (slot vacio en la entry = cualquier slot). */
+    /** Modifiers of the entry that apply to {@code slotId} (an empty slot in the entry = any slot). */
     public static List<SlotAttrMod> modsForSlot(KubeJSItemAttrExporter.ItemEntry e, String slotId) {
         List<SlotAttrMod> out = new ArrayList<>();
         for (SlotAttrMod m : e.curioAttributes) {
@@ -112,9 +107,9 @@ public final class CurioAttributeEnforcer {
     }
 
     /**
-     * Atributos cuyos modifiers originales hay que borrar en {@code slotId}
-     * antes de agregar los de la entry: los que la entry reemplaza y los que
-     * el jugador borro (ver {@link KubeJSItemAttrExporter.ItemEntry#curioRemoved}).
+     * Attributes whose original modifiers must be removed in {@code slotId} before adding the entry's: the
+     * ones the entry replaces and the ones the player deleted (see
+     * {@link KubeJSItemAttrExporter.ItemEntry#curioRemoved}).
      */
     public static Set<String> attrsToClear(KubeJSItemAttrExporter.ItemEntry e, String slotId) {
         Set<String> out = new LinkedHashSet<>();
@@ -238,10 +233,9 @@ public final class CurioAttributeEnforcer {
     }
 
     /**
-     * Modifiers de curio/accesorio que el item trae por defecto en sus
-     * componentes ({@value #CURIOS_COMPONENT} / {@value #ACCESSORIES_COMPONENT}).
-     * Los que el mod arma por codigo no se ven aca (no hay forma de pedirlos
-     * sin una entidad equipada) - igual se pueden pisar agregando el atributo.
+     * Curio/accessory modifiers the item has by default in its components ({@value #CURIOS_COMPONENT} /
+     * {@value #ACCESSORIES_COMPONENT}). Modifiers the mod builds in code aren't visible here (they can't be
+     * requested without an equipped entity), but they can still be overridden by adding the attribute.
      */
     public static List<SlotAttrMod> defaultModifiers(Item item) {
         List<SlotAttrMod> out = new ArrayList<>();
@@ -346,7 +340,7 @@ public final class CurioAttributeEnforcer {
         }
     }
 
-    /** {@code {modifiers:[{type, id, amount, operation, <slotField>}]}} -> lista. Separado para poder testearlo. */
+    /** {@code {modifiers:[{type, id, amount, operation, <slotField>}]}} -> list. Separate so it can be tested. */
     public static List<SlotAttrMod> parseModifiers(JsonElement json, String slotField) {
         List<SlotAttrMod> out = new ArrayList<>();
         if (json == null || !json.isJsonObject()) return out;

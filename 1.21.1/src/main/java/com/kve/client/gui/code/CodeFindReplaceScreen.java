@@ -19,7 +19,7 @@ import java.util.regex.PatternSyntaxException;
 @OnlyIn(Dist.CLIENT)
 public class CodeFindReplaceScreen extends Screen {
 
-    /** Lo que el editor expone al dialogo. */
+    /** What the editor exposes to the dialog. */
     public interface Target {
         boolean find(Pattern p, boolean forward);
         int count(Pattern p);

@@ -16,22 +16,20 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Busca en lo que el jugador armo con el
- * editor las combinaciones que casi siempre son un error o, por lo menos, algo
- * que conviene saber:
+ * Finds, among what the player built with the editor, combinations that are almost always a mistake or
+ * at least worth knowing:
  * <ul>
- *   <li>{@link Kind#RECIPE_DUPLICATE}: dos recetas propias IDENTICAS (mismo tipo
- *   y mismas entradas) - una de las dos sobra, y en el juego gana cualquiera.</li>
- *   <li>{@link Kind#RECIPE_SAME_OUTPUT}: varias recetas propias con el mismo
- *   resultado (aviso: puede ser a proposito, ej. dos formas de hacer algo).</li>
- *   <li>{@link Kind#WORLDGEN_FEATURE_REMOVED_TWICE}: dos reglas de world gen
- *   quitan la misma feature (la segunda no hace nada, y al borrar una de las
- *   dos la feature sigue quitada sin que se note por que).</li>
- *   <li>{@link Kind#WORLDGEN_VEIN_DUPLICATE}: dos vetas identicas dentro de la
- *   misma regla (el mineral sale el doble).</li>
+ *   <li>{@link Kind#RECIPE_DUPLICATE}: two IDENTICAL own recipes (same type and inputs); one is
+ *   redundant, and in game either may win.</li>
+ *   <li>{@link Kind#RECIPE_SAME_OUTPUT}: several own recipes with the same result (a notice: it can be on
+ *   purpose, e.g. two ways to make something).</li>
+ *   <li>{@link Kind#WORLDGEN_FEATURE_REMOVED_TWICE}: two world gen rules remove the same feature (the
+ *   second does nothing, and deleting one keeps the feature removed for no visible reason).</li>
+ *   <li>{@link Kind#WORLDGEN_VEIN_DUPLICATE}: two identical veins in the same rule (the ore spawns
+ *   twice as much).</li>
  * </ul>
- * Solo lee - no toca nada ni depende de la UI. Solo entradas habilitadas: una
- * receta o regla deshabilitada no se escribe, asi que no puede chocar.
+ * Read-only and UI-independent. Only enabled entries: a disabled recipe or rule isn't written, so it
+ * can't collide.
  */
 public final class ConflictDetector {
 
@@ -42,23 +40,24 @@ public final class ConflictDetector {
     public enum Severity { WARN, INFO }
 
     /**
-     * @param subject lo que se repite: id del item resultado, id de la feature, o bloque de la veta
-     * @param keys    claves de las entradas involucradas (recipeId / id de la regla), en orden
-     * @param detail  dato extra (ej. numeros de veta "2 y 5"); "" si no hay
+     * @param subject what repeats: the result item id, the feature id, or the vein block
+     * @param keys    keys of the entries involved (recipeId / rule id), in order
+     * @param detail  extra data (e.g. vein numbers "2 and 5"); "" if none
      */
     public record Conflict(Kind kind, Severity severity, String subject, List<String> keys, String detail) {
         public boolean involves(String key) { return keys.contains(key); }
     }
 
     /**
-     * Los dos tipos de choque entre tus recetas:
+     * The two kinds of clash between your recipes:
      * <ul>
-     *   <li>{@link Kind#RECIPE_SAME_INPUT}: mismos ingredientes y otro resultado. Es el conflicto
-     *   real: el juego usa solo una de las dos recetas.</li>
-     *   <li>{@link Kind#RECIPE_DUPLICATE}: misma receta dos veces (mismos ingredientes y resultado); una sobra.</li>
+     *   <li>{@link Kind#RECIPE_SAME_INPUT}: same ingredients and another result. The real conflict: the game
+     *   uses only one of the two recipes.</li>
+     *   <li>{@link Kind#RECIPE_DUPLICATE}: the same recipe twice (same ingredients and result); one is
+     *   redundant.</li>
      * </ul>
-     * Las recetas con el mismo resultado y otros ingredientes no son un error (son varias formas
-     * de hacer lo mismo); se listan aparte en {@link #recipeOutputGroups}.
+     * Recipes with the same result and other ingredients are not an error (several ways to make the same
+     * thing); they are listed apart in {@link #recipeOutputGroups}.
      */
     public static List<Conflict> recipeConflicts(Collection<RecipeData> recipes) {
         List<Conflict> out = new ArrayList<>();
@@ -86,7 +85,7 @@ public final class ConflictDetector {
         return out;
     }
 
-    /** Recetas tuyas que dan el mismo resultado con otros ingredientes. Informativo, no es un error. */
+    /** Your recipes that give the same result with other ingredients. Informational, not an error. */
     public static List<Conflict> recipeOutputGroups(Collection<RecipeData> recipes) {
         List<Conflict> out = new ArrayList<>();
         Map<String, List<RecipeData>> byOutput = new LinkedHashMap<>();
@@ -110,7 +109,7 @@ public final class ConflictDetector {
         return r.combinationCenter != null && !r.combinationCenter.isEmpty();
     }
 
-    /** El resultado de la receta (o de la primera salida de maquina), para nombrarlo y agrupar. */
+    /** The recipe's result (or its first machine output), to name and group it. */
     static String outputKey(RecipeData r) {
         if (r.output != null && !r.output.isEmpty()) return stackKey(r.output) + (r.output.getCount() > 1 ? " x" + r.output.getCount() : "");
         if (r.machineOutputs != null) {
@@ -126,10 +125,9 @@ public final class ConflictDetector {
     }
 
     /**
-     * Firma de los ingredientes tal como los compara el juego: tipo de receta (o estacion), y la
-     * forma recortada a su caja minima y sin importar si esta espejada, porque la mesa acepta un
-     * patron chico en cualquier posicion y tambien reflejado. Sin forma y maquinas: los
-     * ingredientes ordenados.
+     * Signature of the ingredients as the game compares them: recipe type (or station), and the shape
+     * trimmed to its minimal box regardless of mirroring, because the table accepts a small pattern in any
+     * position and also reflected. Shapeless and machines: the sorted ingredients.
      */
     static String inputSignature(RecipeData r) {
         String station = switch (r.type) {
@@ -256,7 +254,7 @@ public final class ConflictDetector {
         return out;
     }
 
-    /** Indices (base 0) de las vetas que repiten una veta anterior de la misma regla - para marcar las filas. */
+    /** Indices (0-based) of the veins that repeat an earlier vein of the same rule, to mark the rows. */
     public static java.util.Set<Integer> duplicateVeinIndexes(WorldGenEntry e) {
         java.util.Set<Integer> out = new java.util.HashSet<>();
         Map<String, Integer> first = new LinkedHashMap<>();

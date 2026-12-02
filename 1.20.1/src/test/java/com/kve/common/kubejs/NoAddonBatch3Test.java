@@ -15,13 +15,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tercera tanda "sin addons de KubeJS":
+ * Types exported without KubeJS addons:
  * <ul>
- *   <li>create:item_application - misma forma que deploying (ItemApplicationRecipe
- *       lee ingredients/results/keepHeldItem), verificada contra
- *       data/create/recipes/item_application/*.json de create-1.20.1-6.0.8.</li>
- *   <li>projecte:emc_value - archivo de datapack pe_custom_conversions
- *       (FixedValuesDeserializer: values.before / values.after) de ProjectE-1.20.1-PE1.0.1.</li>
+ *   <li>create:item_application - same shape as deploying (ItemApplicationRecipe reads
+ *       ingredients/results/keepHeldItem), checked against data/create/recipes/item_application/*.json
+ *       of create-1.20.1-6.0.8.</li>
+ *   <li>projecte:emc_value - pe_custom_conversions datapack file (FixedValuesDeserializer:
+ *       values.before / values.after) of ProjectE-1.20.1-PE1.0.1.</li>
  * </ul>
  */
 class NoAddonBatch3Test {

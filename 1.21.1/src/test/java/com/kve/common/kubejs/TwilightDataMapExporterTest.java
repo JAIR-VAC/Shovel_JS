@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Forma de los data maps de Twilight Forest 1.21.1 (CrumbledBlock y EntityTransformation del jar 4.8). */
+/** Shape of Twilight Forest 1.21.1 data maps (CrumbledBlock and EntityTransformation from the 4.8 jar). */
 class TwilightDataMapExporterTest {
 
     @BeforeEach

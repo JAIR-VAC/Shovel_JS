@@ -43,8 +43,7 @@
     },
     "rawJson": {
       "ingredient": "$slot:input:ingredient",
-      "result": "$slot:result:item_id",
-      "count": "$slot:result:amount"
+      "result": "$slot:result:item_stack"
     }
   },
   {
@@ -90,8 +89,7 @@
     },
     "rawJson": {
       "ingredients": "$inputs:ingredient",
-      "result": "$slot:result:item_id",
-      "count": "$slot:result:amount"
+      "result": "$slot:result:item_stack"
     }
   },
   {
@@ -160,7 +158,7 @@
     "rawJson": {
       "category": "$field:category",
       "ingredient": "$slot:input:ingredient",
-      "result": "$slot:result:item_id",
+      "result": "$slot:result:item_stack",
       "time": "$field:time"
     }
   },
@@ -283,7 +281,7 @@
     "rawJson": {
       "category": "$field:category",
       "ingredient": "$slot:input:ingredient",
-      "result": "$slot:result:item_id",
+      "result": "$slot:result:item_stack",
       "time": "$field:time"
     }
   },
@@ -415,7 +413,7 @@
     "rawJson": {
       "category": "$field:category",
       "ingredient": "$slot:input:ingredient",
-      "result": "$slot:result:item_id",
+      "result": "$slot:result:item_stack",
       "time": "$field:time"
     }
   },
@@ -530,7 +528,7 @@
       ]
     },
     "rawJson": {
-      "materials": "$inputs:counted_ingredient",
+      "materials": "$inputs:sized_ingredient",
       "result": "$slot:result:item_stack",
       "show_notification": "$field:show_notification"
     }

@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 
 public class WorldGenLabTeleportPacket {
 
-    /** Id de la dimension de prueba; vacio = volver al punto de partida guardado. */
+    /** Test dimension id; empty = go back to the saved starting point. */
     public final String dimensionId;
 
     public WorldGenLabTeleportPacket(String dimensionId) {

@@ -3,10 +3,9 @@ package com.kve.common.permission;
 import java.util.function.BooleanSupplier;
 
 /**
- * (separacion runtime/editor): el codigo del runtime que guarda o
- * exporta estado pregunta aca si el jugador puede editar/aplicar. El editor
- * (kve_editor) conecta estos ganchos a su ClientPermissionState al arrancar;
- * sin editor nadie edita, asi que el default no importa.
+ * Runtime code that saves or exports state asks here whether the player may edit/apply. The editor
+ * (kve_editor) wires these hooks to its ClientPermissionState at startup; without the editor nobody
+ * edits, so the default doesn't matter.
  */
 public final class EditPermission {
     private EditPermission() {}

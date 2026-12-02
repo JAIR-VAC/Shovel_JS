@@ -1,13 +1,6 @@
 package com.kve.common.mobrules;
 
-/**
- * One "attack effect" entry - the effect applied to whatever a configured
- * mob hits in melee. Deliberately field-shaped the same as
- * {@code KubeJSItemAttrExporter.FoodEffect} (effectId/durationTicks/
- * amplifier/chance) so {@code KubeJSMobExporter} can build one of these
- * straight from a {@code MobEntry#attackEffects} entry without any field
- * remapping.
- */
+/** One attack effect: applied to whatever a configured mob hits in melee. Same fields as {@code KubeJSItemAttrExporter.FoodEffect}, so {@code KubeJSMobExporter} builds it straight from a {@code MobEntry#attackEffects} entry. */
 public final class AttackEffectRule {
 
     public final String effectId;

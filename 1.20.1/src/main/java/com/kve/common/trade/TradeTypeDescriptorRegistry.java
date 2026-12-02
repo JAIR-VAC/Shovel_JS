@@ -65,13 +65,13 @@ public final class TradeTypeDescriptorRegistry {
                 bundledCount, userCount, BY_ENTITY_ID.size());
     }
 
-    /** Test-only: drop back to the unloaded state so a test can seed {@link #BY_ENTITY_ID} itself via {@link #registerForTests()} without the real bundled/user files interfering. */
+    /** Tests only: back to the unloaded state so a test can seed {@link #BY_ENTITY_ID} via {@link #registerForTests()} without the real bundled/user files. */
     public static synchronized void resetForTests() {
         loaded = false;
         BY_ENTITY_ID.clear();
     }
 
-    /** Test-only: register one descriptor directly, bypassing the JSON loader entirely. Marks the registry as already-loaded so {@link #loadIfNeeded()} won't overwrite it with the real bundled/user files. */
+    /** Tests only: registers one descriptor directly, bypassing the JSON loader. Marks the registry as loaded so {@link #loadIfNeeded()} won't overwrite it. */
     public static synchronized void registerForTests(TradeTypeDescriptor d) {
         loaded = true;
         if (d != null && d.entityTypeId != null && !d.entityTypeId.isBlank()) BY_ENTITY_ID.put(d.entityTypeId, d);
@@ -200,12 +200,7 @@ public final class TradeTypeDescriptorRegistry {
         return MerchantTypeDetector.detect(entityTypeId) == MerchantTypeDetector.Kind.VILLAGER_LIKE;
     }
 
-    /**
-     * Clasificacion efectiva para el Trade Editor/backend nativo: descriptor
-     * abstractVillagerCompatible -> VILLAGER_LIKE; descriptor cuyo mod no
-     * esta cargado -> NOT_MERCHANT; en otro caso, lo que diga el detector
-     * sobre una instancia real.
-     */
+    /** Effective classification for the Trade Editor/native backend: abstractVillagerCompatible descriptor -> VILLAGER_LIKE; descriptor whose mod isn't loaded -> NOT_MERCHANT; otherwise what the detector says about a real instance. */
     public static MerchantTypeDetector.Kind merchantKind(String entityTypeId) {
         var found = find(entityTypeId);
         if (found.isPresent()) {
@@ -217,12 +212,12 @@ public final class TradeTypeDescriptorRegistry {
         return k;
     }
 
-    /** Getter de profesion propio del mod declarado en el descriptor ("" si no hay). */
+    /** The mod's own profession getter declared in the descriptor ("" if none). */
     public static String professionGetter(String entityTypeId) {
         return find(entityTypeId).map(d -> d.professionGetter == null ? "" : d.professionGetter).orElse("");
     }
 
-    /** Oficios propios del mod para el picker: los del descriptor + los observados en el mundo cargado. */
+    /** The mod's own professions for the picker: the descriptor's plus those seen in the loaded world. */
     public static java.util.List<String> knownModdedProfessions(String entityTypeId) {
         var d = find(entityTypeId);
         return MerchantTypeDetector.knownProfessions(entityTypeId,

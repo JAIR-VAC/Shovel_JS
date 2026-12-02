@@ -5,16 +5,14 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Patrones tipicos de crafteo para no armarlos casillero por casillero
- * bloque de almacenamiento, herramientas, armadura,
- * construccion. En el patron, 'M' = material principal, 'S' = palo (o el
- * segundo material que elija el jugador), ' ' = vacio. Mismos patrones que
- * las recetas vanilla equivalentes.
+ * Common crafting patterns so they don't have to be built cell by cell: storage block, tools, armor,
+ * building blocks. In the pattern 'M' = main material, 'S' = stick (or the player's second material),
+ * ' ' = empty. Same patterns as the equivalent vanilla recipes.
  */
 public final class RecipeTemplates {
     private RecipeTemplates() {}
 
-    /** @param outputCount cantidad que da la receta vanilla equivalente (sugerencia para la salida) */
+    /** @param outputCount count the equivalent vanilla recipe gives (suggested output) */
     public record Template(String id, String[] rows, int outputCount, boolean usesSecond) {
         public int width() { return rows[0].length(); }
         public int height() { return rows.length; }
@@ -51,10 +49,7 @@ public final class RecipeTemplates {
         return ALL.stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
     }
 
-    /**
-     * La grilla del patron dentro de una de {@code gridW} x {@code gridH}
-     * (esquina superior izquierda); null si no entra.
-     */
+    /** The pattern's grid inside a {@code gridW} x {@code gridH} one (top-left corner); null if it doesn't fit. */
     public static GridOps.Grid apply(Template t, ItemStack material, ItemStack second, int gridW, int gridH) {
         if (t.width() > gridW || t.height() > gridH) return null;
         GridOps.Grid g = GridOps.Grid.empty(gridW, gridH);

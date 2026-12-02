@@ -13,21 +13,15 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Requirement (4): entries that fail the semantic guard must never be
- * mixed into a shared generated file alongside good entries - the bad one
- * is omitted, the good ones still get written normally.
+ * Entries that fail the semantic guard must never be mixed into a shared generated file with good
+ * entries: the bad one is left out, the good ones are written normally.
  * <p>
- * These exercise the REAL write path ({@code writeAddScript}/{@code
- * writeAll}), not just the previewXxxJS() read-only helpers, since that's
- * the actual enforcement point requirement (1) needs. Entries are staged
- * via {@code loadRecipe()}/{@code loadEntry()} (plain in-memory registration,
- * same helper the import/undo machinery uses) and the private write
- * method is invoked directly via reflection - same pattern
- * {@code KubeJSExporterCopyRecipeTest} already uses for private methods -
- * rather than going through {@code saveRecipe}/{@code saveTag}, which also
- * call {@code CraftEditorState.save()} and, through it,
- * {@code ClientPermissionState.canEdit()} -&gt; {@code Minecraft.getInstance()}.
- * That needs an actual running client and isn't what's under test here.
+ * These exercise the REAL write path ({@code writeAddScript}/{@code writeAll}), not only the preview
+ * helpers. Entries are staged via {@code loadRecipe()}/{@code loadEntry()} and the private write method is
+ * invoked via reflection (like {@code KubeJSExporterCopyRecipeTest}), instead of going through
+ * {@code saveRecipe}/{@code saveTag}, which call {@code CraftEditorState.save()} and from there
+ * {@code ClientPermissionState.canEdit()} -&gt; {@code Minecraft.getInstance()}, which needs a running
+ * client.
  */
 class WriteTimeSemanticGuardTest {
 
@@ -91,9 +85,8 @@ class WriteTimeSemanticGuardTest {
         bad.customExtraJson = "{";
         KubeJSExporter.loadRecipe(bad);
 
-        // A structurally/semantically fine recipe loaded right alongside it
-        // must still write cleanly - one bad entry never blocks or
-        // corrupts the whole crafteditor_add.js batch.
+        // A valid recipe loaded alongside it must still be written: one bad entry never blocks or corrupts the
+        // whole crafteditor_add.js batch.
         RecipeData good = new RecipeData();
         good.recipeId = "good_two";
         good.type = RecipeData.RecipeType.CUSTOM_JSON;

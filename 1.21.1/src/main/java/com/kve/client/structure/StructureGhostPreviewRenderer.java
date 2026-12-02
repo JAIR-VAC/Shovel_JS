@@ -38,10 +38,9 @@ public final class StructureGhostPreviewRenderer {
     private static final int BUILD_BUFFER_CAPACITY = 786432;
 
     /**
-     * Identity + version this bake corresponds to - mirrors
-     * {@code StructureSceneRenderer}'s {@code cachedGrid}/{@code cachedGridVersion}
-     * pair so an unedited structure (the common case) costs nothing to
-     * re-check: one reference comparison and one int comparison.
+     * Identity + version this bake corresponds to, like {@code StructureSceneRenderer}'s
+     * {@code cachedGrid}/{@code cachedGridVersion}, so an unedited structure costs one reference and one
+     * int comparison to re-check.
      */
     private static StructureVoxelGrid bakedGrid;
     private static int bakedGridVersion = -1;
@@ -50,16 +49,11 @@ public final class StructureGhostPreviewRenderer {
     private static VertexBuffer blocksCutoutVbo;
     private static VertexBuffer boundsVbo;
     /**
-     * Baked magenta wireframe placeholders, one unit-cube per cell whose real
-     * model threw during {@link #ensureBaked()} (e.g. vines/other non-full
-     * "incomplete" blocks whose model lookup fails outside a real chunk
-     * context). Drawn with {@link RenderType#lines()}, same fallback language
-     * {@code StructureSceneRenderer#drawPlaceholderCube} already uses in the
-     * GUI-embedded viewport. See the class doc + {@link #ensureBaked()} for why
-     * this exists: the old behavior silently dropped the cell entirely (a
-     * literal hole in the hologram, with zero trace in the log of why) - this
-     * makes the failure visible both on screen and in the log instead. Null
-     * if nothing failed to bake.
+     * Baked magenta wireframe placeholders, one unit cube per cell whose real model threw during
+     * {@link #ensureBaked()} (e.g. vines and other non-full blocks whose model lookup fails outside a real
+     * chunk context). Drawn with {@link RenderType#lines()}, like
+     * {@code StructureSceneRenderer#drawPlaceholderCube}. A failing cell shows on screen and in the log
+     * instead of leaving a hole in the hologram. Null if nothing failed to bake.
      */
     private static VertexBuffer placeholderVbo;
 
@@ -100,7 +94,7 @@ public final class StructureGhostPreviewRenderer {
         if (blocksCutoutVbo != null) {
             RenderSystem.polygonOffset(-1.0f, -30.0f);
             RenderSystem.disableCull();
-            // bloques opacos y con recorte (grama, pasto, hojas): el recorte solo escribe profundidad donde hay textura
+            // opaque and cutout blocks (grass, foliage, leaves): cutout only writes depth where there is texture
             RenderType cutout = RenderType.cutoutMipped();
             cutout.setupRenderState();
             blocksCutoutVbo.bind();
@@ -111,7 +105,7 @@ public final class StructureGhostPreviewRenderer {
         }
 
         if (blocksVbo != null) {
-            // despues de los opacos, para que el vidrio y el agua dejen ver lo que hay detras
+            // after the opaque ones, so glass and water show what is behind them
             RenderSystem.polygonOffset(-1.0f, -10.0f);
             RenderType translucent = RenderType.translucent();
             translucent.setupRenderState();
@@ -149,10 +143,9 @@ public final class StructureGhostPreviewRenderer {
     }
 
     /**
-     * Rebakes {@link #blocksVbo}/{@link #boundsVbo} only when {@code grid}
-     * or its {@link StructureVoxelGrid#version()} differs from what's
-     * currently baked - i.e. only right after an actual edit to the armed
-     * structure, never merely because another frame ticked over.
+     * Rebakes {@link #blocksVbo}/{@link #boundsVbo} only when {@code grid} or its
+     * {@link StructureVoxelGrid#version()} differs from what is baked, i.e. right after an edit to the
+     * armed structure, never just because a frame passed.
      */
     private static void ensureBaked(StructureVoxelGrid grid) {
         if (bakedGrid == grid && bakedGridVersion == grid.version()) return;
@@ -173,7 +166,7 @@ public final class StructureGhostPreviewRenderer {
         boolean[] hasContent = new boolean[] { false, false };
         boolean[] currentCellNonFull = new boolean[] { false };
         MultiBufferSource singleSink = rt -> {
-            // renderSingleBlock pide Sheets.cutoutBlockSheet() para todo lo que no es translucido
+            // renderSingleBlock asks for Sheets.cutoutBlockSheet() for everything that isn't translucent
             boolean translucentLayer = rt == RenderType.translucent()
                     || rt == Sheets.translucentCullBlockSheet() || rt == Sheets.translucentItemSheet();
             if (!translucentLayer || currentCellNonFull[0]) {
@@ -210,11 +203,8 @@ public final class StructureGhostPreviewRenderer {
             try {
                 dispatcher.renderSingleBlock(state, local, singleSink, fullbright, OverlayTexture.NO_OVERLAY);
             } catch (Exception | LinkageError ex) {
-                // One broken/mod block model must never take down the whole
-                // bake - but it must also not just disappear silently. Log it
-                // (state + position, so it's actually diagnosable next time)
-                // and draw a magenta wireframe placeholder in its place so
-                // the hologram never shows a literal hole for it.
+                // A broken modded block model must never take down the whole bake, nor vanish silently: log it
+                // (state + position) and draw a magenta wireframe placeholder so the hologram never has a hole.
                 failCount++;
                 com.kve.CraftEditorMod.LOGGER.warn(
                         "[Shovel JS] structure ghost: fallo al renderizar {} en {} (relativo a la estructura): {}",
@@ -238,10 +228,8 @@ public final class StructureGhostPreviewRenderer {
 
         if (placeholderBuf != null) placeholderVbo = upload(placeholderBuf);
 
-        // Only build/upload a VertexBuffer for a bucket that actually
-        // received geometry - an empty structure (or one that's 100%
-        // cutout, or 100% solid) must not upload an empty buffer, same
-        // caution the code already takes with boundsVbo below.
+        // Only build/upload a VertexBuffer for a bucket that received geometry: an empty structure (or one
+        // that is 100% cutout or 100% solid) must not upload an empty buffer, same as boundsVbo below.
         if (blockBufHasContent) {
             blocksVbo = upload(blockBuf);
         } else {
@@ -268,7 +256,7 @@ public final class StructureGhostPreviewRenderer {
         bakedGridVersion = targetVersion;
     }
 
-    /** Sube el builder a un VertexBuffer nuevo, o devuelve null si el builder no tiene vertices. */
+    /** Uploads the builder to a new VertexBuffer, or returns null if the builder has no vertices. */
     private static VertexBuffer upload(KveMeshBuilder builder) {
         VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
         vbo.bind();
@@ -279,7 +267,7 @@ public final class StructureGhostPreviewRenderer {
         return null;
     }
 
-    /** Celdas dibujadas por su BlockEntityRenderer real en vez de horneadas - ver StructureSceneRenderer#isDrawnByBlockEntityRenderer(). Las BlockEntity de preview tienen referencia al ClientLevel, por eso se sueltan en freeBuffers() (y con el, en resetCache() al salir del mundo). */
+    /** Cells drawn by their real BlockEntityRenderer instead of baked - see StructureSceneRenderer#isDrawnByBlockEntityRenderer(). Preview BlockEntities reference the ClientLevel, so they are released in freeBuffers() (and with it, in resetCache() when leaving the world). */
     private record BeCell(BlockPos localPos, net.minecraft.world.level.block.entity.BlockEntity be) {}
     private static final java.util.List<BeCell> BE_CELLS = new java.util.ArrayList<>();
 
@@ -297,7 +285,7 @@ public final class StructureGhostPreviewRenderer {
                 poseStack.translate(cell.localPos().getX(), cell.localPos().getY(), cell.localPos().getZ());
                 renderer.render(cell.be(), partialTick, poseStack, buffers, fullbright, OverlayTexture.NO_OVERLAY);
             } catch (Exception | LinkageError ex) {
-                // un renderer de mod roto nunca debe tirar abajo el resto del holograma
+                // a broken mod renderer must never take down the rest of the hologram
             } finally {
                 poseStack.popPose();
             }

@@ -308,13 +308,10 @@ public class SequencedAssemblyStepsScreen extends Screen {
     }
 
     /**
-     * Serializa a la misma forma que {@code customJsonCreateSequencedAssembly}
-     * espera leer del JSON extra: {@code transitionalItem}/{@code loops}/
-     * {@code sequence}/{@code results}. Cada paso de {@code sequence} usa el
-     * item transicional como unico/primer ingrediente Y como resultado
-     * placeholder (Create lo ignora y lo pisa por el real al cargar - ver
-     * class doc de esta pantalla), asi que un paso nunca queda invalido por
-     * "faltar" un resultado propio.
+     * Serializes to the shape {@code customJsonCreateSequencedAssembly} reads from the extra JSON:
+     * {@code transitionalItem}/{@code loops}/{@code sequence}/{@code results}. Each {@code sequence} step
+     * uses the transitional item as its only/first ingredient AND as a placeholder result (Create
+     * replaces it with the real one on load), so a step is never invalid for lacking its own result.
      */
     private String buildJson() {
         JsonObject root = new JsonObject();
@@ -416,7 +413,7 @@ public class SequencedAssemblyStepsScreen extends Screen {
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.sequenced.count"), L + 224, y + 2, 20, KveGuiStyle.th(0xFF99AACC));
         KveGuiStyle.drawTextSafe(g, "%", L + 302, y + 2, 12, KveGuiStyle.th(0xFF99AACC));
 
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.sequenced.steps", steps.size(), MAX_STEPS), L + 6, stepsHeaderY, GUI_W - 12, 0xFFCCAA55);
+        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.sequenced.steps", steps.size(), MAX_STEPS), L + 6, stepsHeaderY, GUI_W - 12, KveGuiStyle.ACCENT_GOLD);
         for (int i = 0; i < steps.size(); i++) {
             StepRow row = steps.get(i);
             int ry = stepsRowsY + i * ROW_H;
@@ -424,16 +421,16 @@ public class SequencedAssemblyStepsScreen extends Screen {
             if (!stationStack.isEmpty()) {
                 com.kve.client.gui.SafeItemRender.render(g, stationStack, L + 6, ry - 1);
             }
-            KveGuiStyle.drawTextSafe(g, stepLabel(row.type), L + 24, ry + 2, 44, 0xFFDDDDDD);
+            KveGuiStyle.drawTextSafe(g, stepLabel(row.type), L + 24, ry + 2, 44, KveGuiStyle.TEXT_PRIMARY);
             if (row.type.equals("spout")) {
                 KveGuiStyle.drawTextSafe(g, "mB", L + 248, ry + 2, 16, KveGuiStyle.th(0xFF99AACC));
             }
         }
 
-        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.sequenced.salvage"), L + 6, salvageHeaderYCache, GUI_W - 12, 0xFFCCAA55);
+        KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.sequenced.salvage"), L + 6, salvageHeaderYCache, GUI_W - 12, KveGuiStyle.ACCENT_GOLD);
         for (int i = 0; i < salvage.size(); i++) {
             int ry = salvageRowsYCache + i * ROW_H;
-            KveGuiStyle.drawTextSafe(g, "-", L + 6, ry + 2, 60, 0xFFDDDDDD);
+            KveGuiStyle.drawTextSafe(g, "-", L + 6, ry + 2, 60, KveGuiStyle.TEXT_PRIMARY);
             KveGuiStyle.drawTextSafe(g, "%", L + 278, ry + 2, 12, KveGuiStyle.th(0xFF99AACC));
         }
 

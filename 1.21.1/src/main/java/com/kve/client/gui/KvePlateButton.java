@@ -5,22 +5,12 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
 /**
- * {@code Button.builder(...).build()} draws the vanilla gray 9-slice
- * texture, which reads nothing from {@link KveGuiStyle}'s palette: next to
- * a themed panel it produced a clash of 3 palettes (panel navy/bronce +
- * texto dorado/celeste + boton gris vanilla).
+ * A normal {@link Button} in every way (bounds, click handling, keyboard/gamepad focus, tooltips,
+ * narration) that overrides {@link #renderWidget()} to call {@link KveGuiStyle#button} instead of
+ * drawing the vanilla gray 9-slice texture, which ignores the theme palette. Subclassing keeps the
+ * integration with Screen's widget system (tab order, addRenderableWidget, narration).
  * <p>
- * This is a normal {@link Button} in every way (bounds, click handling,
- * keyboard/gamepad focus, tooltips, narration) - it just overrides
- * {@link #renderWidget()} to call {@link KveGuiStyle#button} (the plate/
- * bisel recipe) instead of drawing the vanilla
- * texture. Deliberately does NOT reimplement {@code mouseClicked}/
- * {@code isMouseOver}/etc by hand - subclassing keeps the free
- * integration with Screen's widget system (tab order, addRenderableWidget,
- * accessibility narration) that a from-scratch widget would give up.
- * <p>
- * Usage is a drop-in replacement for {@code Button.builder(msg, onPress())
- *.bounds(x, y, w, h).build()}:
+ * Drop-in replacement for {@code Button.builder(msg, onPress()).bounds(x, y, w, h).build()}:
  * <pre>
  *   addRenderableWidget(new KvePlateButton(x, y, w, h, msg, onPress()));
  * </pre>
@@ -33,17 +23,16 @@ public class KvePlateButton extends Button {
         super(x, y, w, h, message, onPress, DEFAULT_NARRATION);
     }
 
-    /** Fluent setter, mismo patron que {@code Screen#withReturnScreen}. Llamar con true en el boton de la tab actualmente activa. */
+    /** Fluent setter, same pattern as {@code Screen#withReturnScreen}. Call with true on the button of the active tab. */
     public KvePlateButton withSelected(boolean selected) {
         this.selected = selected;
         return this;
     }
 
     /**
-     * Boton "principal": borde dorado para la accion mas
-     * importante de un panel (ej. "Receta existente" en el editor de
-     * recetas). Distinto de {@link #withSelected()}, que se ve "hundido" como
-     * una pestaña activa.
+     * "Primary" button: gold border for the most important action of a panel (e.g. "Existing recipe"
+     * in the recipe editor). Different from {@link #withSelected()}, which looks pressed like an
+     * active tab.
      */
     private boolean primary = false;
 
@@ -52,7 +41,7 @@ public class KvePlateButton extends Button {
         return this;
     }
 
-    /** UX accion destructiva (borrar, descartar...) - borde rojo. */
+    /** Destructive action (delete, discard...): red border. */
     private boolean danger = false;
 
     public KvePlateButton withDanger(boolean danger) {
@@ -60,12 +49,27 @@ public class KvePlateButton extends Button {
         return this;
     }
 
-    /** Aviso (conflictos, problemas a revisar) - placa ambar. */
+    /** Warning (conflicts, problems to review): amber plate. */
     private boolean warning = false;
 
     public KvePlateButton withWarning(boolean warning) {
         this.warning = warning;
         return this;
+    }
+
+    /** Count or short state drawn as a chip at the right end (pending changes of a tab, "Food (2)"). */
+    private String badge = null;
+    private int badgeColor = 0;
+
+    public KvePlateButton withBadge(String text, int color) {
+        this.badge = text == null || text.isEmpty() ? null : text;
+        this.badgeColor = color;
+        return this;
+    }
+
+    /** Extra width a badge with {@code text} needs, to size the button before creating it. */
+    public static int badgeExtraWidth(String text) {
+        return text == null || text.isEmpty() ? 0 : KveGuiStyle.chipWidth(text) + 3;
     }
 
     private long pressedAt = 0L;
@@ -101,9 +105,21 @@ public class KvePlateButton extends Button {
         if (warning && this.active) {
             boolean hov = this.isHovered();
             KveGuiStyle.plate(g, getX(), getY(), getX() + getWidth(), getY() + getHeight(),
-                    hov ? 0xFF6A4A14 : 0xFF4A3410, hov ? 0xFF4A3410 : 0xFF2E200A, hov ? 0xFFFFC860 : 0xFFE0A040);
+                    KveGuiStyle.mix(KveGuiStyle.PLATE_HI, KveGuiStyle.TEXT_WARN, hov ? 0.38f : 0.26f),
+                    KveGuiStyle.mix(KveGuiStyle.PLATE_LO, KveGuiStyle.TEXT_WARN, hov ? 0.24f : 0.12f),
+                    hov ? KveGuiStyle.mix(KveGuiStyle.TEXT_WARN, KveGuiStyle.TEXT_STRONG, 0.3f) : KveGuiStyle.TEXT_WARN);
             String label = KveGuiStyle.truncate(net.minecraft.client.Minecraft.getInstance().font, getMessage().getString(), getWidth() - 4);
-            KveGuiStyle.drawCenteredTextSafe(g, label, getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, hov ? 0xFFFFE0A0 : 0xFFFFC860);
+            KveGuiStyle.drawCenteredTextSafe(g, label, getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, hov ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.mix(KveGuiStyle.TEXT_WARN, KveGuiStyle.TEXT_STRONG, 0.35f));
+        } else if (badge != null) {
+            int chipW = KveGuiStyle.chipWidth(badge);
+            int labelW = Math.max(1, getWidth() - chipW - 3);
+            KveGuiStyle.button(g, getX(), getY(), getWidth(), getHeight(), "", state);
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            float scale = KveGuiStyle.uiTextScale();
+            String label = KveGuiStyle.truncate(font, getMessage().getString(), Math.max(1, Math.round((labelW - 4) / scale)));
+            int ty = getY() + (getHeight() - Math.round(font.lineHeight * scale)) / 2 + 1;
+            KveGuiStyle.drawCenteredTextSafe(g, label, getX() + 2 + labelW / 2, ty, KveGuiStyle.buttonTextColor(state));
+            KveGuiStyle.chip(g, getX() + getWidth() - chipW - 3, getY() + (getHeight() - KveGuiStyle.CHIP_H) / 2, badge, badgeColor);
         } else {
             KveGuiStyle.button(g, getX(), getY(), getWidth(), getHeight(), getMessage().getString(), state);
         }

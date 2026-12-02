@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** D7: auto-resolve picks native; an explicit registered backendId wins. */
+/** Auto-resolve picks native; an explicit registered backendId wins. */
 class TradeBackendRegistryResolveOrderTest {
 
     @BeforeEach

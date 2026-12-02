@@ -45,7 +45,7 @@ public class TradeTemplateListScreen extends Screen {
     private int L, T;
     private Button loadBtn, renameBtn, deleteBtn;
 
-    /** {@code onLoad} recibe el nombre elegido; la pantalla vuelve sola a {@code parent} despues. */
+    /** {@code onLoad} receives the chosen name; the screen returns to {@code parent} by itself afterwards. */
     public TradeTemplateListScreen(Screen parent, Consumer<String> onLoad) {
         super(Lang.c("gui.kve.trades.template.list_title"));
         this.parent = parent;
@@ -178,7 +178,7 @@ public class TradeTemplateListScreen extends Screen {
                 }
             }
             int textW = iconsX - rx - 8;
-            KveGuiStyle.drawTextSafe(g, name, rx + 4, ry + 2, textW, sel ? 0xFFFFFFFF : KveGuiStyle.TEXT_PRIMARY);
+            KveGuiStyle.drawTextSafe(g, name, rx + 4, ry + 2, textW, sel ? KveGuiStyle.TEXT_STRONG : KveGuiStyle.TEXT_PRIMARY);
             KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.trades.template.offer_count", offers.size()), rx + 4, ry + 11, textW, KveGuiStyle.th(0xFF8899AA));
         }
         scrollBar.render(g);

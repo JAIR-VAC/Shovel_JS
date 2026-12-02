@@ -31,7 +31,7 @@ public final class WorldGenTestPlacer {
 
     private WorldGenTestPlacer() {}
 
-    /** Resultado de una prueba. {@code error} != null = no se hizo nada. */
+    /** Result of a test. {@code error} != null = nothing was done. */
     public record Result(int features, int changedBlocks, String error) {}
 
     private record Change(BlockPos pos, BlockState before) {}
@@ -44,7 +44,7 @@ public final class WorldGenTestPlacer {
 
     public static boolean canUndo() { return lastChanges != null && !lastChanges.isEmpty(); }
 
-    /** Coloca lo que se puede probar de {@code e} en el chunk del jugador. */
+    /** Places what can be tested of {@code e} in the player's chunk. */
     public static CompletableFuture<Result> placeAtPlayer(WorldGenEntry e) {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
@@ -56,7 +56,7 @@ public final class WorldGenTestPlacer {
         return CompletableFuture.supplyAsync(() -> place(server, dim, center, features), server);
     }
 
-    /** Vuelve cada bloque de la ultima prueba a como estaba. Devuelve cuantos. */
+    /** Restores every block of the last test. Returns how many. */
     public static CompletableFuture<Integer> undo() {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();

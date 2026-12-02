@@ -11,7 +11,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Forma de pe_world_transmutations (rama mc1.21.1 de sinkillerj/ProjectE, datagen defaults.json). */
+/** Shape of pe_world_transmutations (sinkillerj/ProjectE mc1.21.1 branch, datagen defaults.json). */
 class ProjectETransmutationExporterTest {
 
     private static RecipeData recipe(String extra) {

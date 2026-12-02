@@ -140,7 +140,7 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
         searchFilter = d.search();
     }
 
-    /** Se llama al cambiar de tab, cerrar el Studio o abrir un picker: guarda el borrador. */
+    /** Called on tab switch, Studio close or picker open: saves the draft. */
     @Override
     public void removed() {
         if (minecraft != null && minecraft.screen == this && KveStudioShell.willReclaim(this, returnScreen)) {
@@ -384,7 +384,7 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
         recomputeOfferProblems();
     }
 
-    /** Ver comentario de {@link #offerProblems}. Nunca tira: si la validacion de una oferta explota (registry raro en un mod, etc.) esa oferta cuenta como sin problemas - Guardar sigue siendo la barrera real. */
+    /** See {@link #offerProblems}. Never throws: if validating an offer blows up (an odd registry in a mod, etc.) that offer counts as having no problems; Save is the real barrier. */
     private void recomputeOfferProblems() {
         offerProblems.clear();
         offersWithProblems = 0;
@@ -423,16 +423,11 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
         int scx = sideX() + 6;
         int scw = sideW() - 11;
 
-        // columna SIDE reordenada como formulario de arriba hacia abajo en
-        // el orden en que se piensa una oferta (Ley de proximidad + flujo
-        // de lectura): 1) cabecera "Oferta N/M", 2) QUE se paga y QUE se
-        // recibe (A, B, output - los 3 con el mismo ancho/columna de
-        // cantidad, un paso de 16px = BTN_H 14 + 2 de aire, antes 13px y
-        // se pisaban), 3) ajustes finos (NBT, usos/XP, precio) cada uno
-        // con su etiqueta ARRIBA del campo, 4) acciones sobre la oferta
-        // (activar/quitar/duplicar/orden) al final y separadas del
-        // formulario - lo destructivo (Quitar) nunca queda pegado a un
-        // campo que se esta tipeando.
+        // The SIDE column reads as a top-to-bottom form in the order an offer is thought out: 1) "Offer
+        // N/M" header, 2) WHAT is paid and WHAT is received (A, B, output, all three with the same width and
+        // amount column, in 16px steps = BTN_H 14 + 2), 3) fine tuning (NBT, uses/XP, price), each labeled
+        // above its field, 4) actions on the offer (enable/remove/duplicate/order) last and apart from the
+        // form, so the destructive one (Remove) is never next to a field being typed into.
         sideTitleY = T + 19;
         int y = T + 30;
         int rowPitch = KveGuiStyle.BTN_H + 2;
@@ -494,11 +489,9 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
         addRenderableWidget(sPrice);
         sPrice.setResponder(v -> onSideFieldEdited());
 
-        // Acciones sobre la oferta seleccionada, separadas del formulario
-        // por un paso extra. El toggle deja de decir solo "Activo" (igual
-        // que el toggle de la ENTRADA, abajo en la fila de acciones - dos
-        // botones identicos con significados distintos): ahora dice
-        // "Oferta: activa/inactiva" (gui.kve.trades.offer.state_*).
+        // Actions on the selected offer, separated from the form by an extra step. The toggle says
+        // "Offer: active/inactive" (gui.kve.trades.offer.state_*) so it isn't confused with the ENTRY's
+        // "Active" toggle in the action row below.
         y += groupPitch + 3;
         boolean levelled = TradeExporter.hasLevels(buildDraftEntryReadOnly());
         if (levelled && draftMode == TradeEditMode.ADD_OFFERS && !o.isEdit()) {
@@ -515,8 +508,8 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
             addRenderableWidget(unlinkBtn);
             y += rowPitch + 10;
         }
-        String stateL = Lang.get(o.enabled ? "gui.kve.trades.offer.state_on" : "gui.kve.trades.offer.state_off");
-        sStateBtn = addRenderableWidget(KveGuiStyle.clampedBtn(scx, y, scw, stateL, b -> toggleSideOfferEnabled()));
+        sStateBtn = addRenderableWidget(new com.kve.client.gui.KveToggle(scx, y, scw, Lang.c("gui.kve.trades.offer.active"), o.enabled,
+                v -> toggleSideOfferEnabled()));
 
         y += rowPitch;
         String dupOfferL = Lang.get("gui.kve.trades.offer.duplicate");
@@ -552,7 +545,7 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
         refresh();
     }
 
-    /** Volcado + revalidacion en vivo cada vez que se tipea en la columna SIDE - sin esto el marcador "!" de la lista solo se actualizaba al perder el foco/pulsar un boton (ej. tipear maxUses "0" no se marcaba hasta despues). Solo toca el modelo y la cache de problemas, nunca reconstruye widgets (reconstruir a mitad de tipeo mataria el foco del EditBox). */
+    /** Writes and revalidates live on every keystroke in the SIDE column, so the list's "!" marker updates immediately. Only touches the model and the problem cache; it never rebuilds widgets (that would kill the EditBox focus mid-typing). */
     private void onSideFieldEdited() {
         syncSideFieldsToOffer();
         autoEnableEdit(selectedOffer());
@@ -562,7 +555,7 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
     private void autoEnableEdit(TradeOffer o) {
         if (o == null || !o.isEdit() || o.enabled) return;
         o.enabled = true;
-        if (sStateBtn != null) sStateBtn.setMessage(Component.literal(Lang.get("gui.kve.trades.offer.state_on")));
+        if (sStateBtn instanceof com.kve.client.gui.KveToggle t) t.setOn(true);
     }
 
     private String unlockLabel(TradeOffer o) {
@@ -786,9 +779,9 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
     }
 
     private void autoDetectAbstractVillagerCompat(net.minecraft.world.entity.EntityType<?> entityType, ResourceLocation key) {
-        if (minecraft == null || minecraft.level == null) return; // sin mundo cargado no se puede instanciar para inspeccionar - no bloquea nada, el boton "Marcar" de mas abajo sigue disponible como fallback manual.
+        if (minecraft == null || minecraft.level == null) return; // without a loaded world it can't be instantiated for inspection; nothing is blocked, the "Mark" button below stays as a manual fallback.
         String entityId = key.toString();
-        if (com.kve.common.trade.TradeTypeDescriptorRegistry.find(entityId).isPresent()) return; // ya declarado (bundled o de usuario) - no pisar una decision existente (p.ej. un false a proposito).
+        if (com.kve.common.trade.TradeTypeDescriptorRegistry.find(entityId).isPresent()) return; // already declared (bundled or by the user): don't override an existing decision (e.g. a deliberate false).
         net.minecraft.world.entity.Entity probe;
         try {
             probe = entityType.create(minecraft.level);
@@ -1208,7 +1201,7 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
 
     private void goBack() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     @Override
@@ -1277,7 +1270,7 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
                 g.fill(L, ry - 1, L + LIST_W - 12, ry + rowH - 1,
                         selected ? KveGuiStyle.th(0xFF2A5E9A) : KveGuiStyle.BORDER_FIELD);
             }
-            int col = selected ? 0xFFFFFFFF : (e.enabled ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_MUTED);
+            int col = selected ? KveGuiStyle.TEXT_STRONG : (e.enabled ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_MUTED);
             int previewW = 26;
             g.fill(L + 1, ry, L + 1 + previewW, ry + rowH - 2, 0x40000000);
             TradeEntityPreview.draw(g, e, L + 1, ry, previewW, rowH - 2);
@@ -1391,7 +1384,7 @@ public class TradeEditorScreen extends Screen implements KveStudioTab {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        // un menu "Mas" abierto recibe el clic antes que lo que tenga debajo
+        // an open "More" menu gets the click before whatever is under it
         if (com.kve.client.gui.KveMenuButton.consumeClick(mx, my, btn)) return true;
         if (savedScrollBar.mouseClicked(mx, my, btn)) return true;
         int rowH = 34;

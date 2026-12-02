@@ -30,7 +30,7 @@ public final class PackCheck {
 
     public enum Severity { ERROR, WARN }
 
-    /** {@code area}: scripts / recipes / data / kubejs / ids / worldgen. {@code where}: archivo o entrada. */
+    /** {@code area}: scripts / recipes / data / kubejs / ids / worldgen. {@code where}: file or entry. */
     public record Issue(Severity severity, String area, String where, String key, List<String> args) {}
 
     private static final String[] SCOPES = {"startup", "server", "client"};
@@ -46,7 +46,7 @@ public final class PackCheck {
         return out;
     }
 
-    /** Solo disco (testeable sin registros): scripts generados, datapack y logs de KubeJS. */
+    /** Disk only (testable without registries): generated scripts, datapack and KubeJS logs. */
     public static List<Issue> scanFiles(Path gameDir) {
         List<Issue> out = new ArrayList<>();
         for (String scope : SCOPES) scanScripts(gameDir, gameDir.resolve("kubejs").resolve(scope + "_scripts").resolve("shovel_js"), out);
@@ -122,7 +122,7 @@ public final class PackCheck {
         }
     }
 
-    /** Lo que vive en memoria del editor: ids rotos, recetas y reglas de world gen invalidas. */
+    /** What lives in the editor's memory: broken ids, invalid recipes and world gen rules. */
     public static List<Issue> scanState() {
         List<Issue> out = new ArrayList<>();
         try {

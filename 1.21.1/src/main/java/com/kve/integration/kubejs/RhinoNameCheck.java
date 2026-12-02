@@ -36,7 +36,7 @@ public final class RhinoNameCheck {
 
     private RhinoNameCheck() {}
 
-    /** Un nombre sin declarar: offset y largo sobre el texto completo (lineas unidas con '\n'). */
+    /** An undeclared name: offset and length over the full text (lines joined with '\n'). */
     public record Problem(int offset, int length, String name) {}
 
     private static final int MAX_PROBLEMS = 50;
@@ -129,8 +129,8 @@ public final class RhinoNameCheck {
             try {
                 v = m.invoke(n);
             } catch (Throwable t) {
-                // Un getter que lanza en esta clase va a lanzar siempre: se descarta para no
-                // pagar el costo de la excepcion en cada nodo (ver "getScope" arriba).
+                // A getter that throws on this class will always throw: it's discarded so the exception cost isn't paid
+                // on every node (see "getScope" above).
                 GETTERS.computeIfPresent(n.getClass(), (k, l) -> l.stream().filter(x -> !x.equals(m)).toList());
                 continue;
             }

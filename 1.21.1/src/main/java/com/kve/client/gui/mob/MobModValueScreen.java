@@ -66,7 +66,7 @@ public class MobModValueScreen extends Screen {
         return this;
     }
 
-    /** Optional: si el llamador tiene un preview de entidad activo, le dice a esta pantalla si el mob elegido realmente carga este atributo (ver javadoc de la clase). Se ignora silenciosamente si nunca se llama (rangeHint sigue mostrandose igual, solo no hay linea de aviso). */
+    /** Optional: if the caller has a live entity preview, tells this screen whether the chosen mob really has this attribute (see the class Javadoc). Silently ignored if never called (rangeHint still shows, just without the warning line). */
     public MobModValueScreen withSupportInfo(boolean supported) {
         this.supportedByPreview = supported;
         return this;
@@ -141,8 +141,8 @@ public class MobModValueScreen extends Screen {
 
     private void revalidate() {
         if (valueBox == null || probBox == null) return;
-        valueBox.setTextColor(valueOk() ? 0xFFE0E0E0 : 0xFFFF6B6B);
-        probBox.setTextColor(probOk() ? 0xFFE0E0E0 : 0xFFFF6B6B);
+        valueBox.setTextColor(valueOk() ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_ERROR);
+        probBox.setTextColor(probOk() ? KveGuiStyle.TEXT_PRIMARY : KveGuiStyle.TEXT_ERROR);
     }
 
     private void confirm() {
@@ -171,12 +171,12 @@ public class MobModValueScreen extends Screen {
             hintY += 9;
         }
         if (Boolean.FALSE.equals(supportedByPreview)) {
-            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.attr_unsupported"), L + 10, hintY, GUI_W - 20, 0xFF9FD08A);
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.attr_unsupported"), L + 10, hintY, GUI_W - 20, KveGuiStyle.TEXT_OK);
         }
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.dimension"), L + 10, T + 74 - 10, GUI_W - 20, KveGuiStyle.th(0xFF7BC8E0));
         KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.probability"), L + 10, T + 120 - 10, GUI_W - 20, KveGuiStyle.th(0xFF7BC8E0));
         if (!valueOk() || !probOk()) {
-            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.value_invalid"), L + 10, T + 136, GUI_W - 20, 0xFFFF6B6B);
+            KveGuiStyle.drawTextSafe(g, Lang.get("gui.kve.mob.value_invalid"), L + 10, T + 136, GUI_W - 20, KveGuiStyle.TEXT_ERROR);
         }
 
         KveGuiStyle.renderWidgets(this, g, mx, my, pt);
@@ -187,7 +187,7 @@ public class MobModValueScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
- /** Enter confirma (Esc ya cancelaba). */
+ /** Enter confirms; Esc cancels. */
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) { confirm(); return true; }

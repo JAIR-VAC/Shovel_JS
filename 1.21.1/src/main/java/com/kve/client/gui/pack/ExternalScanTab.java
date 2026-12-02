@@ -54,7 +54,7 @@ public class ExternalScanTab extends Screen implements KveStudioTab {
 
     private String flashMsg = "";
     private long flashAt = 0;
-    private int flashColor = 0xFF66FF99;
+    private int flashColor = KveGuiStyle.TEXT_OK;
 
     private KveScaledEditBox extraDirBox;
 
@@ -212,7 +212,7 @@ public class ExternalScanTab extends Screen implements KveStudioTab {
         ExternalScriptScanner.scanAsync(() -> {
             rebuildRows();
             long missing = ExternalScriptScanner.getLastRootStatuses().stream().filter(s -> !s.existed()).count();
-            flashColor = missing == 0 ? 0xFF66FF99 : 0xFFFFAA55;
+            flashColor = missing == 0 ? KveGuiStyle.TEXT_OK : KveGuiStyle.TEXT_WARN;
             flashMsg = Lang.get("gui.kve.rescan.done") + ": "
                     + ExternalScriptScanner.getItemHitCount() + " items, "
                     + ExternalScriptScanner.getMobHitCount() + " mobs, "
@@ -312,7 +312,7 @@ public class ExternalScanTab extends Screen implements KveStudioTab {
     @Override
     public void onClose() {
         if (KveStudioShell.exitIfHosted(this, returnScreen)) return;
-        minecraft.setScreen(returnScreen != null ? returnScreen : new KveStudioShell());
+        minecraft.setScreen(returnScreen != null ? returnScreen : KveStudioShell.session());
     }
 
     @Override
